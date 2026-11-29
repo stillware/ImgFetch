@@ -53,10 +53,14 @@ function stripCode(text) {
 
 /** GitHub heading slug: lowercase, drop punctuation, spaces to hyphens. */
 function slugify(heading) {
-  return heading
-    .trim()
-    .toLowerCase()
-    .replace(/<[^>]*>/g, '')
+  let text = heading.trim().toLowerCase();
+  // Strip tags until stable: one pass can expose another <...>.
+  for (;;) {
+    const next = text.replace(/<[^>]*>/g, '');
+    if (next === text) break;
+    text = next;
+  }
+  return text
     .replace(/[^\p{L}\p{N}_\- ]/gu, '')
     .replace(/ /g, '-');
 }

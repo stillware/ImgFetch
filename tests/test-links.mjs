@@ -140,6 +140,16 @@ function isExternalUrl(value) {
   return /^https?:\/\//i.test(value.trim());
 }
 
+/** Strip HTML comments, repeating until stable: one pass can expose another <!--. */
+function stripHtmlComments(html) {
+  let current = html;
+  for (;;) {
+    const next = current.replace(/<!--[\s\S]*?-->/g, '');
+    if (next === current) return next;
+    current = next;
+  }
+}
+
 function hasNewTabAttrs(attrs, where) {
   ok(
     attrs.target === '_blank',
@@ -162,7 +172,7 @@ const pageHtml = Object.create(null);
 for (const page of PAGES) {
   const html = readFileSync(join(PROJ, page), 'utf8');
   pageHtml[page] = html;
-  const noComments = html.replace(/<!--[\s\S]*?-->/g, '');
+  const noComments = stripHtmlComments(html);
   const tags = noComments.match(/<a\b[^>]*>/gi) || [];
   ok(tags.length >= 0, `${page} scanned for anchors`, `${tags.length} found`);
   for (const tag of tags) {
@@ -194,7 +204,7 @@ function htmlForJs(relJs) {
 }
 
 function findAnchorInHtml(html, id) {
-  const noComments = html.replace(/<!--[\s\S]*?-->/g, '');
+  const noComments = stripHtmlComments(html);
   const re = new RegExp(`<a\\b[^>]*\\bid\\s*=\\s*["']${id}["'][^>]*>`, 'i');
   const m = noComments.match(re);
   return m ? parseAttrs(m[0]) : null;

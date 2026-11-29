@@ -161,7 +161,7 @@ ok("no remote script references in extension code")
 
 # 3b. No inline scripts: MV3's CSP blocks them, so every page script must be
 # external (this silently broke pages/annotate.html once, never again).
-inline_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>")
+inline_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
 for f in ROOT.rglob("*.html"):
     rel = f.relative_to(ROOT)
     if skipped(rel) or rel.parts[0] in ("docs", "hidden"):

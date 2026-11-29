@@ -46,7 +46,25 @@ function tr(key, english, vars) {
 }
 
 const q = new URLSearchParams(location.search);
-const srcUrl = q.get('src') || '';
+
+/**
+ * Allow only schemes that can be image sources. Anything else (for
+ * example javascript:) becomes '' so it can never reach preview.src
+ * or the download message. blob: and data: are real image sources
+ * (page blob URLs, inline images) and stay allowed.
+ */
+function toSafeImageUrl(raw) {
+  if (!raw) return '';
+  try {
+    const u = new URL(raw, location.href);
+    const allowed = new Set(['http:', 'https:', 'blob:', 'data:']);
+    return allowed.has(u.protocol) ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+const srcUrl = toSafeImageUrl(q.get('src'));
 const format = q.get('format') || 'as-is';
 const mode = q.get('mode') || 'smart';
 const pageUrl = q.get('pageUrl') || '';
@@ -65,7 +83,8 @@ let userEdited = false;
 $('filename').addEventListener('input', () => { userEdited = true; });
 
 async function init() {
-  if (srcUrl) $('preview').src = srcUrl;
+  const safeSrcUrl = toSafeImageUrl(srcUrl);
+  if (safeSrcUrl) $('preview').src = safeSrcUrl;
   try {
     const { settings } = await UI.send('GET_SETTINGS');
     UI.applyTheme(settings.theme);

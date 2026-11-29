@@ -247,7 +247,7 @@ await test('sanitizeCandidates: strips bad entries, dedupes, caps at 8', () => {
   ]);
   assert.equal(out.length, 8);
   assert.equal(out[0].u, 'https://cdn.test/a.jpg');
-  assert.ok(!out.some((c) => c.u.startsWith('javascript:')));
+  assert.ok(!out.some((c) => /^\s*(javascript|data|vbscript):/i.test(c.u)));
   assert.equal(sanitizeCandidates('nope'), null);
   assert.equal(sanitizeCandidates([]), null);
 });

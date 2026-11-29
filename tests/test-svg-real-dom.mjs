@@ -71,7 +71,7 @@ const PAYLOADS = [
 function inert(out) {
   const flat = out.replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
   const problems = [];
-  if (/<script[\s>]/.test(out.toLowerCase())) problems.push('<script> present');
+  if (/<script[\s>]/i.test(out)) problems.push('<script> present');
   if (flat.includes('javascript:')) problems.push('javascript: present');
   if (/\son[a-z]+\s*=/i.test(out)) problems.push('event handler present');
   if (/<(foreignobject|iframe|embed|object)[\s>]/i.test(out)) problems.push('active element present');
