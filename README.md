@@ -98,26 +98,25 @@ It never upscales an image and never claims quality it has not verified.
 ## See it in action
 
 <table>
-<colgroup><col style="width: 50%"><col style="width: 50%"></colgroup>
 <tr>
-<td><img src="assets/readme/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" style="width:100%">Select images from the scan results and download them, one by one or as a ZIP.</td>
-<td><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" style="width:100%">Quality, format and file name options for saved images.</td>
+<td><img src="assets/readme/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" width="400">Select images from the scan results and download them, one by one or as a ZIP.</td>
+<td><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" width="400">Quality, format and file name options for saved images.</td>
 </tr>
 <tr>
-<td><img src="assets/readme/screenshot-modes.png" alt="The four screenshot modes in the popup: Visible, Area, Element and Full page" style="width:100%">Four screenshot modes: Visible, Area, Element and Full page.</td>
-<td><img src="assets/readme/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" style="width:100%">A long full page capture split into parts, reviewed in the Parts overview.</td>
+<td><img src="assets/readme/screenshot-modes.png" alt="The four screenshot modes in the popup: Visible, Area, Element and Full page" width="400">Four screenshot modes: Visible, Area, Element and Full page.</td>
+<td><img src="assets/readme/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" width="400">A long full page capture split into parts, reviewed in the Parts overview.</td>
 </tr>
 <tr>
-<td><img src="assets/readme/editor-crop.png" alt="Screenshot editor with the Crop tool active, dimmed outside the crop rectangle" style="width:100%">The editor with the non-destructive Crop tool active.</td>
-<td><img src="assets/readme/editor-tools-copy-save.png" alt="Screenshot editor with arrow, text and pixelate annotations and the Copy and Save buttons" style="width:100%">Annotate a capture, then Copy or Save it.</td>
+<td><img src="assets/readme/editor-crop.png" alt="Screenshot editor with the Crop tool active, dimmed outside the crop rectangle" width="400">The editor with the non-destructive Crop tool active.</td>
+<td><img src="assets/readme/editor-tools-copy-save.png" alt="Screenshot editor with arrow, text and pixelate annotations and the Copy and Save buttons" width="400">Annotate a capture, then Copy or Save it.</td>
 </tr>
 <tr>
-<td><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" style="width:100%">Settings with the language picker: 21 locales covering 19 languages.</td>
-<td><img src="assets/readme/rtl-arabic.png" alt="ImgFetch interface in Arabic with a right-to-left layout" style="width:100%">Arabic uses a full right-to-left layout.</td>
+<td><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" width="400">Settings with the language picker: 21 locales covering 19 languages.</td>
+<td><img src="assets/readme/rtl-arabic.png" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
 </tr>
 <tr>
-<td><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" style="width:100%">Private by design: no accounts, no tracking, no remote code.</td>
-<td><img src="assets/readme/right-click-download.png" alt="Right-click menu showing the ImgFetch submenu and the Save as format list" style="width:100%">Right-click any image to save it.</td>
+<td><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" width="400">Private by design: no accounts, no tracking, no remote code.</td>
+<td><img src="assets/readme/right-click-download.png" alt="Right-click menu showing the ImgFetch submenu and the Save as format list" width="400">Right-click any image to save it.</td>
 </tr>
 </table>
 
