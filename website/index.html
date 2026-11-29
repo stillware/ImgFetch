@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImgFetch - Free image downloader and screenshot extension</title>
+<meta name="description" content="Save images in the best available quality, scan whole pages, and capture screenshots. No accounts and no tracking.">
+<link rel="icon" type="image/png" href="assets/img/icon-128.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <img class="hero-logo" src="assets/img/icon-512.png" alt="ImgFetch logo" width="96" height="96">
+    <h1>ImgFetch</h1>
+    <p class="tagline">Save images in the best available quality, scan whole pages, and capture screenshots. No accounts and no tracking.</p>
+    <p class="version">Version 1.2.0, released 2026-11-29. Free and open source under the GNU General Public License v3 or later.</p>
+    <div class="buttons">
+      <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Get it on Edge</a>
+      <a class="btn btn-secondary" href="https://github.com/stillware/ImgFetch">View on GitHub</a>
+    </div>
+    <p class="store-note">Chrome Web Store listing coming soon. Until then, install ImgFetch in Chrome from the latest GitHub release, see the install steps below.</p>
+  </div>
+</header>
+
+<main>
+  <section class="features" id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <p class="section-intro">ImgFetch is a free, open source image downloader and screenshot extension for Google Chrome and Microsoft Edge. It finds the real sources behind a page image, checks that each source loads, and saves the best valid one. It never upscales an image and never claims quality it has not verified.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Smart Download</h3>
+          <p>Right-click any image and choose Smart Download. ImgFetch finds every real source for that image, checks which sources actually load, and saves the best valid one.</p>
+        </article>
+        <article class="card">
+          <h3>Save as</h3>
+          <p>Convert an image while saving it. Formats include PNG, JPG, WebP, AVIF, GIF, SVG, and BMP. Quality settings apply per format, and the PNG quality setting is lossless at 100 percent.</p>
+        </article>
+        <article class="card">
+          <h3>Scan this page</h3>
+          <p>Click the toolbar button to find the images on a page. Filter by size, format, and orientation, preview the results, then download selected images one by one or packed into a single ZIP file.</p>
+        </article>
+        <article class="card">
+          <h3>Screenshots</h3>
+          <p>Capture the Visible area, a selected Area, a single Element, or the Full page. Very long pages are captured at full resolution and split into balanced parts.</p>
+        </article>
+        <article class="card">
+          <h3>Screenshot editor</h3>
+          <p>Annotate a capture before saving it with Pen, Arrow, Rectangle, Circle, Text, and Pixelate. The Crop tool is non-destructive: the original image and your annotations are never modified.</p>
+        </article>
+        <article class="card">
+          <h3>Queue and history</h3>
+          <p>A download queue shows live progress for each file, with retry and cancel. Download history records file names and sizes and can be searched, cleared, or turned off in Settings.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery" id="screenshots">
+    <div class="wrap">
+      <h2>See it in action</h2>
+      <div class="gallery-grid">
+        <figure>
+          <img src="assets/img/hero-scan-and-save.png" alt="Scan results over a web page, ready to save images in the best available quality" loading="lazy">
+          <figcaption>Scan a page and save its images in the best available quality.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" loading="lazy">
+          <figcaption>Select images from the scan results and download them, one by one or as a ZIP.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/quality-and-formats.png" alt="Quality, format and file name options in Settings" loading="lazy">
+          <figcaption>Quality, format, and file name options for saved images.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/screenshot-modes.png" alt="The four screenshot modes in the popup: Visible, Area, Element and Full page" loading="lazy">
+          <figcaption>Four screenshot modes: Visible, Area, Element, and Full page.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" loading="lazy">
+          <figcaption>A long full page capture split into parts, reviewed in the Parts overview.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/editor-crop.png" alt="Screenshot editor with the Crop tool active" loading="lazy">
+          <figcaption>The screenshot editor with the non-destructive Crop tool active.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/right-click-download.png" alt="Right-click menu showing the ImgFetch submenu and the Save as format list" loading="lazy">
+          <figcaption>Download an image from the right-click menu.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <div class="install-grid">
+        <article class="card">
+          <h3>Microsoft Edge</h3>
+          <p>Install the official extension directly from the Microsoft Edge Add-ons store.</p>
+          <p><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Get it on Edge</a></p>
+          <p class="small">The live listing currently serves version 1.1.1. Version 1.2.0 is available on <a href="https://github.com/stillware/ImgFetch/releases">GitHub Releases</a>.</p>
+        </article>
+        <article class="card">
+          <h3>Google Chrome</h3>
+          <p>The Chrome Web Store listing is coming soon. Until then, install ImgFetch from the release file:</p>
+          <ol>
+            <li>Download the ZIP from the <a href="https://github.com/stillware/ImgFetch/releases/latest">latest GitHub release</a> and unzip it. The unzipped folder must contain <code>manifest.json</code> at the top level.</li>
+            <li>Open <code>chrome://extensions</code> in Chrome.</li>
+            <li>Turn on <strong>Developer mode</strong> (top right corner).</li>
+            <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+            <li>Pin ImgFetch from the extensions menu if you want it on the toolbar.</li>
+          </ol>
+          <p class="small">Chrome may show a developer mode notice for extensions installed this way, and it does not update them automatically. To update, download the newest release and repeat these steps.</p>
+        </article>
+      </div>
+      <p class="releases-link"><a href="https://github.com/stillware/ImgFetch/releases">All releases on GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p>ImgFetch has no accounts, no sign-in, no analytics, no telemetry, and no tracking. Settings and history stay in your browser on your device. Captures wait in local browser storage for up to 1 hour. All conversion and capture work happens on your device.</p>
+      <p>The interface is available in 21 locales covering 19 languages, switchable at runtime in Settings. Arabic uses a right-to-left layout.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p><strong>ImgFetch</strong> is free software under the GNU General Public License v3 or later.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/stillware/ImgFetch">GitHub</a>
+      <a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md">Privacy policy</a>
+      <a href="https://github.com/stillware/ImgFetch/blob/main/LICENSE">License (GPL-3.0)</a>
+      <a href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Edge Add-ons listing</a>
+      <a href="https://github.com/stillware/ImgFetch/issues">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
