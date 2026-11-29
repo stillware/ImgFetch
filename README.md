@@ -29,6 +29,25 @@ Last verified: 2026-11-29
 
 ![ImgFetch popup showing scan results over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png)
 
+## Contents
+
+- [Install](#install)
+- [Features](#features)
+- [See it in action](#see-it-in-action)
+- [Quick start](#quick-start)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Privacy and permissions](#privacy-and-permissions)
+- [Supported browsers and languages](#supported-browsers-and-languages)
+- [Architecture](#architecture)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Translations](#translations)
+- [Release history](#release-history)
+- [FAQ](#faq)
+- [License](#license)
+- [About](#about)
+
 ## Install
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
@@ -58,25 +77,6 @@ You can install the official extension directly from the Microsoft Edge Add-ons 
 ### For developers
 
 You can also clone the repository with `git clone https://github.com/stillware/ImgFetch` and load the cloned folder with **Load unpacked** the same way.
-
-## Contents
-
-- [Install](#install)
-- [Features](#features)
-- [See it in action](#see-it-in-action)
-- [Quick start](#quick-start)
-- [Keyboard shortcuts](#keyboard-shortcuts)
-- [Privacy and permissions](#privacy-and-permissions)
-- [Supported browsers and languages](#supported-browsers-and-languages)
-- [Architecture](#architecture)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [Security](#security)
-- [Translations](#translations)
-- [Release history](#release-history)
-- [FAQ](#faq)
-- [License](#license)
-- [About](#about)
 
 ## Features
 
