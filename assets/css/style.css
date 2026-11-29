@@ -100,6 +100,9 @@ h3 { font-size: 1.15rem; }
 p { margin: 0 0 14px; }
 
 a { color: var(--accent-hover); }
+
+/* No tap flash on mobile: the browser highlight is the blinking color. */
+a, button { -webkit-tap-highlight-color: transparent; }
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible {
@@ -248,6 +251,8 @@ a:hover { text-decoration-thickness: 2px; }
   align-items: center;
   gap: 2px;
   margin: 36px auto 0;
+  width: max-content;
+  text-decoration: none;
   color: var(--muted);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
@@ -309,20 +314,6 @@ a:hover { text-decoration-thickness: 2px; }
   transform: translateY(0);
 }
 
-/* Section headings: accent bar grows when the heading is revealed */
-h2::after {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-  margin-top: 10px;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-slow) var(--ease-smooth-out) 120ms;
-}
-.js .reveal.in-view::after { transform: scaleX(1); }
 .visually-hidden::after { content: none; }
 
 /* ---------- Sections ---------- */
@@ -652,7 +643,9 @@ section[id] { scroll-margin-top: 76px; }
   transition: border-color var(--duration-fast) var(--ease-smooth-out),
               box-shadow var(--duration-fast) var(--ease-smooth-out);
 }
-.faq-item:hover { border-color: var(--border-hover); }
+@media (hover: hover) {
+  .faq-item:hover { border-color: var(--border-hover); }
+}
 .faq-item h3 { margin: 0; font-size: 1.05rem; }
 .faq-q {
   display: flex;
@@ -675,14 +668,15 @@ section[id] { scroll-margin-top: 76px; }
   color: var(--muted);
   transition: transform var(--duration-fast) var(--ease-smooth-out);
 }
-.faq-item.open .faq-chevron { transform: scaleY(-1); }
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
 .faq-a {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--duration-fast) var(--ease-smooth-out);
 }
 .faq-item.open .faq-a { grid-template-rows: 1fr; }
-.faq-a-inner { overflow: hidden; }
+.faq-a-inner { overflow: hidden; opacity: 0; transition: opacity var(--duration-fast) var(--ease-smooth-out); }
+.faq-item.open .faq-a-inner { opacity: 1; }
 .faq-a-inner p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
 
 /* ---------- Back to top ---------- */
@@ -749,7 +743,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 /* ---------- Mobile menu ---------- */
 @media (max-width: 639px) {
   .theme-toggle { margin-left: auto; }
-  .menu-toggle { display: inline-flex; }
+  .menu-toggle { display: inline-flex; margin-left: 0; }
   .site-nav {
     position: absolute;
     top: 100%;
