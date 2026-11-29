@@ -94,7 +94,6 @@ await test('commit then undo restores the pre-change list', () => {
   assert.equal(h.canUndo, true);
   const prev = h.undo(strokes);
   assert.deepEqual(prev, []);
-  strokes = prev;
   assert.equal(h.canRedo, true);
 });
 
@@ -206,7 +205,7 @@ await test('reset clears both stacks (Clear button semantics)', () => {
   let strokes = [];
   h.commit(strokes);
   strokes = [...strokes, stroke('pen')];
-  strokes = h.undo(strokes);
+  h.undo(strokes);
   assert.equal(h.canRedo, true);
   h.reset();
   assert.equal(h.canUndo, false);

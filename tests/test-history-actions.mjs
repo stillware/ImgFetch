@@ -162,7 +162,7 @@ let fetchImpl = null;
 Object.defineProperty(globalThis, 'fetch', {
   value: async (url, init) => {
     fetchCalls.push([url, init]);
-    return fetchImpl(url, init);
+    return fetchImpl();
   },
   configurable: true,
   writable: true,

@@ -36,12 +36,10 @@
  */
 import { planFullPageCapture as planNew, isStitchSizeAccepted } from '../core/fullpage-capture.js';
 import { isPrivateNetworkUrl as guardNew } from '../core/urls.js';
-import { createRequire } from 'node:module';
 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const oldRoot = process.argv[2] || join(tmpdir(), 'old-build');
-const require = createRequire(import.meta.url);
 import { existsSync } from 'node:fs';
 if (!existsSync(`${oldRoot}/core/fullpage-capture.js`)) {
   console.log('SKIP: pre-release reference tree not present, regression diff needs it.');

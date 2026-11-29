@@ -202,7 +202,7 @@ async function resolveAndLoad() {
   if (language !== 'auto' && !LOCALES.includes(language)) language = 'auto';
   state.language = language;
 
-  let code = 'en';
+  let code;
   if (language === 'auto') {
     const langs = (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
       ? navigator.languages

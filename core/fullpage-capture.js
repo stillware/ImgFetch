@@ -208,7 +208,6 @@ export function planFullPageCapture(opts) {
       const bandsLeft = minBands - b;
       if (b === minBands - 1 || rStart >= ys.length) {
         bands.push({ r0: rStart, r1: ys.length });
-        rStart = ys.length;
         break;
       }
       const target = (pref[ys.length] - pref[rStart]) / bandsLeft;

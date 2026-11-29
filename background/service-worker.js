@@ -577,9 +577,6 @@ const offscreenBridge = createOffscreenBridge({
  * untouched. All document handling, idle reaping, retry, and the
  * in-process route live in shared/offscreen-bridge.js.
  */
-async function ensureOffscreen() {
-  return offscreenBridge.ensure();
-}
 
 async function offscreenCall(message) {
   return offscreenBridge.call(message);
@@ -777,7 +774,7 @@ async function performDownload(item) {
   if (item.payload && item.payload.mode === 'smart') {
     return performSmartDownload(item);
   }
-  const { srcUrl, mode, format, pageUrl, pageTitle, kind } = item.payload;
+  const { srcUrl, mode, format, pageUrl, kind } = item.payload;
   checkPublicFetch(srcUrl, pageUrl); // M7
   const settings = await getSettings();
   // Page blob: URLs must be resolved in-page to a data URL first,
@@ -2209,7 +2206,7 @@ async function captureFullPageInner(tab) {
     if (largest > PART_PROVEN_AREA) {
       const big = plan.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a), plan.parts[0]);
       let ok = false;
-      while (!ok && areaBudget > CAPTURE_AREA_FLOOR) {
+      while (areaBudget > CAPTURE_AREA_FLOOR) {
         const probe = await offscreenCall({ type: 'STITCH_PROBE', width: big.w, height: big.h }).catch(() => null);
         if (probe && probe.ok) { ok = true; break; }
         areaBudget = Math.max(CAPTURE_AREA_FLOOR, Math.floor(areaBudget / 2));
@@ -2349,7 +2346,7 @@ async function captureFullPageInner(tab) {
   };
 
   try {
-    for (let pi = 0; pi < plan.parts.length && !stopped; pi += 1) {
+    for (let pi = 0; pi < plan.parts.length; pi += 1) {
       const part = plan.parts[pi];
       const begin = await offscreenCall({ type: 'STITCH_BEGIN', width: part.w, height: part.h }).catch(() => null);
       if (!begin || !begin.ok) {
@@ -2390,7 +2387,7 @@ async function captureFullPageInner(tab) {
         let ti = 0;
         let settleWaits = 0;
         for (;;) {
-          while (ti < part.tiles.length && !stopped) {
+          while (ti < part.tiles.length) {
             if (fullCaptureCancel) { stopped = { reason: 'cancel', total: plan.parts.length }; break; }
             if (Date.now() - startedAt > CAPTURE_MAX_DURATION_MS) { stopped = { reason: 'cap', total: plan.parts.length }; break; }
             if (!(await tabStillActive())) { stopped = { reason: 'tab', total: plan.parts.length }; break; }
@@ -2506,7 +2503,7 @@ async function captureFullPageInner(tab) {
         }
         if (!(await flushStitch())) throw new Error(friendlyError('capture-failed'));
       } catch (err) {
-        if (sessionOpen) await offscreenCall({ type: 'STITCH_ABORT' }).catch(() => null);
+        await offscreenCall({ type: 'STITCH_ABORT' }).catch(() => null);
         throw err;
       }
       if (stopped) {
@@ -2524,7 +2521,6 @@ async function captureFullPageInner(tab) {
             },
           }).catch(() => null);
           if (end && end.ok) {
-            sessionOpen = false;
             await registerStoredCapture(end.id, {
               width: end.width, height: end.height, partIndex: part.index,
               partTotal: plan.parts.length, groupId, at: Date.now(), bytes: end.bytes,

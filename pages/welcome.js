@@ -79,7 +79,7 @@
     const text = $('hostAccessText');
     const btn = $('hostAccessBtn');
     if (!row || !text || !btn) return;
-    let granted = true;
+    let granted;
     try {
       const bridge = await import('../shared/offscreen-bridge.js');
       const api = typeof chrome !== 'undefined' ? chrome : null;

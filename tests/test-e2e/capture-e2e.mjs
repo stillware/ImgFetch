@@ -503,7 +503,7 @@ if (FULL) {
     const tabsBefore = await sw.evaluate(() => chrome.tabs.query({}).then((t) => t.length));
     const recsBefore = await captureRecordCount();
     const pg = await ctx.newPage();
-    const shot = await armDpr(pg);
+    await armDpr(pg);
     watchErrors(pg, 'newtab');
     let navUrl = '';
     try {
@@ -558,7 +558,7 @@ if (FULL) {
   const ev = {};
   try {
     const pg = await ctx.newPage();
-    const shot = await armDpr(pg);
+    await armDpr(pg);
     watchErrors(pg, 'options-page');
     await pg.goto(`chrome-extension://${extId}/options/options.html`);
     await pg.bringToFront();

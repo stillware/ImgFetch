@@ -60,13 +60,13 @@
  * Run: PLAYWRIGHT_PACKAGE=<install>/node_modules/playwright xvfb-run -a node tests/test-e2e/crop-e2e.mjs
  */
 import { createRequire } from 'node:module';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as zlib from 'node:zlib';
 import {
-  rectFromPoints, resizeRect, clampRect,
+  rectFromPoints, resizeRect,
 } from '../../core/crop-rect.js';
 import { planCopy } from '../../core/clipboard-image.js';
 

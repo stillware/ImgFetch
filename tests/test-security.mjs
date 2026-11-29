@@ -73,7 +73,6 @@ import {
   imageDimensions,
   MAX_IMAGE_SIDE_PX,
   MAX_IMAGE_PIXELS,
-  HIST_THUMB_SOURCE_MAX_BYTES,
 } from '../core/history.js';
 import {
   isValidMessage,

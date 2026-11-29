@@ -860,7 +860,7 @@ async function paintHostAccess() {
   const text = $('hostAccessText');
   const btn = $('hostAccessBtn');
   if (!row || !text || !btn) return;
-  let granted = true;
+  let granted;
   try {
     granted = await hasHostPermission(chrome, HOST_PERMISSION_ORIGINS);
     if (!granted) {

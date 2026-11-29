@@ -613,7 +613,6 @@ await test('dedupeImages removes exact and sized duplicates', () => {
 
 // ---------- exif ----------
 await test('parseExif reads a real EXIF header', async () => {
-  const { readFileSync } = await import('node:fs');
   // Hand-built minimal JPEG with EXIF: SOI + APP1 + EOI.
   const ascii = (s) => [...s].map((c) => c.charCodeAt(0));
   const tiff = [];

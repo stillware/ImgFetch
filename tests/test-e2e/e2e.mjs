@@ -436,7 +436,6 @@ async function stitchFullPage(h, label) {
 
 // ---- P8: console/page error watch ----
 {
-  const bad = errorWatch.filter((e) => e.kind !== 'console.warning');
   const errOnly = errorWatch.filter((e) => e.kind === 'console.error' || e.kind === 'pageerror');
   phase('P8 zero console.error/pageerror', errOnly.length === 0, {
     note: `${errOnly.length} errors, ${errorWatch.length} total entries`,

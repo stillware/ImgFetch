@@ -24,7 +24,6 @@ BOTTOM = (34, 211, 238)   # #22D3EE
 
 def rounded_gradient(size: int) -> Image.Image:
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
     radius = int(size * 0.24)
     # Vertical gradient inside a rounded-rect mask.
     mask = Image.new("L", (size, size), 0)

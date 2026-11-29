@@ -57,7 +57,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { startFixtureServer } from './fixture-server.mjs';
-import { planFullPageCapture, isStitchSizeAccepted } from '../../core/fullpage-capture.js';
+import { isStitchSizeAccepted } from '../../core/fullpage-capture.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {

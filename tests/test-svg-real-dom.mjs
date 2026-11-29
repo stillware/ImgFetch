@@ -82,7 +82,7 @@ function inert(out) {
 let pass = 0;
 let fail = 0;
 for (const [name, payload] of PAYLOADS) {
-  const { out, removed } = sanitize(payload);
+  const { out } = sanitize(payload);
   const problems = inert(out);
   if (problems.length === 0) { pass += 1; }
   else { fail += 1; console.log(`  FAIL ${name}: ${problems.join('; ')}`); }

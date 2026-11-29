@@ -346,7 +346,7 @@ section('3. filename sanitiser (6000 cases)');
 {
   const SAFE_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'bmp', 'svg']);
   const INVISIBLE = /[\u202a-\u202e\u2066-\u2069\u200e\u200f\ufeff\u200b\u2060\u061c\u180e\u00ad]/;
-  const ILLEGAL = /[/\\:<>:"|?*\u0000-\u001f]/;
+  const ILLEGAL = /[/\\:<>"|?*\u0000-\u001f]/;
   const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
   for (let i = 0; i < 6000; i += 1) {
     const raw = hostileString(300);

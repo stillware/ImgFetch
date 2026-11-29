@@ -97,7 +97,6 @@ export function parseExif(input) {
     // Walk JPEG segments to APP1/Exif.
     let pos = 2;
     let exifStart = -1;
-    let exifLen = 0;
     while (pos + 4 < bytes.length) {
       if (view.getUint8(pos) !== 0xff) break;
       const marker = view.getUint8(pos + 1);
@@ -108,7 +107,6 @@ export function parseExif(input) {
         const head = readAscii(view, pos + 4, 6);
         if (head.startsWith('Exif')) {
           exifStart = pos + 10;
-          exifLen = len - 8;
           break;
         }
       }

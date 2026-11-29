@@ -559,7 +559,7 @@ function readAvifDimensions(bytes) {
     for (let guard = 0; guard < 64 && off + 8 <= end; guard += 1) {
       const size = u32be(off);
       if (size < 8) return null;
-      const boxEnd = size === 0 ? end : off + size;
+      const boxEnd = off + size;
       if (boxEnd > end || boxEnd <= off + 8) return null;
       if (tag(off + 4) === want) return { start: off + 8, end: boxEnd };
       off = boxEnd;
@@ -571,7 +571,7 @@ function readAvifDimensions(bytes) {
   for (let guard = 0; guard < 64 && off + 8 <= n; guard += 1) {
     const size = u32be(off);
     if (size < 8) break;
-    const boxEnd = size === 0 ? n : off + size;
+    const boxEnd = off + size;
     if (boxEnd > n) break;
     if (tag(off + 4) === 'meta') { meta = { start: off + 8, end: boxEnd }; break; }
     off = boxEnd;
@@ -587,7 +587,7 @@ function readAvifDimensions(bytes) {
   for (let guard = 0; guard < 64 && o + 8 <= ipco.end; guard += 1) {
     const size = u32be(o);
     if (size < 8) break;
-    const boxEnd = size === 0 ? ipco.end : o + size;
+    const boxEnd = o + size;
     if (boxEnd > ipco.end) break;
     if (tag(o + 4) === 'ispe' && boxEnd - o >= 20) {
       const w = u32be(o + 12);

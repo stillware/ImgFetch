@@ -396,7 +396,6 @@ export function startFixtureServer(port = 0) {
     }
     if (p === '/img/big.png') {
       // ~30 MB of incompressible PNG data.
-      const raw = zlib.deflateSync(Buffer.alloc(0));
       const w = 3000; const h = 2600;
       const stride = w * 3 + 1;
       const px = Buffer.allocUnsafe(stride * h);
