@@ -298,7 +298,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .mq-group span:first-child::before { content: none; }
 @keyframes marquee {
-  to { transform: translateX(-50%); }
+  to { transform: translateX(-20%); }
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -781,5 +781,6 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   }
   .js .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .mq-group:nth-child(n+2) { display: none; }
   .orb { display: none; }
 }
