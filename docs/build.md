@@ -2,8 +2,8 @@
 
 How to validate, test, package, and load the extension for local testing.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ syntax, security rules, and documentation claims.
 
 `scripts/check-i18n.mjs` checks all 21 locales. See
 [the translating guide](translating.md).
-The unit suite loop runs all 33 suites in `tests/`. See
+The unit suite loop runs all 50 suites in `tests/`. See
 [the tests guide](tests/README.md) for the expected counts, including the
 optional jsdom setup for `tests/test-svg-real-dom.mjs`.
 
@@ -65,8 +65,7 @@ artwork changed.
 
 ## Package with scripts/package.sh
 
-`scripts/package.sh` was not run in this Linux sandbox. Its line endings
-are CRLF and it targets the owner's Git Bash or WSL setup.
+The packaging scripts are LF in this tree: `scripts/package.sh` has 0 CR bytes and 181 LF lines, and `.gitattributes` declares `*.sh text eol=lf`, so the script runs under Linux bash.
 The description below is its logic, verified by reading the script.
 
 ```bash
@@ -97,11 +96,14 @@ The Chrome and Edge zips contain identical files. The include list is:
 |---|---|
 | `manifest.json` | The extension manifest |
 | `background`, `content`, `core`, `offscreen`, `options`, `pages`, `popup`, `shared`, `icons`, `_locales` | All code, icons, and locales |
-| `LICENSE`, `README.md`, `PRIVACY.md`, `TERMS.md`, `CHANGELOG.md` | Root documents |
+| `LICENSE`, `PRIVACY.md`, `TERMS.md`, `CHANGELOG.md` | Root documents |
 | `docs/user-guide.md`, `docs/permissions.md`, `docs/limitations.md` | User facing docs only |
 
 Hidden files, Python cache folders, and e2e results files are excluded
 from the zips even inside included folders.
+
+The repository `README.md` is not in the include list. Every zip gets
+`README-package.md`, stored inside the zip as `README.md`.
 
 ### What stays in the repository only
 
@@ -117,7 +119,7 @@ Firefox is in development, not released. The Firefox zip is built by the same no
 bash scripts/package.sh
 ```
 
-The normal run builds `dist/imgfetch-firefox-<version>.zip` alongside the Chrome and Edge zips. The Firefox zip uses the same INCLUDE file list as the Chrome and Edge zips, with one difference: the manifest at the zip root is the derived Firefox manifest from `scripts/make-firefox-manifest.mjs`, not the root manifest. The README inside all three zips is the repository `README.md`, byte-identical across the three zips. Note that `scripts/package.sh` ships the repository `README.md`, not `README-package.md`, in all three zips. The packaging check extracts the Chrome and Firefox zips and fails the build if they differ anywhere except `manifest.json`, or if their entry lists differ.
+The normal run builds `dist/imgfetch-firefox-<version>.zip` alongside the Chrome and Edge zips. The Firefox zip uses the same INCLUDE file list as the Chrome and Edge zips, with one difference: the manifest at the zip root is the derived Firefox manifest from `scripts/make-firefox-manifest.mjs`, not the root manifest. The README inside all three zips is `README-package.md`, stored as `README.md`, byte-identical across the three zips. `scripts/package.sh` ships `README-package.md` as `README.md`, not the repository `README.md`, in all three zips (see the script, lines 66-67 and 93). The packaging check extracts the Chrome and Firefox zips and fails the build if they differ anywhere except `manifest.json`, or if their entry lists differ.
 
 Firefox only staging, which runs no tests and is the folder to point web-ext at:
 
@@ -131,7 +133,7 @@ This builds only `dist/firefox-staging/`, with the same file list and the derive
 npx web-ext lint --source-dir dist/firefox-staging
 ```
 
-CRLF note: `scripts/package.sh` keeps CRLF line endings and cannot run under Linux bash. The owner uses Git Bash or WSL for packaging. The Firefox staging in this round was verified with an LF copy of the script in a `/tmp` sandbox plus a Python replication of the INCLUDE logic: 91 files, Chrome compared with Edge identical, Firefox differing only in `manifest.json`.
+Packaging note: the packaging scripts are LF in this tree (`scripts/package.sh` has 0 CR bytes and 181 LF lines, and `.gitattributes` declares `*.sh text eol=lf`). The staging tree holds 106 files, counted by expanding the INCLUDE list in `scripts/package.sh`: `manifest.json`, the `background`, `content`, `core`, `offscreen`, `options`, `pages`, `popup`, `shared`, `icons` and `_locales` folders, `LICENSE`, `PRIVACY.md`, `TERMS.md`, `CHANGELOG.md`, the three docs, plus `README-package.md` stored as `README.md`. Chrome compared with Edge identical, Firefox differing only in `manifest.json`.
 
 ## Release flow
 
@@ -152,7 +154,7 @@ Store submission itself is manual. Upload the Chrome zip in the Chrome
 Web Store Developer Dashboard and the Edge zip in Microsoft Partner Center,
 and fill in the listing from `store-assets/store-listing.md`.
 
-Version 1.1.0 was released on GitHub Releases on 2026-10-22 (tag `v1.1.0`).
+Version 1.2.0 was released on GitHub Releases on 2026-11-29 (tag `v1.2.0`) and is the current release. Version 1.1.1 was released on 2026-10-25 (tag `v1.1.1`).
 The Microsoft Edge Add-ons listing is published and serves 1.1.1.
 The Chrome Web Store listing is coming soon.
 Before submission, work through

@@ -2,13 +2,13 @@
 
 Short definitions of the terms used in the ImgFetch code, tests and docs.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 | Term | Meaning |
 | --- | --- |
 | tile | One viewport sized screenshot taken while scrolling during a Full page capture. Tiles are placed by the stitcher or grouped into parts. |
-| part | One balanced section of a long Full page capture, up to 32767 pixels per side and about 100 megapixels. Parts are stored as Blobs in IndexedDB and listed in the Parts overview. |
+| part | One balanced section of a long Full page capture, up to 16384 pixels per side and 268,435,456 device pixels in area. Parts are stored as Blobs in IndexedDB and listed in the Parts overview. |
 | group | The set of parts and capture records that belong to one Full page capture. A group is opened, finalized and pruned as a unit. |
 | capture record | The stored entry for one capture or part in IndexedDB, holding the image data and metadata such as its group and part number. Records expire after 1 hour and at most 60 are kept. |
 | offscreen document | A hidden extension page (`offscreen/offscreen.html`) that does canvas and file work the service worker cannot do, such as conversion, stitching, ZIP building and clipboard writes. |

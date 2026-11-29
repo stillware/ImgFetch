@@ -2,8 +2,8 @@
 
 Index of every ImgFetch document, with reading paths for users, contributors and reviewers.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Start here
 
@@ -54,7 +54,9 @@ For a security reviewer:
 | [firefox.md](firefox.md) | Firefox port status, compatibility matrix, build and test notes, known limitations | contributor, reviewer |
 | [translating.md](translating.md) | Locale layout, message keys, placeholders and how to add a language | contributor |
 | [glossary.md](glossary.md) | Short definitions of terms used in the code and the docs | user, contributor, reviewer |
-| [tests/README.md](tests/README.md) | Test suite list, run commands, prerequisites and expected counts | contributor, reviewer |
+| [manual-frame-time.md](manual-frame-time.md) | Phase 6 item 6 G5 manual worst-frame check, DevTools Performance steps for the owner | contributor |
+| [security-review.md](security-review.md) | Phase 5 Part H hostile security review: checklist, fixes, accepted risks | reviewer, contributor |
+| [tests/README.md](tests/README.md) | Test suite list (50 unit suites, 453641 checks), run commands, prerequisites and expected counts | contributor, reviewer |
 | [tests/manual-test-checklist.md](tests/manual-test-checklist.md) | Manual checks that need a human, a real browser or real hardware | contributor, reviewer |
 | [tests/test-report.md](tests/test-report.md) | Generated record of the latest automated test run | contributor, reviewer |
 | [../tests/test-e2e/README.md](../tests/test-e2e/README.md) | End-to-end suite guide, fixtures and result files | contributor |

@@ -1,3 +1,24 @@
+<!--
+ImgFetch - smart image downloader
+Copyright (C) 2026 ImgFetch Developer
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+Vector brand mark (v2): squircle in the theme purples (accent2 to accent to deep accent),
+soft top shine, sun with a soft halo inside the tile, two rounded mountain peaks. No glow outside the tile. The PNG icons in icons/ are
+rendered from this file and must be regenerated when it changes.
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
     <linearGradient id="bm-bg" x1="8" y1="0" x2="120" y2="128" gradientUnits="userSpaceOnUse">

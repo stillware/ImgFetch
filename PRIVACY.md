@@ -2,8 +2,8 @@
 
 What ImgFetch stores on your device, what it sends, and what it never does.
 
-Applies to: ImgFetch 1.1.1
-Last verified: 2026-11-23
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 Effective date: 2026-10-13
 
 ## Short version

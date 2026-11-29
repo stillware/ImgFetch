@@ -2,8 +2,8 @@
 
 How ImgFetch defends against hostile pages, hostile image hosts, and hostile files, and which risks it accepts on purpose.
 
-Applies to: ImgFetch 1.1.1
-Last verified: 2026-11-23
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Overview
 
@@ -130,7 +130,7 @@ Before opening, `lensUrlBlocked` in `core/urls.js` rejects `data:` and `blob:` a
 ### Clipboard guard
 
 Text copies in the offscreen document are truncated to 8,192 characters before the write. If the write fails, the interface falls back to showing the link for manual copy.
-Image copies from the editor are size planned in `core/clipboard-image.js`; very large images are downscaled before the write so a copy cannot allocate an unbounded canvas.
+Image copies from the editor are size planned in `core/clipboard-image.js`; a copy is never downscaled, and an oversize copy exports the visible part at full resolution with a toast that says so.
 
 ## Out of scope
 
@@ -159,7 +159,7 @@ Image copies from the editor are size planned in `core/clipboard-image.js`; very
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
-| [tests/test-security.mjs](../tests/test-security.mjs) | Hostile input tables for the SVG sanitizer (stub DOM and real DOM), filename building, the private network URL guard, settings validation, and message validation, plus a static scan for forbidden DOM APIs. | 450 checks, run this session |
+| [tests/test-security.mjs](../tests/test-security.mjs) | Hostile input tables for the SVG sanitizer (stub DOM and real DOM), filename building, the private network URL guard, settings validation, and message validation, plus a static scan for forbidden DOM APIs. | 588 checks, run this session |
 | [tests/test-fuzz-url-guard.mjs](../tests/test-fuzz-url-guard.mjs) | Seeded fuzz over the URL guard and related pure functions, asserting the safety invariants hold and nothing throws unhandled. | 3,000 checks, run this session |
 
 Static checks in `scripts/validate.py` also run over the whole tree, including the `innerHTML` ban and manifest reference checks.

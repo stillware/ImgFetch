@@ -2,8 +2,8 @@
 
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ### Install in Chrome
 
@@ -27,9 +27,15 @@ There is no sign-in and no account. Everything runs on your device. See [Permiss
 ## First run
 
 Click the ImgFetch toolbar button to open the popup. The popup opens on Home, which holds the Scan this page button,
-the four screenshot buttons (Visible, Area, Element, Full page), and status cards for any running capture, scan, or download queue.
+the four screenshot buttons (Visible, Area, Element, Full page). During a full page capture it shows one live progress row under the screenshot buttons, and running downloads appear in the Downloads queue view.
 The icons at the top open Home, download History, and Settings. Reopening the popup always starts at Home.
 The Home button returns to the dashboard and clears the current selection. It never stops a running download.
+
+### Welcome page
+
+On first install ImgFetch opens a four-step Welcome page: "Welcome to ImgFetch", "Right-click any image", "Scan pages & capture screens", and "Make it yours".
+Step 2 describes the right-click menu: download an image as shown, in best quality (Smart Download), or as the original, and convert it to PNG, JPG, WebP, AVIF, GIF, SVG or BMP.
+Step 4 offers four choices: open the editor after screenshots, what happens when downloads finish, a subfolder to save into, and asking for a file name before single downloads, plus an "Open full settings" link. The step says "Five quick choices" on screen, but only four controls are shown.
 
 ## Save a single image
 
@@ -39,11 +45,9 @@ Right-click any image on a normal web page and open the ImgFetch menu:
 | --- | --- |
 | Smart Download | Finds every genuinely available source (original, `srcset`, `picture`, lazy loaded, size variants), checks that each one really loads, and saves the best valid one. It never upscales and never invents quality. If the best source fails, it tries the next one and tells you. |
 | Save as | Saves the best valid source converted once into the format you pick: PNG, JPG, WebP, AVIF, GIF, SVG, or BMP. Transparency is preserved where the format supports it. |
-| Open Original | Opens the image address in a new tab. |
 | Copy Image Link | Copies the image address to the clipboard. |
 | Copy Image | Copies the image itself to the clipboard. |
-| Image Info | Opens a details page for the image, including a clean copy option with metadata stripped. |
-| Search Image with Google Lens | Opens a Google Lens search for the image. It runs only when you click it. |
+| Image Info | Opens a details page for the image. When the image has EXIF GPS data, the page also shows a "Save without metadata" button, which saves a copy with the metadata removed. |
 | More | Holds Open Original, Search Image with Google Lens, Scan This Page, Screenshot, Add Site Preference, Disable on This Site, and Settings. |
 
 Downloads go to the browser Downloads folder, organized by your Folders settings. See [Limitations](limitations.md) for the cases a site can block.
@@ -53,9 +57,9 @@ Downloads go to the browser Downloads folder, organized by your Folders settings
 1. Open the page and click the ImgFetch toolbar button.
 2. Click Scan this page. A progress view runs while ImgFetch collects the images on the page.
 3. In the results, search by name, alt text, or site. Filter by size, format, and orientation, and sort by page order or by size.
-4. Click a thumbnail to preview it. The preview holds the same Smart Download and Save as actions as the context menu.
+4. Click a thumbnail to preview it. The preview offers Smart Download, Save as PNG, Save as JPEG, Save as WebP and Save as AVIF (the AVIF button is omitted when the browser cannot encode AVIF), plus Open original and Image info.
 5. Select images with the checkboxes, or with Shift+click and Ctrl+click, or with Space and Enter on a focused thumbnail. Use Select all, Select none, and Invert to adjust the selection.
-6. Choose Smart Download or As shown, pick a target format, then click Download selected. Download selected as ZIP packs the selection into one zip file, exactly as shown on the page.
+6. Choose Smart Download or As shown, pick a target format, then click Download selected. Download selected as ZIP packs the selection into one zip file, exactly as shown on the page, using at most the first 200 selected files. The "Try best quality for bulk download" checkbox under the quality controls makes bulk downloads probe each image for a higher-quality source first; without it, bulk downloads use the as-shown version.
 
 Scanning only works on normal http and https pages. The browser blocks extensions on internal pages, store pages, and the PDF viewer.
 
@@ -70,7 +74,7 @@ A per-site preference can override the global mode. See Settings below.
 | PNG | Lossless at quality 1. Lower quality reduces the color count to shrink the file. |
 | JPG | Quality slider applies. Transparency is flattened onto a white background. |
 | WebP | Quality slider applies. Transparency is preserved. |
-| AVIF | Always encoded at 100 percent quality. Encoding needs Chrome or Edge 130 or later; otherwise a PNG is saved with a notice. |
+| AVIF | Always encoded at 100 percent quality. ImgFetch offers AVIF only when a real encode test succeeds; when AVIF is not available, a Smart Download that asked for AVIF saves a PNG instead and shows a notice saying so. |
 | GIF | Encoded by ImgFetch itself. An animated WebP or APNG source becomes a real multi-frame GIF, up to 60 frames. A still source makes a still GIF. |
 | SVG | Wraps the best raster source in a valid SVG document. Network SVG files saved directly are sanitized first; see the [Security model](security-model.md). |
 | BMP | Real 24-bit encoding. Transparency is flattened. |
@@ -112,7 +116,7 @@ A long Full page capture is split into numbered parts (Part 1 of N, Part 2 of N,
 No tabs open during capture. When a capture needs more than one part, exactly one Parts overview page opens at the end.
 A page that fits in one image keeps the single image flow and opens the editor as usual.
 
-In the Parts overview, each card shows a thumbnail that loads as you scroll, with four actions:
+In the Parts overview, each card shows a thumbnail that loads as you scroll, with four per-part actions. Save all and Discard all are buttons in the page header, not per-part actions:
 
 | Action | What it does |
 | --- | --- |
@@ -120,8 +124,8 @@ In the Parts overview, each card shows a thumbnail that loads as you scroll, wit
 | Save | Downloads that part. |
 | Copy | Copies that part to the clipboard. |
 | Discard | Removes that part. |
-| Save all | Downloads every part, one by one. |
-| Discard all | Removes the whole set. |
+
+Save all downloads every part, one by one. Discard all removes the whole set.
 
 Parts are stored on your device only, in the browser storage for this extension (IndexedDB), as image files (Blobs).
 A set is kept together and removed as a whole. Sets expire after 1 hour, at most 60 records are kept, and a set whose capture is still running is never removed by cleanup.
@@ -131,6 +135,11 @@ A set is kept together and removed as a whole. Sets expire after 1 hour, at most
 While a Full page capture runs, the popup shows one live status row under the screenshot buttons: the current part and tile, a progress bar, and a Stop button.
 The screenshot buttons are disabled until the capture ends. Reopening the popup during a capture shows the progress as it stands.
 If you stop a capture or switch away from the source tab, capture ends and the parts already finished are kept.
+
+### Capture preview page
+
+A Visible, Area or Element capture opens the Capture preview page ("Screenshot preview"), which shows the shot and its size in pixels. The buttons are Save screenshot, Copy to clipboard, Retake visible page, Retake area and Discard. Retake visible page and Retake area start a new capture without leaving the page; Discard closes it without saving.
+On Windows, a large copied screenshot may not appear in clipboard history (Win+V); the copy still worked, so paste it with Ctrl+V.
 
 ## The editor
 
@@ -170,7 +179,7 @@ Clear removes every stroke and discards the undo history, so a cleared canvas ca
 ### Copy
 
 The Copy button copies the current canvas, after undo and redo, exactly as you see it, including an applied crop.
-Very large images are downscaled first so the copy fits the clipboard budget; Save keeps full resolution.
+Copies are never downscaled: an oversize copy exports only the part shown, at full resolution, and the toast says so. Save keeps the full image.
 On Windows, a large copy may not appear in clipboard history (Win+V). The editor shows a note for large images, and you can paste the copy with Ctrl+V.
 
 ### Save
@@ -218,6 +227,7 @@ The table lists every option, its section, and its default value.
 | Site preferences | Site Preferences | None set | Per-host behavior: Smart, Normal (as shown), or Disabled. A disabled site pauses ImgFetch there. |
 | History enabled | Download History | On | Records finished downloads in History. |
 | History retention days | Download History | 30 | Days to keep history, from 1 to 365. |
+| Show thumbnails in history | Download History | On | Shows a small preview image on each history row. Thumbnails are made by requesting the image once more after download. Each thumbnail is 120 by 120 pixels and at most 12 KB, with 3 MB kept in total. |
 
 The Shortcuts section shows your current key bindings with a link to the browser shortcut settings.
 Backup and Reset can export and import settings as JSON and can reset everything, after asking first.
@@ -268,7 +278,7 @@ Editor shortcuts:
 | A screenshot falls back to the Visible part | The page blocks script injection, so Area, Element, and Full page cannot run there. | This is expected on browser internal pages and other extension pages. Use Visible, or an operating system screenshot. |
 | The browser does not allow capturing this page | Store pages refuse capture by any extension. | Use the operating system screenshot tool. |
 | Save in the editor fails with a too-large error | The annotated image data URL is longer than 40,000,000 characters. | Crop to a smaller region, or save the unannotated part from the Parts overview. |
-| AVIF is not available | The browser is older than version 130 and cannot encode AVIF. | Update Chrome or Edge, or use PNG. |
+| AVIF is not available | The browser cannot encode AVIF, so ImgFetch does not offer it. | A download that asked for AVIF saves a PNG instead and shows a notice; or pick PNG, JPG or WebP directly. |
 | A copied image is missing from Win+V history | Windows clipboard history skips very large images. | Paste with Ctrl+V. The copy itself succeeded. |
 | A private network image is blocked | The URL guard blocks extension fetches to private addresses, such as a router page, from a public page. | Open the image from a page on the same host, or save it with the browser itself. See the [Security model](security-model.md). |
 | Capture parts disappear | Stored captures expire after 1 hour and at most 60 records are kept. | Save or copy parts soon after capture. |

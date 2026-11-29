@@ -2,8 +2,8 @@
 
 How localization works, how keys, placeholders, and plurals are handled, and how to add or fix a locale.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 All user visible strings live in `_locales/<code>/messages.json`, one folder
 per locale. There are 21 locales covering 19 languages.

@@ -1,15 +1,15 @@
 # Limitations
 
-Known limits of ImgFetch 1.1.0, grouped by area, with the reason for each limit and the workaround where one exists.
+Known limits of ImgFetch 1.2.0, grouped by area, with the reason for each limit and the workaround where one exists.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Capture
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| One Full page part is at most 32767 device pixels on its longest side and at most 100 megapixels in area. A capture has at most 48 parts. | Browser canvas limits make one stitched image impossible at full resolution on very long pages. | Parts open in the Parts overview. Use Save all there to download every part. |
+| One Full page part is at most 16384 device pixels on its longest side and at most 268435456 device pixels in area. A capture has at most 48 parts. | Browser canvas limits make one stitched image impossible at full resolution on very long pages. | Parts open in the Parts overview. Use Save all there to download every part. |
 | Tile shots are spaced 520 ms apart, so a long page takes time to capture. | The browser allows only about 2 visible tab captures per second. | None. The progress row shows progress, and Stop ends the capture and keeps the finished parts. |
 | One Full page capture stops after 10 minutes. | A hard duration cap in `core/fullpage-capture.js` stops runaway pages. | Capture the page in sections with Area, or stop infinite loading first. |
 | Stored captures expire after 1 hour. At most 60 capture records and 500 MB of captures are kept. | Captures are previews stored in IndexedDB, not an archive. | Save or copy the parts you need before they expire. |
@@ -40,7 +40,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| Editor copies larger than 12 megapixels are downscaled before the clipboard write. | The copy budget in `core/clipboard-image.js` keeps the PNG write fast and reliable. | Use Save when you need the copy at full resolution. |
+| Editor copies are never downscaled. An oversize copy exports the part currently shown at full resolution and the toast says so. | Since Phase 5, `core/clipboard-image.js` never plans a downscale; the old 12 megapixel budget no longer exists. | Save the screenshot to keep the full image instead of only the visible part. |
 | On Windows, clipboard history (Win+V) may not show very large copies. ImgFetch shows a note for images over about 2 megapixels and for any part of a multi-part capture. | The size limit is in Windows clipboard history, not in the copy itself. | Paste with Ctrl+V. The copy succeeded even when history does not list it. |
 | Copied link text is truncated at 8,192 characters in the offscreen clipboard write. | The cap in `offscreen/offscreen.js` bounds clipboard messages. | Image URLs are far below this cap in practice. Open the image and copy its address from the browser if a link is ever cut. |
 
@@ -48,7 +48,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| AVIF encoding needs Chrome or Edge 130 or later. Support is probed with a real encode at runtime. | Older browsers cannot encode AVIF. | Update the browser. Until then ImgFetch saves a PNG instead and says so. |
+| AVIF encoding is offered only when a real encode test succeeds in the browser. | Older browsers cannot encode AVIF. | Update the browser. Until then ImgFetch saves a PNG instead and says so. |
 | Converting an animated image to PNG, JPG, WebP, or AVIF keeps the first frame only. | Still image formats hold one frame. ImgFetch shows a notice when this happens. | Keep the original format, or save as GIF. |
 | Converting an animated WebP or APNG source to GIF keeps at most 60 frames. Animated GIF sources download as they are, with the animation intact. | Frame decoding work in the offscreen document is bounded. | Save the original file when you need every frame. |
 | PNG quality below 100 percent reduces the color count to shrink the file. At 100 percent PNG output is lossless. | PNG has no native quality control, so ImgFetch quantizes colors with a median-cut palette and preserves alpha. | Keep PNG quality at 1 for lossless output. |
@@ -60,7 +60,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no Firefox or Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.1.1. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
+| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no released Firefox version; a Firefox port is built in-tree (`scripts/make-firefox-manifest.mjs`, [the Firefox document](firefox.md)) but not published. There is no Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.1.1. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
 | Image decoding and encoding support follows the browser build. | Codecs ship with the browser, not with the extension. | Keep the browser up to date. |
 
 ## Platform
@@ -76,5 +76,5 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 ## Not in this version
 
-The following are not in this version: cloud upload targets, OCR on screenshots, video frame capture, batch download from a pasted URL list, and AI upscaling. There is no Firefox or Safari version, and none is promised.
+The following are not in this version: cloud upload targets, OCR on screenshots, video frame capture, batch download from a pasted URL list, and AI upscaling. There is no released Firefox version and no Safari version, and none is promised.
 Also deliberately not built: the `tabs` permission, the `<all_urls>` host permission, remote code, and analytics. The reasons are in the [Security model](security-model.md) and in [Permissions](permissions.md).

@@ -2,12 +2,12 @@
 
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Purpose and scope
 
-This document describes the architecture of the ImgFetch extension as shipped in version 1.1.0.
+This document describes the architecture of the ImgFetch extension as shipped in version 1.2.0.
 It covers the runtime components, the message protocol, storage, security boundaries, and performance design.
 It does not cover usage instructions, which live in [the user guide](user-guide.md).
 Permission justifications live in [the permissions document](permissions.md).
@@ -56,7 +56,7 @@ Shared modules in detail:
 | `shared/ui.js` | Theme handling, toast notices, messaging helpers |
 | `shared/i18n.js` | Custom localization loader, locale list, fallback and plural rules |
 | `shared/capture-io.js` | Reads capture records from IndexedDB for result pages, polls while a record is pending |
-| `shared/copy-shot.js` | Copy action for screenshots, async clipboard with a downscale fallback for very large images |
+| `shared/copy-shot.js` | Copy action for screenshots, async clipboard at full resolution with no downscale fallback |
 | `shared/undo-redo.js` | Undo and redo stack used by the editor, carries strokes and crop together |
 | `shared/platform.js` | Platform detection and the large copy rule behind the Windows clipboard history note |
 
@@ -82,7 +82,7 @@ Core modules in detail:
 | `core/fullpage-capture.js` | Full page part planner: balanced parts, tile layout, growth handling |
 | `core/capture-decision.js` | Capture mode decision logic for scroll target selection |
 | `core/capture-storage.js` | Capture record byte accounting and group aware pruning rules |
-| `core/clipboard-image.js` | Copy size planner: full image or downscaled copy |
+| `core/clipboard-image.js` | Copy size planner: full image at full resolution, or the visible part at full resolution when past the clipboard-safe size |
 | `core/crop-image.js` | Lossless in worker crop for Area and Element captures |
 | `core/crop-rect.js` | Editor Crop geometry: clamp, resize by handle, nudge, view and image conversion |
 | `core/data-url.js` | Chunked data URL decoder that does not fetch data URLs |
@@ -192,18 +192,18 @@ flowchart TD
 
 All runtime messages pass through the service worker.
 The protocol is defined in `core/validation.js`, which holds the `MESSAGE_TYPES` set and the `SENDER_RULES` map.
-There are 39 runtime message types in total, grouped by direction below.
+There are 41 runtime message types in total, grouped by direction below.
 
 ### Pages to service worker
 
-These 33 types come from the popup, the options page, and the extension pages.
+These 35 types come from the popup, the options page, and the extension pages.
 Settings: `GET_SETTINGS`, `SAVE_SETTINGS`, `RESET_SETTINGS`, `OPEN_OPTIONS`.
 Scanning: `SCAN_PAGE`, `GET_LAST_SCAN`, `GET_SCAN_STATE`.
 Downloads and queue: `DOWNLOAD_IMAGE`, `DOWNLOAD_MANY`, `DOWNLOAD_ZIP`, `DOWNLOAD_STRIPPED`, `GET_QUEUE`, `RETRY_QUEUE`, `CANCEL_QUEUE`, `CLEAR_QUEUE`.
 History: `GET_HISTORY`, `CLEAR_HISTORY`.
 Capture: `CAPTURE_VISIBLE`, `CAPTURE_AREA`, `CAPTURE_ELEMENT`, `CAPTURE_FULL`, `CANCEL_CAPTURE`, `GET_CAPTURE_PROGRESS`.
 Capture records: `SAVE_CAPTURE`, `DISCARD_CAPTURE`, `DISCARD_CAPTURE_GROUP`, `SAVE_ANNOTATED`, `GET_CAPTURE`.
-Helpers: `SUGGEST_FILENAME`, `GET_IMAGE_INFO`, `GET_FORMAT_SUPPORT`, `RESOLVE_BLOB`, `SHOW_DOWNLOAD`.
+Helpers: `SUGGEST_FILENAME`, `GET_IMAGE_INFO`, `GET_FORMAT_SUPPORT`, `RESOLVE_BLOB`, `SHOW_DOWNLOAD`, `BACKFILL_HISTORY_THUMBS`, `HISTORY_THUMB`. `HISTORY_THUMB` is the broadcast of one finished backfill thumbnail for the open view.
 
 ### Content scripts to service worker
 
@@ -236,12 +236,13 @@ Capture record and group identifiers are accepted only when they match the shape
 ### Offscreen messages
 
 The offscreen document uses its own channel: messages carry `target` set to `offscreen` and are handled by the switch in `offscreen/offscreen.js`.
-There are 22 offscreen types.
+There are 23 offscreen types.
 Conversion: `CONVERT_IMAGE`, `CONVERT_BMP`, `CONVERT_SVG`, `CONVERT_GIF`, `STRIP_METADATA`, `SNIFF_TYPE`, `SANITIZE_SVG`, `SUPPORTS_AVIF`.
 ZIP: `BUILD_ZIP`, `ZIP_ABORT`, `REVOKE_URL`.
 Clipboard: `CLIPBOARD_WRITE`, `CLIPBOARD_IMAGE`.
 Stitching: `STITCH_BEGIN`, `STITCH_TILE`, `STITCH_END`, `STITCH_END_BLOB`, `STITCH_PROBE`, `STITCH_EXTEND`, `STITCH_ABORT`.
 Capture groups and diagnostics: `CAPTURE_GROUP_FINALIZE`, `MEMORY_SAMPLE`.
+Data URLs: `DATA_URL_TO_BLOB_URL`.
 
 ## Storage
 

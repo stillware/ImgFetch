@@ -2,10 +2,64 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- Complete UI redesign across the popup, Settings, screenshot editor, Parts page, Welcome page, Capture preview, Image info and Rename screens, built on shared design tokens with the bundled Inter typeface and Lucide icons. The redesign itself changes the look of the extension; the new features that arrived with it are listed separately below.
+- Download history thumbnails in the popup and in Settings, with a "Show thumbnails in history" setting that is on by default. Thumbnails are 120 by 120 cover crops, capped at 12 KB each and 3 MB in total; the oldest thumbnails are dropped first when the cap is reached.
+- Settings search ("Search settings") and an estimated-result line for conversion quality in Settings.
+- History actions: Open opens the downloaded file, using the optional downloads.open permission with "Show in folder" as the fallback, and Copy copies the image itself.
+- New interface strings for the redesigned popup, Settings, editor and Parts page, in all 21 locales covering 19 languages.
+- Security test coverage, including a fuzz suite with 444,631 checks over 36,000 cases and a second security review pass recorded in docs/security-review.md.
+
+### Changed
+
+- Popup redesigned: new hero "Find. Select. Download.", a hero stack drawn as a single inline SVG, format chips in place of the format dropdown, a results summary (images found, ready to save, small or duplicate), a "View all" action, relative history times ("Just now", "N min ago", "N h ago", "Yesterday") and format badges on history rows.
+- Settings rebuilt with a 264 px sidebar, grouped navigation (Basics, Capture, Library, App), theme preview cards, radio cards, segmented controls and a save pill. Shortcuts now comes before Site Preferences in the sidebar.
+- Screenshot editor restyled with a floating toolbar pill and per-tool hints, and Clear now asks for confirmation when strokes exist. Drawing behaviour is unchanged.
+- Parts page restyled with a sticky header, a two-column card grid, real thumbnails, and Edit, Save, Copy and Discard as icon buttons.
+- Welcome, Capture preview, Image info and Rename screens restyled from the same shared components.
+- New designer logo: the vector brand mark and all five toolbar icons are replaced, and the old CSS gradient tile and glow around the logo are removed on every page.
+- Motion: shared motion tokens, view transitions, staggered lists and a single reduced-motion block.
+- Copy behaviour changed: copying a screenshot or image no longer retries with a downscaled copy. An oversize copy exports the visible part at full resolution and the toast says so. This supersedes the downscale fallback described in the 1.1.0 entry and in decision record 0008.
+- Full-page capture part limits changed to 16,384 px per side and 268,435,456 px total area per part, verified against the real browser.
+- Data-URL handling changed: the 8,192-character cap now applies only to non-data URLs, and data URLs are capped by decoded size (50 MB) instead of being dropped by the character cap.
+- History records now carry a sanitised source link and download id, and all history writes go through a single serial writer.
+- The popup is now one fixed size, 400 by 560 px, for every view.
+
+### Fixed
+
+- Hero stack clipped at the sides: the SVG viewBox is now "-6 -3 162 90" (162 by 90, overflow visible), so the rotated side cards show complete rounded corners on all four sides.
+- Popup home spacing overflowed in German and French, cutting tiles off below the viewport: the home view is now one flex column with five equal flexible gaps, so bottom padding matches top padding in every locale tested (English, German, French, Arabic).
+- Logo glow, background, shadow and rounded corners removed from the logo on all nine surfaces (popup header, Welcome, Options sidebar, About, Annotate, Capture, Info, Parts, Rename).
+- Welcome page steps were invisible after the step-stacking restyle; the active step is now shown.
+- Parts page summary could render in English while the heading was translated; the summary is now re-rendered after localisation.
+- Host-permission notice could stay visible on the About section even when permission was granted, and the Welcome Back button could show on step 0; both now respect the hidden state.
+- Segmented pill in Arabic RTL sat on the wrong segment and hung past the control edge; it now re-positions on label and direction changes.
+- Rename: a late filename suggestion could overwrite text the user had already typed; typed text is now kept.
+- Re-downloading a finished, failed or cancelled item now re-queues it instead of skipping it; in-flight downloads are still never duplicated.
+- Scan counts: exact-URL duplicates are now counted once, and oversize data-URL images are now counted in the "too large, skipped" total instead of being dropped silently.
+- Saving an oversize screenshot now shows a clear "too large" message and leaves the original capture untouched, instead of failing without a clear reason.
+- Packaging: the release check now runs under Linux bash (package.sh converted to LF, with a CRLF guard in release-check.sh).
+
+### Security
+
+- Second security review pass, recorded in docs/security-review.md: 15 findings fixed, following 18 findings fixed in the first pass.
+- Private-network guard in the history thumbnail fetch is now unconditional; it was skipped when no page URL was given.
+- History thumbnail backfill no longer re-fetches private-network URLs.
+- Filenames strip invisible format characters, and truncation cannot end on a lone surrogate.
+- ZIP entry names can no longer traverse out of the archive; ZIP building enforces a 300 MB writer cap and an image-only extension allowlist.
+- SVG dimensions are read with a pixel cap before decoding, and crafted JPEG files can no longer return fake dimensions from inside compressed data.
+- The offscreen document rejects messages from content-script senders.
+- Site-preference entries are capped at 1,000.
+
+Note: translations in this version were produced with AI assistance and have not been reviewed by native speakers. Please open an issue if you find a mistake.
 
 ## [1.1.1] - 2026-10-25
 
@@ -160,6 +214,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 - The release check script runs every test and writes the test report from real output, with no hand-typed counts.
 - All 5 icon sizes are regenerated from the single SVG master, and every silent catch carries a one-line reason.
 
+[1.2.0]: https://github.com/stillware/ImgFetch/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/stillware/ImgFetch/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/stillware/ImgFetch/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stillware/ImgFetch/releases/tag/v1.0.0

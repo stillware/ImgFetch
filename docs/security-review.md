@@ -6,8 +6,8 @@ H11) was checked, every fixable finding was fixed, and everything that
 could not be fixed in scope is listed under Accepted residual risk or
 Recommendations instead of hidden.
 
-Applies to: ImgFetch 1.1.1
-Last verified: 2026-11-23 (first audit, Part H)
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29 (first audit, Part H)
 Second pass: 2026-11-24 (Phase 6, fresh eyes; see the section at the end)
 Reviewer method: code reading of every trust boundary, targeted grep
 evidence in `out/compare/H/`, new tests in `tests/test-security.mjs`
@@ -460,7 +460,7 @@ true after Phase 5 and were fixed:
   rules, redirect re-validation, size caps while streaming, SVG
   handling, file name sanitisation with hostile inputs, ZIP name
   sanitisation, import schema and prototype pollution, and history
-  sanitisers on tampered storage. Final count: 531 passed, 0 failed
+  sanitisers on tampered storage. Final count: 531 passed, 0 failed (superseded Phase 5 figure; the current count is 588 passed, 0 failed)
   (was 451; the F1 placement check was also updated to the
   choke-point architecture, same intent, stronger guarantee).
 * `scripts/check-security.mjs` added (see H9), listed in
@@ -590,7 +590,7 @@ least 5,000 generated cases each (36,000 cases total, deterministic
 seed 20261124) in `tests/test-security-fuzz.mjs`: runtime messages,
 URL validation, filename sanitising, settings/history import, the ZIP
 writer, and the image header parsers. Result: 444,631 passed,
-0 failed. Every fuzz failure was investigated; the generator was
+0 failed. That is the fuzz suite total only, not the grand total across all suites (453,641 passed, 0 failed). Every fuzz failure was investigated; the generator was
 wrong in three places (partial IPv4 forms do not spell the input IP,
 fc00/fe80 prefixes are private by themselves, one extraExts
 expectation), and every other failure was a real product bug, fixed
@@ -656,7 +656,7 @@ request is gone and only the documented public-URL backfill remains.
 | 4. Settings and history import | 6,000 | see totals below |
 | 5. ZIP writer | 6,000 | see totals below |
 | 6. Image header parsers | 6,000 | see totals below |
-| Total | 36,000 | 444,631 passed, 0 failed |
+| Total (fuzz suite only, not the grand total) | 36,000 | 444,631 passed, 0 failed |
 
 New files: `tests/test-security-fuzz.mjs`. Changed files in this
 pass: `core/urls.js`, `core/filenames.js`, `core/settings.js`,

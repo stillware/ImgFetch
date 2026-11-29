@@ -1,8 +1,8 @@
 # 0003: Custom i18n Loader with 21 Locales
 
 Status: Accepted
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Context
 

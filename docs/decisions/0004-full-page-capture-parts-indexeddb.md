@@ -1,8 +1,8 @@
 # 0004: Full Page Capture in Balanced Parts Stored as Blobs in IndexedDB
 
 Status: Accepted
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Context
 
@@ -24,6 +24,10 @@ Store each finished part as a Blob in IndexedDB (`background/idb.js`),
 through a capture group record, rather than as a data URL.
 Keep capture records short lived: they expire after 1 hour and at most 60
 records are kept, with open groups never pruned.
+
+## Update (1.2.0)
+
+The part caps in the decision above were changed in 1.2.0 (Phase 5, item C, verified in `core/fullpage-capture.js`: `PART_MAX_SIDE` 16384, `PART_MAX_AREA` 268435456, `PART_MAX_COUNT` 48). Each part is now capped at a maximum side of 16384 device pixels and a maximum area of 268435456 device pixels; the 48-part cap is unchanged. The rest of this decision is unchanged.
 
 ## Consequences
 

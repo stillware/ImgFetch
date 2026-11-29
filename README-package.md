@@ -1,6 +1,8 @@
 # ImgFetch
 
-Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG or WebP, and take full page screenshots. No accounts, no tracking.
+Version 1.2.0, released 2026-11-29.
+
+Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP, and take full page screenshots. No accounts, no tracking.
 
 This folder is the ImgFetch extension itself. The full README with screenshots is on GitHub: https://github.com/stillware/ImgFetch
 
@@ -33,6 +35,7 @@ Default shortcuts (change them at `chrome://extensions/shortcuts` or `edge://ext
 | Command | Default key |
 | --- | --- |
 | Scan page | Ctrl+Shift+S |
+| Scan page (alternative) | No default key |
 | Capture area | Ctrl+Shift+X |
 | Capture element | Ctrl+Shift+E |
 | Select element | Alt+Shift+E |

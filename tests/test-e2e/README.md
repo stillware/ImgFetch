@@ -1,15 +1,17 @@
 # ImgFetch Real Browser Tests
 
-How to run the 14 Playwright Chromium suites that exercise the real extension, what each suite proves, and the run rules that keep results trustworthy.
+How to run the 16 Playwright Chromium suites that exercise the real extension, what each suite proves, and the run rules that keep results trustworthy.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Suites
 
 | Suite file | What it proves |
 |---|---|
+| `a1-fringe-e2e.mjs` | The Phase 6 item 6 A1 outer band rule at DPR 1, 1.25, 1.5 and 2 in dark and light. |
 | `capture-e2e.mjs` | Captures work on every tab the browser allows, stitching is seam free at DPR 1 to 3, inner scroll containers and fixed elements are handled, page state is restored, long pages split into full resolution parts, and the Area crop is byte exact. |
+| `capture-quality-e2e.mjs` | Long-page pixel accuracy, editor Copy and Save, and peak heap for Phase 5 item C. |
 | `clipboard-e2e.mjs` | The editor Copy button writes a real image to the Chromium clipboard from fixture images. |
 | `crop-e2e.mjs` | The editor Crop tool: dragging, handles, keyboard control, Apply and Cancel, pixel exact Save and Copy exports on realistic fixtures, strokes on cropped views, undo and redo, and Arabic RTL layout. It has 66 checks. |
 | `e2e.mjs` | The core flows end to end: the extension loads, scanning finds images, bulk download writes correct files, full page stitching matches the plan at DPR 1 and DPR 2, the queue recovers from service worker restarts, and ZIP download produces a valid file. |
@@ -23,6 +25,8 @@ Last verified: 2026-10-22
 | `stop-e2e.mjs` | Cancelling a capture, and switching away from the source tab, stops capture cleanly and keeps the parts already finished. |
 | `tileloop-e2e.mjs` | The multi part capture loop: every planned part is captured through the real worker path, no result tab opens during capture, one Parts overview opens at the end, and page state is restored. |
 | `undo-shortcut-e2e.mjs` | The editor Undo and Redo keyboard shortcuts: Ctrl+Z and Cmd+Z undo strokes and an applied crop, Ctrl+Y, Ctrl+Shift+Z and Cmd+Shift+Z redo, the Undo button tooltip names the shortcut, and Ctrl+Z inside the text annotation box keeps the browser native text undo. It has 21 checks. |
+
+Check counts quoted for `crop-e2e.mjs` (66 checks), `undo-shortcut-e2e.mjs` (21 checks) and `i18n-e2e.mjs` (11 checks at DPR 1) come from earlier runs. No e2e run log is in the repository, so re-run the suites to confirm these counts for 1.2.0.
 
 `fixture-server.mjs` is a helper, not a suite. It is a plain Node HTTP
 server that serves generated images, gallery and tall pages, and hostile

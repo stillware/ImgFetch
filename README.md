@@ -12,7 +12,7 @@
 
 <h1 align="center">ImgFetch</h1>
 
-<p align="center">Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG or WebP, and take full page screenshots. No accounts, no tracking.</p>
+<p align="center">Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP, and take full page screenshots. No accounts, no tracking.</p>
 
 <p align="center">
 <a href="#install">Install</a> ·
@@ -22,10 +22,10 @@
 <a href="https://github.com/stillware/ImgFetch/issues">Issues</a>
 </p>
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
-**Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
+**Version 1.2.0**, released on GitHub Releases on 2026-11-29 (tag `v1.2.0`). **Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
 
 ![ImgFetch popup showing scan results over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png)
 
@@ -35,8 +35,8 @@ Last verified: 2026-10-22
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.1.1 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
-| ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (needs a separate port)                                                                                                   |
-| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.1.1, ZIP download for Chrome                                                                                                |
+| ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
+| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.2.0, ZIP download for Chrome                                                                                                |
 
 ### Install in Chrome
 
@@ -97,13 +97,29 @@ It never upscales an image and never claims quality it has not verified.
 
 ## See it in action
 
-|                                                                                                                                                                                                                                                  |                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Scan results with some images selected and the download bar visible](assets/readme/scan-select-download.png)Select images from the scan results and download them, one by one or as a ZIP.                                                     | ![Quality, format and file name options in Settings](assets/readme/quality-and-formats.png)Quality, format and file name options for saved images.                                        |
-| ![The four screenshot modes in the popup: Visible, Area, Element and Full page](assets/readme/screenshot-modes.png)Four screenshot modes: Visible, Area, Element and Full page.                                                                  | ![Parts overview page listing the parts of a long full page capture](assets/readme/fullpage-parts-overview.png)A long full page capture split into parts, reviewed in the Parts overview. |
-| ![Screenshot editor with the Crop tool active, dimmed outside the crop rectangle](assets/readme/editor-crop.png)The editor with the non-destructive Crop tool active.                                                                            | ![Screenshot editor with arrow, text and pixelate annotations and the Copy and Save buttons](assets/readme/editor-tools-copy-save.png)Annotate a capture, then Copy or Save it.           |
-| ![Settings page with the language picker showing the available locales](assets/readme/languages-and-settings.png)Settings with the language picker: 21 locales covering 19 languages.                                                            | ![ImgFetch interface in Arabic with a right-to-left layout](assets/readme/rtl-arabic.png)Arabic uses a full right-to-left layout.                                                         |
-| ![Privacy panel listing the five privacy facts: no accounts, no tracking, no remote code, local storage, permissions only for their features](assets/readme/privacy-no-tracking.png)Private by design: no accounts, no tracking, no remote code. |                                                                                                                                                                                           |
+<table>
+<colgroup><col style="width: 50%"><col style="width: 50%"></colgroup>
+<tr>
+<td><img src="assets/readme/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" style="width:100%">Select images from the scan results and download them, one by one or as a ZIP.</td>
+<td><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" style="width:100%">Quality, format and file name options for saved images.</td>
+</tr>
+<tr>
+<td><img src="assets/readme/screenshot-modes.png" alt="The four screenshot modes in the popup: Visible, Area, Element and Full page" style="width:100%">Four screenshot modes: Visible, Area, Element and Full page.</td>
+<td><img src="assets/readme/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" style="width:100%">A long full page capture split into parts, reviewed in the Parts overview.</td>
+</tr>
+<tr>
+<td><img src="assets/readme/editor-crop.png" alt="Screenshot editor with the Crop tool active, dimmed outside the crop rectangle" style="width:100%">The editor with the non-destructive Crop tool active.</td>
+<td><img src="assets/readme/editor-tools-copy-save.png" alt="Screenshot editor with arrow, text and pixelate annotations and the Copy and Save buttons" style="width:100%">Annotate a capture, then Copy or Save it.</td>
+</tr>
+<tr>
+<td><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" style="width:100%">Settings with the language picker: 21 locales covering 19 languages.</td>
+<td><img src="assets/readme/rtl-arabic.png" alt="ImgFetch interface in Arabic with a right-to-left layout" style="width:100%">Arabic uses a full right-to-left layout.</td>
+</tr>
+<tr>
+<td><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" style="width:100%">Private by design: no accounts, no tracking, no remote code.</td>
+<td><img src="assets/readme/right-click-download.png" alt="Right-click menu showing the ImgFetch submenu and the Save as format list" style="width:100%">Right-click any image to save it.</td>
+</tr>
+</table>
 
 ## Quick start
 
@@ -159,7 +175,7 @@ The full policy is in [PRIVACY.md](PRIVACY.md), and [docs/permissions.md](docs/p
 | Google Chrome           | Supported; requires Chrome 116 or later                                                   |
 | Microsoft Edge          | Supported; Chromium based Edge                                                            |
 | Other Chromium browsers | Not officially tested; the extension may load and work                                    |
-| Firefox                 | No Firefox version exists yet; a Firefox version is coming soon and needs a separate port |
+| Firefox                 | Firefox port built in-tree, not released; no store listing yet |
 
 The interface is available in 21 locales covering 19 languages: English, Spanish, Latin American Spanish, Brazilian Portuguese, French, German, Italian, Dutch, Russian, Ukrainian, Polish, Czech, Turkish, Arabic, Simplified Chinese, Traditional Chinese, Japanese, Korean, Indonesian, Vietnamese and Thai.
 Change it under Options, General, Language; the default is Auto, which follows the browser language.
@@ -352,7 +368,8 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.1.1, 2026-10-25:** the current release. Link fixes and a short README inside the ZIP. See [CHANGELOG.md](CHANGELOG.md).
+- **1.2.0, 2026-11-29:** the current release. Complete UI redesign. See [CHANGELOG.md](CHANGELOG.md).
+- **1.1.1, 2026-10-25:** the previous release. Link fixes and a short README inside the ZIP. See [CHANGELOG.md](CHANGELOG.md).
 - **1.1.0, 2026-10-22:** the previous release. See [CHANGELOG.md](CHANGELOG.md) for what changed and [GitHub Releases][Releases] for the downloads.
 - **1.0.0, 2026-10-12:** the first public release.
 
@@ -369,12 +386,12 @@ The only network requests are the ones needed to fetch images you chose to save.
 
 **3. Why is the Chrome Web Store listing coming soon?**
 
-The Chrome Web Store listing is not live yet; until it is, install 1.1.0 from GitHub Releases as described under [Install](#install).
+The Chrome Web Store listing is not live yet; until it is, install 1.2.0 from GitHub Releases as described under [Install](#install).
 
 **4. Why is AVIF sometimes unavailable?**
 
 AVIF encoding depends on the browser, and ImgFetch offers it only when a real encode test succeeds.
-On older browsers it shows a clear message instead of silently saving a different format.
+When AVIF is not available, the popup hides or disables the AVIF option, and a Smart Download that asked for AVIF saves a PNG instead and shows the notice "AVIF encoding is not available in this browser. A PNG was saved instead."
 
 **5. Why does a copied screenshot not appear in Windows clipboard history?**
 
@@ -384,7 +401,7 @@ ImgFetch shows a short note in the editor for large images on Windows, and a lon
 
 **6. What happens when a full page is too long for one screenshot?**
 
-The capture is split into balanced parts, each up to 32767 pixels per side and about 100 megapixels, stored on your device.
+The capture is split into balanced parts, each up to 16384 pixels per side and 268,435,456 pixels in area, stored on your device.
 When the capture finishes, one Parts overview page opens where you can review each part and Edit, Save, Copy or Discard it, or Save all parts at once.
 Parts already finished are kept if you stop the capture or switch tabs.
 

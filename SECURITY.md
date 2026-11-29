@@ -2,8 +2,8 @@
 
 How to report an ImgFetch security vulnerability, which versions are supported, and what to expect after a report.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## Supported versions
 
@@ -11,8 +11,9 @@ Only the newest code receives security fixes. Fixes are released in a new versio
 
 | Version | Status | Supported |
 |---|---|---|
-| 1.1.0 | Current release, released 2026-10-22 | Yes |
-| 1.0.0 | Previous release, released 2026-10-12 | No, upgrade to 1.1.0 is recommended |
+| 1.2.0 | Current release, released 2026-11-29 | Yes |
+| 1.1.1 | Previous release, released 2026-10-25 | No, upgrade to 1.2.0 is recommended |
+| 1.1.0 | Previous release, released 2026-10-22 | No, upgrade to 1.2.0 is recommended |
 | Older than 1.0.0 | Superseded | No |
 
 ## How to report a vulnerability

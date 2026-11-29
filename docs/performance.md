@@ -2,8 +2,8 @@
 
 Measured capture timings, the budgets that guard them, and the design choices that keep capture and scanning responsive.
 
-Applies to: ImgFetch 1.1.0
-Last verified: 2026-10-22
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
 
 ## How the numbers were measured
 
@@ -95,8 +95,8 @@ therefore costs less memory than annotating it.
 ### Blob parts
 
 A full page that is too tall for one canvas is split into balanced parts.
-The limits are a maximum side of 32767 device pixels, a maximum area of
-100000000 device pixels (100 MP) per part, and at most 48 parts.
+The limits are a maximum side of 16384 device pixels, a maximum area of
+268435456 device pixels per part, and at most 48 parts.
 Each finished part is stored as a Blob in IndexedDB, not as a data URL.
 A Blob avoids the size and memory cost of a giant base64 string moving
 between contexts. See [decision 0004](decisions/0004-full-page-capture-parts-indexeddb.md).

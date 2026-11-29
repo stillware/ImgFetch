@@ -1,5 +1,8 @@
 # ImgFetch manual frame-time check (G5)
 
+Applies to: ImgFetch 1.2.0
+Last verified: 2026-11-29
+
 Why this document exists: the worst-frame target is 20 ms, but it cannot
 be proven under Xvfb. The virtual display renders in software, so the
 200-row history measured 100 ms worst there, which says nothing about a
@@ -13,6 +16,10 @@ and again with 4x CPU slowdown if you want a weak-machine reading. A
 single frame over 20 ms while scrolling or opening a view fails the
 target for that run. Note the run conditions next to the number, because
 a throttled run and an unthrottled run are not comparable.
+
+## Recorded result
+
+No result is recorded in the repository. The G5 20 ms worst-frame target has not been measured on real hardware in this tree, so it must not be claimed as met. It needs owner confirmation and a real-hardware measurement using the steps below.
 
 ## Views to measure
 

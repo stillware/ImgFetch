@@ -66,7 +66,7 @@ check('staged package tree ships no docs/project-structure.md',
   !existsSync(join(stage, 'docs', 'project-structure.md')));
 
 function runValidate(args) {
-  const r = spawnSync('python3', [validatePy, ...args], { encoding: 'utf-8', timeout: 180000 });
+  const r = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [validatePy, ...args], { encoding: 'utf-8', timeout: 180000 });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
@@ -123,6 +123,34 @@ check('validate.py still fails on an unreadable docs listing in normal mode',
 check('validate.py still enforces the listing in normal mode',
   validateText.includes('missing_from_tree = [] if PACKAGE_MODE else'));
 
+/* Normalize a full path for comparison: backslashes to slashes, and
+ * a leading Git Bash drive prefix (/c/...) to the Windows form (c:/...),
+ * so the same folder compares equal on Windows and Linux. */
+function normPath(p) {
+  let s = String(p).replace(/\\/g, '/');
+  s = s.replace(/^\/([a-zA-Z])\//, '$1:/');
+  return s.toLowerCase();
+}
+
+/* Convert a root reported by Git Bash to a comparable Windows path.
+ * Git Bash prints the Windows Temp folder as /tmp, while Node reports
+ * it as C:\\Users\\...\\AppData\\Local\\Temp, so the two spellings
+ * of the same folder never matched (diag: ROOT=/tmp/probe-diag-... vs
+ * probeDir=C:\\Users\\umarx\\AppData\\Local\\Temp\\probe-diag-...).
+ * cygpath asks bash's own mount table; the /tmp fallback covers
+ * setups where cygpath is not on PATH. */
+function normBashRoot(p) {
+  let s = String(p);
+  if (process.platform === 'win32') {
+    const r = spawnSync('cygpath', ['-w', s], { encoding: 'utf-8' });
+    if (r.status === 0 && (r.stdout || '').trim()) return normPath((r.stdout || '').trim());
+    const n = normPath(s);
+    if (n.startsWith('/tmp/')) return `${normPath(tmpdir())}${n.slice(4)}`;
+    return n;
+  }
+  return normPath(s);
+}
+
 /* The CRLF guard, taken verbatim from the real release-check.sh, must
  * re-run a CRLF copy under Linux bash with the repo root intact. */
 const guardLine = releaseText.split('\n').find((l) => l.includes('CRLF guard') && l.startsWith('if grep'));
@@ -143,12 +171,14 @@ if (typeof guardLine === 'string') {
   writeFileSync(probeCrlf, probeBody.replace(/\n/g, '\r\n'), 'utf-8');
   const lfRun = spawnSync('bash', [probeLf, 'a', 'b'], { encoding: 'utf-8' });
   check('guard probe passes in LF', lfRun.status === 0, lfRun.stderr);
+  const lfRoot = (lfRun.stdout || '').match(/GUARD-OK ROOT=(\S+) args=/)?.[1];
   check('guard probe reports the probe root in LF',
-    (lfRun.stdout || '').includes(`GUARD-OK ROOT=${probeDir} args=a b`));
+    typeof lfRoot === 'string' && normBashRoot(lfRoot) === normPath(probeDir));
   const crlfRun = spawnSync('bash', [probeCrlf, 'a', 'b'], { encoding: 'utf-8' });
   check('guard probe passes in CRLF', crlfRun.status === 0, crlfRun.stderr);
+  const crlfRoot = (crlfRun.stdout || '').match(/GUARD-OK ROOT=(\S+) args=/)?.[1];
   check('guard probe reports the probe root in CRLF',
-    (crlfRun.stdout || '').includes(`GUARD-OK ROOT=${probeDir} args=a b`));
+    typeof crlfRoot === 'string' && normBashRoot(crlfRoot) === normPath(probeDir));
   check('guard probe passes args through in CRLF',
     (crlfRun.stdout || '').includes('args=a b'));
 }
