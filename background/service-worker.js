@@ -2382,7 +2382,6 @@ async function captureFullPageInner(tab) {
         pendingTileIndex = -1;
         return true;
       };
-      let sessionOpen = true;
       try {
         let ti = 0;
         let settleWaits = 0;
@@ -2544,7 +2543,6 @@ async function captureFullPageInner(tab) {
           groupId, groupOpen: true, at: Date.now(),
         },
       }).catch(() => null);
-      sessionOpen = false;
       if (!end || !end.ok) throw new Error(friendlyError('capture-failed'));
       await registerStoredCapture(end.id, {
         width: end.width, height: end.height, partIndex: part.index,
