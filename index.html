@@ -3,54 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ImgFetch - Free image downloader and screenshot extension</title>
-<meta name="description" content="Save images in the best available quality, scan whole pages, and capture screenshots. No accounts and no tracking.">
+<title>ImgFetch Extension: Bulk Image Downloader &amp; Screenshot Tool</title>
+<meta name="description" content="Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts.">
+<meta name="author" content="Muhammad Umar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#141829">
+<link rel="canonical" href="https://stillware.github.io/ImgFetch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ImgFetch">
+<meta property="og:title" content="ImgFetch Extension: Bulk Image Downloader &amp; Screenshot Tool">
+<meta property="og:description" content="Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts.">
+<meta property="og:url" content="https://stillware.github.io/ImgFetch/">
+<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="ImgFetch logo and the words Save images in the best available quality">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ImgFetch Extension: Bulk Image Downloader &amp; Screenshot Tool">
+<meta name="twitter:description" content="Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts.">
+<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png">
+<meta name="twitter:image:alt" content="ImgFetch logo and the words Save images in the best available quality">
 <link rel="icon" type="image/png" href="assets/img/icon-128.png">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('imgfetch-theme');
+    var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) { /* storage unavailable: stay dark */ }
+})();
+</script>
 <link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ImgFetch",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": ["Chrome", "Microsoft Edge"],
+  "softwareVersion": "1.2.0",
+  "url": "https://stillware.github.io/ImgFetch/",
+  "author": {
+    "@type": "Person",
+    "name": "Muhammad Umar",
+    "url": "https://github.com/umr-x"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "sameAs": [
+    "https://github.com/stillware/ImgFetch",
+    "https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea"
+  ],
+  "description": "Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts."
+}
+</script>
+<script>document.documentElement.classList.add('js');</script>
+<script src="assets/js/main.js" defer></script>
 </head>
-<body>
-
-<header class="hero">
-  <div class="wrap hero-inner">
-    <img class="hero-logo" src="assets/img/icon-512.png" alt="ImgFetch logo" width="96" height="96">
-    <h1>ImgFetch</h1>
-    <p class="tagline">Save images in the best available quality, scan whole pages, and capture screenshots. No accounts and no tracking.</p>
-    <p class="version">Version 1.2.0, released 2026-11-29. Free and open source under the GNU General Public License v3 or later.</p>
-    <div class="buttons">
-      <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Get it on Edge</a>
-      <a class="btn btn-secondary" href="https://github.com/stillware/ImgFetch">View on GitHub</a>
-    </div>
-    <p class="store-note">Chrome Web Store listing coming soon. Until then, install ImgFetch in Chrome from the latest GitHub release, see the install steps below.</p>
+<body id="top">
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="28" height="28"><span>ImgFetch</span></a>
+    <nav class="site-nav" id="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to light theme"><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </header>
 
-<main>
+<header class="hero">
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <a class="hero-logo-link" href="#top" aria-label="ImgFetch, back to top"><img class="hero-logo anim" style="--d:0ms" src="assets/img/icon-512.png" alt="ImgFetch logo" width="96" height="96"></a>
+    <h1 class="anim" style="--d:80ms">ImgFetch <span class="h1-accent">Extension</span></h1>
+    <p class="tagline anim" style="--d:160ms">ImgFetch is a bulk image downloader for Chrome and Edge. Save images in the best available quality, download all images from a page, and capture full page screenshots. No accounts and no tracking.</p>
+    <p class="version anim" style="--d:240ms">Version 1.2.0, released 2026-11-29. Free and open source under the GNU General Public License v3 or later.</p>
+    <div class="buttons anim" style="--d:320ms">
+      <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Get it on Edge</a>
+      <a class="btn btn-secondary" href="https://github.com/stillware/ImgFetch">View on GitHub</a>
+    </div>
+    <p class="byline anim" style="--d:400ms">Built by <a href="https://github.com/umr-x">Muhammad Umar</a></p>
+    <p class="store-note anim" style="--d:460ms">Chrome Web Store listing coming soon. Until then, install ImgFetch in Chrome from the latest GitHub release, see the install steps below.</p>
+    <p class="scroll-cue anim" style="--d:560ms" aria-hidden="true"><span>Scroll</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></p>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="mq-group"><span>Smart Download</span><span>Save as</span><span>Scan this page</span><span>Screenshots</span><span>Screenshot editor</span><span>Queue and history</span><span>Private by design</span></div>
+    <div class="mq-group"><span>Smart Download</span><span>Save as</span><span>Scan this page</span><span>Screenshots</span><span>Screenshot editor</span><span>Queue and history</span><span>Private by design</span></div>
+  </div>
+</div>
+
+<main id="main-content">
   <section class="features" id="features">
     <div class="wrap">
-      <h2>Features</h2>
-      <p class="section-intro">ImgFetch is a free, open source image downloader and screenshot extension for Google Chrome and Microsoft Edge. It finds the real sources behind a page image, checks that each source loads, and saves the best valid one. It never upscales an image and never claims quality it has not verified.</p>
+      <h2 class="reveal">Bulk image downloader features</h2>
+      <p class="section-intro reveal" style="--d:80ms">ImgFetch is a free, open source bulk image downloader and screenshot extension for Google Chrome and Microsoft Edge. It is an image scraper that only saves quality that really exists: it finds the real sources behind a page image, checks that each source loads, and saves the best valid one. It never upscales an image and never claims quality it has not verified.</p>
       <div class="grid">
-        <article class="card">
+        <article class="card reveal" style="--d:0ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
           <h3>Smart Download</h3>
           <p>Right-click any image and choose Smart Download. ImgFetch finds every real source for that image, checks which sources actually load, and saves the best valid one.</p>
         </article>
-        <article class="card">
-          <h3>Save as</h3>
-          <p>Convert an image while saving it. Formats include PNG, JPG, WebP, AVIF, GIF, SVG, and BMP. Quality settings apply per format, and the PNG quality setting is lossless at 100 percent.</p>
+        <article class="card reveal" style="--d:60ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div>
+          <h3>Save image as</h3>
+          <p>Save any image as PNG, JPG, WebP, AVIF, GIF, SVG, or BMP while you download it. Quality settings apply per format, and the PNG quality setting is lossless at 100 percent.</p>
         </article>
-        <article class="card">
-          <h3>Scan this page</h3>
+        <article class="card reveal" style="--d:120ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg></div>
+          <h3>Download all images</h3>
           <p>Click the toolbar button to find the images on a page. Filter by size, format, and orientation, preview the results, then download selected images one by one or packed into a single ZIP file.</p>
         </article>
-        <article class="card">
-          <h3>Screenshots</h3>
-          <p>Capture the Visible area, a selected Area, a single Element, or the Full page. Very long pages are captured at full resolution and split into balanced parts.</p>
+        <article class="card reveal" style="--d:180ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <h3>Full page screenshot capture</h3>
+          <p>Capture the Visible area, a selected Area, a single Element, or the Full page. Very long pages are captured at full resolution as a scrolling screenshot and split into balanced parts.</p>
         </article>
-        <article class="card">
+        <article class="card reveal" style="--d:240ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
           <h3>Screenshot editor</h3>
           <p>Annotate a capture before saving it with Pen, Arrow, Rectangle, Circle, Text, and Pixelate. The Crop tool is non-destructive: the original image and your annotations are never modified.</p>
         </article>
-        <article class="card">
+        <article class="card reveal" style="--d:300ms">
+          <div class="card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
           <h3>Queue and history</h3>
           <p>A download queue shows live progress for each file, with retry and cancel. Download history records file names and sizes and can be searched, cleared, or turned off in Settings.</p>
         </article>
@@ -58,36 +148,48 @@
     </div>
   </section>
 
+  <section class="stats" aria-labelledby="stats-heading">
+    <div class="wrap">
+      <h2 id="stats-heading" class="visually-hidden">ImgFetch in numbers</h2>
+      <div class="stats-grid">
+        <div class="stat reveal" style="--d:0ms"><span class="stat-num" data-count="21">21</span><span class="stat-label">locales</span></div>
+        <div class="stat reveal" style="--d:60ms"><span class="stat-num" data-count="19">19</span><span class="stat-label">languages</span></div>
+        <div class="stat reveal" style="--d:120ms"><span class="stat-num" data-count="7">7</span><span class="stat-label">save formats</span></div>
+        <div class="stat reveal" style="--d:180ms"><span class="stat-num" data-count="4">4</span><span class="stat-label">capture modes</span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="gallery" id="screenshots">
     <div class="wrap">
-      <h2>See it in action</h2>
+      <h2 class="reveal">Full page screenshots and the screenshot editor in action</h2>
       <div class="gallery-grid">
-        <figure>
-          <img src="assets/img/hero-scan-and-save.png" alt="Scan results over a web page, ready to save images in the best available quality" loading="lazy">
+        <figure class="reveal" style="--d:0ms">
+          <img src="assets/img/hero-scan-and-save.png" alt="Bulk image downloader scan results over a web page, ready to save images in the best available quality" width="1280" height="800" loading="lazy">
           <figcaption>Scan a page and save its images in the best available quality.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" loading="lazy">
+        <figure class="reveal" style="--d:60ms">
+          <img src="assets/img/scan-select-download.png" alt="Scan results with images selected for bulk download and the download bar visible" width="1280" height="800" loading="lazy">
           <figcaption>Select images from the scan results and download them, one by one or as a ZIP.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/quality-and-formats.png" alt="Quality, format and file name options in Settings" loading="lazy">
+        <figure class="reveal" style="--d:120ms">
+          <img src="assets/img/quality-and-formats.png" alt="Save image as PNG, JPG, WebP, AVIF, GIF, SVG, or BMP with quality and file name options in Settings" width="1280" height="800" loading="lazy">
           <figcaption>Quality, format, and file name options for saved images.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/screenshot-modes.png" alt="The four screenshot modes in the popup: Visible, Area, Element and Full page" loading="lazy">
+        <figure class="reveal" style="--d:0ms">
+          <img src="assets/img/screenshot-modes.png" alt="Full page screenshot and scrolling screenshot modes in the popup: Visible, Area, Element and Full page" width="1280" height="800" loading="lazy">
           <figcaption>Four screenshot modes: Visible, Area, Element, and Full page.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" loading="lazy">
+        <figure class="reveal" style="--d:60ms">
+          <img src="assets/img/fullpage-parts-overview.png" alt="Parts overview page listing the parts of a long full page capture" width="1280" height="800" loading="lazy">
           <figcaption>A long full page capture split into parts, reviewed in the Parts overview.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/editor-crop.png" alt="Screenshot editor with the Crop tool active" loading="lazy">
+        <figure class="reveal" style="--d:120ms">
+          <img src="assets/img/editor-crop.png" alt="Screenshot editor with the Crop tool active" width="1280" height="800" loading="lazy">
           <figcaption>The screenshot editor with the non-destructive Crop tool active.</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/right-click-download.png" alt="Right-click menu showing the ImgFetch submenu and the Save as format list" loading="lazy">
+        <figure class="reveal" style="--d:0ms">
+          <img src="assets/img/right-click-download.png" alt="Right-click any image to save it as PNG, JPG, WebP, AVIF, GIF, SVG, or BMP" width="1280" height="800" loading="lazy">
           <figcaption>Download an image from the right-click menu.</figcaption>
         </figure>
       </div>
@@ -96,36 +198,68 @@
 
   <section class="install" id="install">
     <div class="wrap">
-      <h2>Install</h2>
+      <h2 class="reveal">Install the ImgFetch extension</h2>
       <div class="install-grid">
-        <article class="card">
+        <article class="card reveal" style="--d:0ms">
           <h3>Microsoft Edge</h3>
           <p>Install the official extension directly from the Microsoft Edge Add-ons store.</p>
           <p><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea">Get it on Edge</a></p>
           <p class="small">The live listing currently serves version 1.1.1. Version 1.2.0 is available on <a href="https://github.com/stillware/ImgFetch/releases">GitHub Releases</a>.</p>
         </article>
-        <article class="card">
+        <article class="card reveal" style="--d:120ms">
           <h3>Google Chrome</h3>
-          <p>The Chrome Web Store listing is coming soon. Until then, install ImgFetch from the release file:</p>
+          <p>The Chrome Web Store listing is coming soon. Until then, install the ImgFetch Chrome extension from the release file:</p>
           <ol>
-            <li>Download the ZIP from the <a href="https://github.com/stillware/ImgFetch/releases/latest">latest GitHub release</a> and unzip it. The unzipped folder must contain <code>manifest.json</code> at the top level.</li>
-            <li>Open <code>chrome://extensions</code> in Chrome.</li>
-            <li>Turn on <strong>Developer mode</strong> (top right corner).</li>
-            <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
-            <li>Pin ImgFetch from the extensions menu if you want it on the toolbar.</li>
+            <li class="reveal" style="--d:0ms">Download the ZIP from the <a href="https://github.com/stillware/ImgFetch/releases/latest">latest GitHub release</a> and unzip it. The unzipped folder must contain <code>manifest.json</code> at the top level.</li>
+            <li class="reveal" style="--d:60ms">Open <code>chrome://extensions</code> in Chrome.</li>
+            <li class="reveal" style="--d:120ms">Turn on <strong>Developer mode</strong> (top right corner).</li>
+            <li class="reveal" style="--d:180ms">Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+            <li class="reveal" style="--d:240ms">Pin ImgFetch from the extensions menu if you want it on the toolbar.</li>
           </ol>
           <p class="small">Chrome may show a developer mode notice for extensions installed this way, and it does not update them automatically. To update, download the newest release and repeat these steps.</p>
         </article>
       </div>
-      <p class="releases-link"><a href="https://github.com/stillware/ImgFetch/releases">All releases on GitHub</a></p>
+      <p class="releases-link reveal"><a href="https://github.com/stillware/ImgFetch/releases">All releases on GitHub</a></p>
     </div>
   </section>
 
   <section class="privacy" id="privacy">
     <div class="wrap">
-      <h2>Private by design</h2>
-      <p>ImgFetch has no accounts, no sign-in, no analytics, no telemetry, and no tracking. Settings and history stay in your browser on your device. Captures wait in local browser storage for up to 1 hour. All conversion and capture work happens on your device.</p>
-      <p>The interface is available in 21 locales covering 19 languages, switchable at runtime in Settings. Arabic uses a right-to-left layout.</p>
+      <h2 class="reveal">Private by design</h2>
+      <p class="reveal" style="--d:80ms">ImgFetch has no accounts, no sign-in, no analytics, no telemetry, and no tracking. Settings and history stay in your browser on your device. Captures wait in local browser storage for up to 1 hour. All conversion and capture work happens on your device.</p>
+      <p class="reveal" style="--d:160ms">The interface is available in 21 locales covering 19 languages, switchable at runtime in Settings. Arabic uses a right-to-left layout.</p>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <h2 class="reveal">Frequently asked questions</h2>
+      <div class="faq-list">
+        <div class="faq-item reveal" style="--d:0ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span>Is ImgFetch free?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>Yes. ImgFetch is free and open source under the GNU General Public License v3 or later.</p></div></div>
+        </div>
+        <div class="faq-item reveal" style="--d:60ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Which browsers does ImgFetch work in?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-inner"><p>Google Chrome and Microsoft Edge. A Firefox port is built in the tree but not released.</p></div></div>
+        </div>
+        <div class="faq-item reveal" style="--d:120ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>How do I install it in Chrome?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-inner"><p>The Chrome Web Store listing is coming soon. Until then, install it from the latest GitHub release by loading it unpacked.</p></div></div>
+        </div>
+        <div class="faq-item reveal" style="--d:180ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>Does ImgFetch track me?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>No. ImgFetch has no accounts, no analytics, no telemetry, and no tracking. Everything stays local on your device.</p></div></div>
+        </div>
+        <div class="faq-item reveal" style="--d:240ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>What formats can I save images in?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>PNG, JPG, WebP, AVIF, GIF, SVG, and BMP.</p></div></div>
+        </div>
+        <div class="faq-item reveal" style="--d:300ms">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Why does the Edge listing show 1.1.1?</span><svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div class="faq-a-inner"><p>The store listing updates after Microsoft reviews it. Version 1.2.0 is available on GitHub Releases.</p></div></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -133,6 +267,8 @@
 <footer>
   <div class="wrap footer-inner">
     <p><strong>ImgFetch</strong> is free software under the GNU General Public License v3 or later.</p>
+    <p class="credit">Built by <a href="https://github.com/umr-x">Muhammad Umar</a>.</p>
+    <p class="footer-meta">© 2026 Stillware. Last updated 29 November 2026.</p>
     <nav aria-label="Footer">
       <a href="https://github.com/stillware/ImgFetch">GitHub</a>
       <a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md">Privacy policy</a>
@@ -142,6 +278,8 @@
     </nav>
   </div>
 </footer>
+
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>
 
 </body>
 </html>

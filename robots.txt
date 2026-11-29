@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stillware.github.io/ImgFetch/sitemap.xml
