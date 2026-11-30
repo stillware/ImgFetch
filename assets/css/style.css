@@ -6,20 +6,18 @@
   --border-hover: #4a5290;
   --text: #eef0fa;
   --muted: #aab0d0;
-  --accent: #8b7cff;
-  --accent-hover: #a394ff;
-  --accent-strong: #6a5cf2;
-  --accent-strong-hover: #5b4bd6;
+  --accent: #8f83f2;
+  --accent-hover: #a89eff;
+  --accent-strong: #5b4bd6;
+  --accent-strong-hover: #4a3fd1;
   --accent-text: #ffffff;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --header-bg: rgba(20, 24, 41, 0.92);
+  --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-btn-hover: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --header-bg: rgba(23, 28, 51, 0.97);
   --header-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --hero-bg: linear-gradient(180deg, #1b2040 0%, #141829 100%);
-  --glow-ring: rgba(139, 124, 255, 0.2);
-  --glow-soft: rgba(139, 124, 255, 0.28);
-  --glow-ring-strong: rgba(139, 124, 255, 0.38);
-  --glow-soft-strong: rgba(139, 124, 255, 0.46);
+  --hero-bg: linear-gradient(180deg, #181d38 0%, #141829 100%);
   --radius: 14px;
   /* Motion tokens: duration, easing, distance, scale */
   --duration-quick: 150ms;
@@ -28,7 +26,6 @@
   --duration-slow: 500ms;
   --duration-stagger: 60ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
   --rise-distance: 14px;
 }
 
@@ -44,21 +41,19 @@ html[data-theme="light"] {
   --muted: #4c5170;
   --accent: #5b4bd6;
   --accent-hover: #4a3fd1;
-  --accent-strong: #6a5cf2;
-  --accent-strong-hover: #5b4bd6;
+  --accent-strong: #5b4bd6;
+  --accent-strong-hover: #4a3fd1;
   --accent-text: #ffffff;
   --shadow: 0 12px 32px rgba(23, 26, 46, 0.14);
   --shadow-sm: 0 8px 24px rgba(23, 26, 46, 0.14);
-  --header-bg: rgba(245, 246, 250, 0.92);
+  --shadow-btn: 0 1px 2px rgba(23, 26, 46, 0.18);
+  --shadow-btn-hover: 0 2px 8px rgba(23, 26, 46, 0.22);
+  --header-bg: rgba(255, 255, 255, 0.97);
   --header-shadow: 0 8px 24px rgba(23, 26, 46, 0.14);
   --hero-bg: linear-gradient(180deg, #e9ebf5 0%, #f5f6fa 100%);
-  --glow-ring: rgba(106, 92, 242, 0.14);
-  --glow-soft: rgba(106, 92, 242, 0.14);
-  --glow-ring-strong: rgba(106, 92, 242, 0.22);
-  --glow-soft-strong: rgba(106, 92, 242, 0.22);
 }
-html[data-theme="light"] .orb-a { background: rgba(139, 124, 255, 0.2); }
-html[data-theme="light"] .orb-b { background: rgba(74, 108, 247, 0.16); }
+html[data-theme="light"] .orb-a { background: rgba(139, 124, 255, 0.16); }
+html[data-theme="light"] .orb-b { background: rgba(74, 108, 247, 0.12); }
 
 * { box-sizing: border-box; }
 
@@ -70,8 +65,16 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 17px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
+
+::selection { background: var(--accent-strong); color: #ffffff; }
+
+/* Quiet neutral scrollbar, tinted from the palette. */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 5px; border: 2px solid var(--bg); }
+html { scrollbar-color: var(--border-hover) transparent; }
 
 .wrap {
   max-width: 1080px;
@@ -91,10 +94,9 @@ body {
   border: 0;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 12px; }
-h1 { font-size: 2.6rem; letter-spacing: -0.03em; }
-.h1-accent { color: var(--accent-hover); }
-h2 { font-size: 1.7rem; letter-spacing: -0.01em; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 12px; text-wrap: balance; }
+h1 { font-size: 2.6rem; letter-spacing: -0.03em; line-height: 1.12; }
+h2 { font-size: 1.8rem; letter-spacing: -0.02em; line-height: 1.3; }
 h3 { font-size: 1.15rem; }
 
 p { margin: 0 0 14px; }
@@ -123,7 +125,10 @@ a:hover { text-decoration-thickness: 2px; }
 
 .hero-inner { position: relative; z-index: 1; }
 
-/* Slow drifting glow orbs behind the hero content */
+/* Slow, clearly visible drift of the soft side glows behind the hero content.
+   Large translate path so the movement reads within a few seconds, while the
+   low opacity and heavy blur keep the glows as background, never competing
+   with the text. */
 .orb {
   position: absolute;
   border-radius: 50%;
@@ -132,28 +137,30 @@ a:hover { text-decoration-thickness: 2px; }
   will-change: transform, opacity;
 }
 .orb-a {
-  width: 420px;
-  height: 420px;
-  left: -120px;
-  top: -140px;
-  background: rgba(139, 124, 255, 0.28);
-  animation: orb-drift-a 22s ease-in-out infinite alternate;
+  width: 460px;
+  height: 460px;
+  left: -140px;
+  top: -160px;
+  background: rgba(139, 124, 255, 0.2);
+  animation: orb-drift-a 16s ease-in-out infinite alternate;
 }
 .orb-b {
-  width: 380px;
-  height: 380px;
-  right: -100px;
-  bottom: -180px;
-  background: rgba(74, 108, 247, 0.22);
-  animation: orb-drift-b 26s ease-in-out infinite alternate;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  bottom: -200px;
+  background: rgba(74, 108, 247, 0.16);
+  animation: orb-drift-b 19s ease-in-out infinite alternate;
 }
 @keyframes orb-drift-a {
-  from { transform: translate(0, 0) scale(1); opacity: 0.8; }
-  to { transform: translate(60px, 40px) scale(1.12); opacity: 1; }
+  0% { transform: translate(0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate(180px, 120px) scale(1.18); opacity: 0.8; }
+  100% { transform: translate(260px, 40px) scale(1.08); opacity: 0.65; }
 }
 @keyframes orb-drift-b {
-  from { transform: translate(0, 0) scale(1.1); opacity: 0.9; }
-  to { transform: translate(-50px, -30px) scale(1); opacity: 0.7; }
+  0% { transform: translate(0, 0) scale(1.1); opacity: 0.6; }
+  50% { transform: translate(-160px, -110px) scale(1); opacity: 0.75; }
+  100% { transform: translate(-240px, 30px) scale(1.15); opacity: 0.55; }
 }
 
 /* Hero entrance: staggered blurred rise, driven by --d */
@@ -161,29 +168,22 @@ a:hover { text-decoration-thickness: 2px; }
   animation: hero-rise var(--duration-slow) var(--ease-smooth-out) both;
   animation-delay: var(--d, 0ms);
 }
-/* The logo also gets a slow breathing glow after it lands */
-.hero-logo.anim {
-  animation: hero-rise var(--duration-slow) var(--ease-smooth-out) both,
-             hero-glow 5s ease-in-out 800ms infinite;
-  animation-delay: var(--d, 0ms), 0ms;
-}
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(var(--rise-distance)); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes hero-glow {
-  0%, 100% { box-shadow: 0 0 0 1px var(--glow-ring), 0 8px 32px var(--glow-soft); }
-  50% { box-shadow: 0 0 0 1px var(--glow-ring-strong), 0 8px 48px var(--glow-soft-strong); }
 }
 
 .hero-logo {
   width: 96px;
   height: 96px;
   border-radius: 22px;
+  /* Clean static hairline ring only. No glow, no pulse. */
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .tagline {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
   color: var(--muted);
   max-width: 680px;
   margin: 0 auto 14px;
@@ -216,12 +216,13 @@ a:hover { text-decoration-thickness: 2px; }
 .btn-primary {
   background: var(--accent-strong);
   color: var(--accent-text);
-  box-shadow: 0 6px 20px rgba(106, 92, 242, 0.4);
+  /* Solid button, only a small neutral shadow. No purple halo. */
+  box-shadow: var(--shadow-btn);
 }
 .btn-primary:hover {
   background: var(--accent-strong-hover);
   color: var(--accent-text);
-  box-shadow: 0 10px 28px rgba(106, 92, 242, 0.55);
+  box-shadow: var(--shadow-btn-hover);
 }
 
 .btn-secondary {
@@ -317,7 +318,7 @@ a:hover { text-decoration-thickness: 2px; }
 .visually-hidden::after { content: none; }
 
 /* ---------- Sections ---------- */
-section { padding: 56px 0; }
+section { padding: 64px 0; }
 section + section { border-top: 1px solid var(--border); }
 .marquee + main section:first-child { border-top: none; }
 
@@ -354,15 +355,15 @@ section + section { border-top: 1px solid var(--border); }
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(139, 124, 255, 0.12);
+  background: rgba(91, 75, 214, 0.14);
   color: var(--accent-hover);
   display: grid;
   place-items: center;
   margin-bottom: 14px;
-  transition: transform var(--duration-fast) var(--ease-bounce),
+  transition: transform var(--duration-fast) var(--ease-smooth-out),
               background-color var(--duration-fast) var(--ease-smooth-out);
 }
-.card:hover .card-icon { transform: scale(1.08); background: rgba(139, 124, 255, 0.2); }
+.card:hover .card-icon { transform: scale(1.08); background: rgba(91, 75, 214, 0.22); }
 
 /* Stats band */
 .stats-grid {
@@ -564,6 +565,10 @@ footer .credit a:hover { background-size: 100% 1px; }
   align-items: center;
   gap: 20px;
   min-height: 60px;
+  /* Full-width header bar: spans the viewport with comfortable side padding,
+     so it reads as a proper header on wide desktops instead of a centred pill. */
+  width: 100%;
+  padding: 0 clamp(20px, 3vw, 48px);
 }
 .brand {
   display: inline-flex;
