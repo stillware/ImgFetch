@@ -3,7 +3,7 @@
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ### Install in Chrome
 
@@ -20,7 +20,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.  
-*Note: The current live listing serves version **1.1.1**.*
+*Note: The current live listing serves version **1.2.0**.*
 
 There is no sign-in and no account. Everything runs on your device. See [Permissions](permissions.md) for what each permission is for.
 
@@ -83,7 +83,16 @@ Converting an animated image to a still format keeps the first frame only, and I
 
 ## The download queue
 
-Downloading one or many images opens the queue view. Each file shows its state (pending, active, done, failed) and its current stage, such as finding the best quality.
+Downloading one or many images opens the queue view. Each file shows its state (pending, active, done, failed, cancelled) and its current stage, such as finding the best quality.
+
+| State | What it means |
+| --- | --- |
+| pending | Waiting for a free download slot. |
+| active | Downloading now. |
+| done | Saved successfully. |
+| failed | All attempts failed. Retry failed runs it again. |
+| cancelled | Stopped before it finished. Download again puts it back in pending, and Clear finished removes it. |
+
 Progress is per file, not per byte. Byte level progress lives in the browser download shelf.
 
 | Button | What it does |
@@ -106,7 +115,7 @@ Open the popup and use the screenshot buttons, or right-click the page and use I
 | Element | One page element. Shortcut: Ctrl+Shift+E. | Click the element to capture exactly that element. |
 | Full page | The whole page at full device resolution. | ImgFetch scrolls the page, captures viewport tiles, and stitches them. If the page scrolls inside an inner container, that container is captured. Your scroll position is restored afterward, even on failure. |
 
-Area, Element, and Full page need script injection. On pages where the browser forbids injection, such as browser internal pages and other extension pages,
+Area, Element, and Full page need script injection. The injected files, `content/scanner.js` and `content/overlay.js`, are sometimes called content scripts, but the manifest declares no content scripts: the service worker injects them per action with `chrome.scripting.executeScript`. On pages where the browser forbids injection, such as browser internal pages and other extension pages,
 ImgFetch captures the visible part of the active tab instead and tells you. On store pages the browser refuses capture entirely and ImgFetch shows a clear error.
 Pages that grow while scrolling are followed as more content loads, until the page settles or a capture limit applies. See [Limitations](limitations.md).
 
@@ -224,7 +233,7 @@ The table lists every option, its section, and its default value.
 | Include backgrounds | Scanning | On | Includes CSS background images in scan results. |
 | Scan depth | Scanning | Loaded | Loaded scans what is on the page now. Scroll scrolls the page first to reveal lazy loaded images. |
 | Deduplicate scan results | Scanning | On | Drops duplicate images from scan results. |
-| Site preferences | Site Preferences | None set | Per-host behavior: Smart, Normal (as shown), or Disabled. A disabled site pauses ImgFetch there. |
+| Site preferences | Site Preferences | None set | Per-host behavior: Smart, As shown, or Paused. A paused site stops ImgFetch downloads there. |
 | History enabled | Download History | On | Records finished downloads in History. |
 | History retention days | Download History | 30 | Days to keep history, from 1 to 365. |
 | Show thumbnails in history | Download History | On | Shows a small preview image on each history row. Thumbnails are made by requesting the image once more after download. Each thumbnail is 120 by 120 pixels and at most 12 KB, with 3 MB kept in total. |
@@ -283,4 +292,4 @@ Editor shortcuts:
 | A private network image is blocked | The URL guard blocks extension fetches to private addresses, such as a router page, from a public page. | Open the image from a page on the same host, or save it with the browser itself. See the [Security model](security-model.md). |
 | Capture parts disappear | Stored captures expire after 1 hour and at most 60 records are kept. | Save or copy parts soon after capture. |
 | Downloads land in an unexpected folder or name | Folder mode, subfolder, or file name settings differ from what you expect. | Check Settings, Folders and File Names. Every save lands inside the Downloads folder. |
-| ImgFetch does nothing on one site | The site is set to Disabled in Site Preferences. | Re-enable it in Settings, Site Preferences. |
+| ImgFetch does nothing on one site | The site is set to Paused in Site Preferences. | Re-enable it in Settings, Site Preferences. |

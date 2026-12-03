@@ -691,6 +691,13 @@ async function recallCapture(id) {
     if (rec) {
       const { id: _id, ...data } = rec;
       capCache.set(id, data);
+      // F1: recall is the one capCache writer that never trimmed the
+      // 2-entry LRU, so repeated recalls of distinct captures grew
+      // worker memory without bound (each entry can hold tens of MB).
+      if (capCache.size > CAP_CACHE_SIZE) {
+        const oldest = [...capCache.keys()][0];
+        capCache.delete(oldest);
+      }
       return data;
     }
   } catch {
@@ -881,7 +888,7 @@ async function performDownload(item) {
   await trackDownload(item, downloadId, {
     filename: path.split('/').pop(),
     site: sanitizeSegment(getHostLabel(pageUrl || url)),
-    pageHost: pageUrl ? new URL(pageUrl).hostname : '',
+    pageHost: safePageHost(pageUrl),
     format: targetExt,
     width,
     height,
@@ -1211,7 +1218,7 @@ async function attemptSmartCandidate(item, candidate, wantFormat, settings, say)
   await trackDownload(item, downloadId, {
     filename: path.split('/').pop(),
     site: sanitizeSegment(getHostLabel(pageUrl || candidate.url)),
-    pageHost: pageUrl ? new URL(pageUrl).hostname : '',
+    pageHost: safePageHost(pageUrl),
     format: targetExt,
     width,
     height,
@@ -1329,7 +1336,7 @@ async function performZipDownload(item) {
   const zipHistory = {
     filename: path.split('/').pop(),
     site: sanitizeSegment(getHostLabel(pageUrl || '')),
-    pageHost: pageUrl ? new URL(pageUrl).hostname : '',
+    pageHost: safePageHost(pageUrl),
     format: 'zip',
     width: 0,
     height: 0,
@@ -2204,9 +2211,15 @@ async function captureFullPageInner(tab) {
   {
     const largest = plan.parts.reduce((m, pt) => Math.max(m, pt.w * pt.h), 0);
     if (largest > PART_PROVEN_AREA) {
-      const big = plan.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a), plan.parts[0]);
       let ok = false;
       while (areaBudget > CAPTURE_AREA_FLOOR) {
+        // F1: the largest part is re-picked from the CURRENT plan on
+        // every pass. The old code probed the first plan's largest part
+        // forever, so a failed probe could never succeed after the
+        // replan shrank the parts (e.g. 12000x12000: 144M -> 76.8M ->
+        // 48M px as the budget halves) and the capture always failed.
+        const big = plan.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a), plan.parts[0]);
+        if (!big) break;
         const probe = await offscreenCall({ type: 'STITCH_PROBE', width: big.w, height: big.h }).catch(() => null);
         if (probe && probe.ok) { ok = true; break; }
         areaBudget = Math.max(CAPTURE_AREA_FLOOR, Math.floor(areaBudget / 2));
@@ -2892,6 +2905,22 @@ const MENU_IDS = {
 function hostOfPageUrl(pageUrl) {
   try {
     return normalizeHost(new URL(pageUrl).hostname);
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * F1: the raw hostname of a page URL, never throwing. Three history
+ * entries built it with `new URL(pageUrl).hostname` after the download
+ * had already started, so a malformed pageUrl orphaned the download
+ * (untracked, no history, queue reporting failure for a saved file).
+ * Unlike hostOfPageUrl this keeps the exact hostname (no www strip),
+ * so the same-private-host exception for intranets is unchanged.
+ */
+function safePageHost(pageUrl) {
+  try {
+    return pageUrl ? new URL(pageUrl).hostname : '';
   } catch {
     return '';
   }

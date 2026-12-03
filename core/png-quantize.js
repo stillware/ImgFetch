@@ -87,7 +87,7 @@ function medianCut(pixels, maxColors) {
 }
 
 /**
- * Map a quality slider value (0.1–1) to a palette size. Monotonic:
+ * Map a quality slider value (0.1-1) to a palette size. Monotonic:
  * higher quality always means at least as many colors.
  */
 export function qualityToColorCount(quality) {

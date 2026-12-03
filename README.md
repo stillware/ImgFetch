@@ -23,7 +23,7 @@
 </p>
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 **Version 1.2.0**, released on GitHub Releases on 2026-11-29 (tag `v1.2.0`). **Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
 
@@ -52,7 +52,7 @@ Last verified: 2026-11-29
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.1.1 is live.                                                                                                     |
+| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.2.0 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
 | ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.2.0, ZIP download for Chrome                                                                                                |
@@ -72,7 +72,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.
-*Note: The current live listing serves version **1.1.1**.*
+*Note: The current live listing serves version **1.2.0**.*
 
 ### For developers
 
@@ -333,6 +333,7 @@ Guides and references in `docs/`:
 - [docs/README.md](docs/README.md): the documentation index with reading paths.
 - [docs/user-guide.md](docs/user-guide.md): task based guide for every feature.
 - [docs/architecture.md](docs/architecture.md): components, messages, storage and design.
+- [docs/presentation-diagrams.md](docs/presentation-diagrams.md): simplified UML style diagrams for a classroom presentation.
 - [docs/project-structure.md](docs/project-structure.md): annotated file tree and naming rules.
 - [docs/permissions.md](docs/permissions.md): every permission, why it exists and what happens without it.
 - [docs/security-model.md](docs/security-model.md): threat model and mitigations.
@@ -349,6 +350,7 @@ Guides and references in `docs/`:
 
 The code is split by role: `background/` holds the service worker, `content/` holds the page scanner and overlay, `core/` holds pure logic modules, `offscreen/` holds the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` hold the user interface.
 Shared interface code lives in `shared/`, tests in `tests/` and build tooling in `scripts/`.
+The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) lives at the repository root because Pages serves the root; it is not part of the extension and is excluded from the store zips.
 The full annotated tree is in [docs/project-structure.md](docs/project-structure.md).
 
 ## Contributing

@@ -3,9 +3,36 @@
 All notable changes to ImgFetch are recorded in this file.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Documentation
+
+- Added `docs/presentation-diagrams.md`, a classroom version of the architecture with seven simplified UML style diagrams (use case, component, class, sequence, state machine scan, state machine queue, activity), talk tracks, likely questions, and pre-rendered slide images in `docs/diagrams/`.
+- Documented the GitHub Pages landing page in `docs/project-structure.md`: the site files at the repository root and under `assets/css/`, `assets/js/` and `assets/img/` are not part of the extension, are excluded from the store and release zips, and the Google Search Console verification file must not be edited.
+- Added the standard GPL licence header to the landing page files `index.html`, `404.html`, `assets/css/style.css` and `assets/js/main.js`. The Google verification file carries no header by design, because any change breaks verification.
+- Edge Add-ons listing now serves 1.2.0, docs updated.
+
+### Fixed
+
+- Fixed the full page capture size probe in `background/service-worker.js`: it re-probed the largest part of the first plan on every pass instead of the replanned one, so a very tall page could be split into parts that were still too large. The probe now re-picks the largest part from the current plan after each replan.
+- Fixed the SVG fallback in `offscreen/offscreen.js`: it sliced SVG text to 4,000 characters before building the blob, so any SVG over 4 KB converted from broken text. The full text is now used.
+- Fixed a crash in `background/service-worker.js`: history entries built `pageHost` from `new URL(pageUrl).hostname` after the download started, so a malformed page URL threw and orphaned the download. The hostname is now read through a `safePageHost()` helper that returns an empty string on failure.
+- Fixed the capture cache in `background/service-worker.js`: `recallCapture` was the one writer that never trimmed the 2-entry LRU, so the cache could grow without bound. It now evicts the same way as the other writers.
+- Removed the duplicate `dataUrlToBytes` helper in `offscreen/offscreen.js` and use the shared chunked decoder from `core/data-url.js` instead.
+- Capped the preview blob cache in `popup/popup.js` at 100 entries, evicting the oldest first, so it can no longer grow without bound.
+
+### Changed
+
+- Removed 11 unused selectors from `shared/ui.css` (no element uses them; no visual change). Replaced three en dash characters with plain hyphens: the version placeholder in the options About page (`options/options.html`, `options/options.js`) and a code comment in `core/png-quantize.js`.
+
+### Tooling
+
+- Taught `scripts/validate.py` about the landing page site files: they are exempt from the extension-only MV3 inline script rule and the extension HTML page GPL notice rule, and the two landing page icon copies are a documented duplicate-basename exception.
+- Added two regression checks to `tests/test-fullpage-parts.mjs` for the capture size probe fix (full budget largest part 144M px, shrinking as the budget halves); the suite now runs 96 checks.
 
 ## [1.2.0] - 2026-11-29
 

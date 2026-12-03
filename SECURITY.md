@@ -14,7 +14,7 @@ Only the newest code receives security fixes. Fixes are released in a new versio
 | 1.2.0 | Current release, released 2026-11-29 | Yes |
 | 1.1.1 | Previous release, released 2026-10-25 | No, upgrade to 1.2.0 is recommended |
 | 1.1.0 | Previous release, released 2026-10-22 | No, upgrade to 1.2.0 is recommended |
-| Older than 1.0.0 | Superseded | No |
+| 1.0.0 and older | Superseded | No |
 
 ## How to report a vulnerability
 

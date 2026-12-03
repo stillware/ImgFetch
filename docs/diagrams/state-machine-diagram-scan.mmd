@@ -1,0 +1,10 @@
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> idle
+    idle --> scanning : SCAN_PAGE
+    scanning --> results : SCAN_DONE
+    scanning --> error : Scan fails
+    scanning --> idle : Stale after 120000 ms
+    results --> scanning : SCAN_PAGE again
+    error --> scanning : SCAN_PAGE again

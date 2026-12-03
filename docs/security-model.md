@@ -3,7 +3,7 @@
 How ImgFetch defends against hostile pages, hostile image hosts, and hostile files, and which risks it accepts on purpose.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Overview
 
@@ -159,7 +159,7 @@ Image copies from the editor are size planned in `core/clipboard-image.js`; a co
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
-| [tests/test-security.mjs](../tests/test-security.mjs) | Hostile input tables for the SVG sanitizer (stub DOM and real DOM), filename building, the private network URL guard, settings validation, and message validation, plus a static scan for forbidden DOM APIs. | 588 checks, run this session |
+| [tests/test-security.mjs](../tests/test-security.mjs) | Hostile input tables for the SVG sanitizer (stub DOM and real DOM), filename building, the private network URL guard, settings validation, and message validation, plus a static scan for forbidden DOM APIs. | 588 checks with jsdom, 577 without it (see [tests/README.md](tests/README.md)) |
 | [tests/test-fuzz-url-guard.mjs](../tests/test-fuzz-url-guard.mjs) | Seeded fuzz over the URL guard and related pure functions, asserting the safety invariants hold and nothing throws unhandled. | 3,000 checks, run this session |
 
 Static checks in `scripts/validate.py` also run over the whole tree, including the `innerHTML` ban and manifest reference checks.

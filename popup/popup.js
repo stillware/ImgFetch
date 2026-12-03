@@ -75,6 +75,10 @@ const FORMAT_CHIP_ORDER = ['png', 'jpg', 'webp', 'gif', 'avif'];
 /* ------------------------------------------------------------------ */
 
 const blobPreviewCache = new Map(); // blob: URL -> data URL
+// F1: the cache was unbounded, and a 'full' entry can hold tens of MB
+// of original bytes; a long scan with many previews grew the popup
+// without limit. 100 entries, oldest evicted first.
+const BLOB_PREVIEW_CACHE_MAX = 100;
 const blobPreviewPending = new Set();
 const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
@@ -141,6 +145,10 @@ async function resolveOneBlob({ key, src, full, tabId }) {
     });
     if (res && res.dataUrl) {
       blobPreviewCache.set(key, res.dataUrl);
+      if (blobPreviewCache.size > BLOB_PREVIEW_CACHE_MAX) {
+        const oldest = blobPreviewCache.keys().next();
+        if (!oldest.done) blobPreviewCache.delete(oldest.value);
+      }
       const wantMode = full ? 'full' : 'thumb';
       document.querySelectorAll('img[data-blob-src]').forEach((el) => {
         if (el.dataset.blobSrc === src && el.dataset.blobMode === wantMode) {

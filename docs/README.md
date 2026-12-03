@@ -3,7 +3,7 @@
 Index of every ImgFetch document, with reading paths for users, contributors and reviewers.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Start here
 
@@ -22,6 +22,13 @@ For a contributor:
 4. [project-structure.md](project-structure.md) for the annotated file tree and naming rules.
 5. [build.md](build.md) and [tests/README.md](tests/README.md) for build steps and test suites.
 6. [decisions/README.md](decisions/README.md) for the architecture decisions behind the current design.
+
+For a presenter:
+
+1. [README.md](../README.md) for the product overview and the quick start.
+2. [presentation-diagrams.md](presentation-diagrams.md) for the seven simplified UML style diagrams, talk tracks and likely questions.
+3. [user-guide.md](user-guide.md) for task based help with downloads, screenshots, the editor and settings.
+4. [architecture.md](architecture.md) for the full component list, message protocol and contributor diagrams.
 
 For a security reviewer:
 
@@ -45,6 +52,7 @@ For a security reviewer:
 | [docs/README.md](README.md) | This index, with a purpose and audience for every document | user, contributor, reviewer |
 | [user-guide.md](user-guide.md) | Task based guide to downloads, scanning, screenshots, the editor and settings | user |
 | [architecture.md](architecture.md) | Component design, message protocol, storage, security boundaries and error handling | contributor, reviewer |
+| [presentation-diagrams.md](presentation-diagrams.md) | Six simplified UML style diagrams for a classroom presentation, with talk tracks and likely questions | contributor, presenter |
 | [project-structure.md](project-structure.md) | Annotated file tree grouped by responsibility, plus naming conventions | contributor |
 | [permissions.md](permissions.md) | Each manifest permission, the feature that uses it and what happens without it | user, reviewer |
 | [security-model.md](security-model.md) | Threat model, trust boundaries, mitigations, scope and accepted risks | reviewer, contributor |
@@ -63,3 +71,5 @@ For a security reviewer:
 | [decisions/README.md](decisions/README.md) | Index of architecture decision records and their status | contributor, reviewer |
 | [history/README.md](history/README.md) | Index of historical build and audit records from earlier work | contributor, reviewer |
 | [store-assets/store-listing.md](../store-assets/store-listing.md) | Store listing text, permission justifications and the pre-submission checklist | contributor, reviewer |
+
+Individual decision records are listed in [decisions/README.md](decisions/README.md), and individual historical records are listed in [history/README.md](history/README.md). Those two indexes are the single place that names each record, so this index stays short and no document is listed twice.

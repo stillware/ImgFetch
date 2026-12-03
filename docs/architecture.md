@@ -3,7 +3,7 @@
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Purpose and scope
 
@@ -48,6 +48,8 @@ Design principles:
 | Core modules | `core/` | Pure logic: URLs, filenames, settings, validation, queue, history, capture planning, crop geometry, and format helpers |
 | Background helper | `background/idb.js` | See the service worker rows above: this module is the only IndexedDB access point for the worker |
 
+The scanner and overlay are called content scripts here, but the manifest declares no content scripts: the service worker injects `content/scanner.js` and `content/overlay.js` per action with `chrome.scripting.executeScript`, so they run only when a scan or a capture starts.
+
 Shared modules in detail:
 
 | Module | Responsibility |
@@ -90,9 +92,11 @@ Core modules in detail:
 | `core/bulk-payload.js` | Queue payloads for single and bulk downloads, candidate sanitizing |
 | `core/folders.js` | Download folder resolution for the organize modes |
 | `core/image-url.js` | Best image URL selection for the Copy Image Link action |
-| `core/scan-state.js` | Scan lifecycle state: idle, scanning, results |
+| `core/scan-state.js` | Scan lifecycle state: idle, scanning, results, error |
 
 ## Diagrams
+
+The simplified classroom version of these diagrams, with talk tracks and pre-rendered slide images, lives in [presentation-diagrams.md](presentation-diagrams.md).
 
 ### Component diagram
 
@@ -108,8 +112,9 @@ flowchart TD
     SW --> Downloads[Browser downloads API]
     SW --> Storage[Browser storage]
     Pages --> IDB
-    Pages --> Offscreen
 ```
+
+Extension pages never call the offscreen document directly. They reach it only through the service worker, which owns the offscreen lifecycle and routes conversion, stitching, and clipboard work to it. The `Pages --> IDB` arrow above is the one direct page connection: result pages read capture records from IndexedDB through `shared/capture-io.js`.
 
 ### Sequence diagram: single image download
 
@@ -134,6 +139,8 @@ sequenceDiagram
     SW-->>Popup: QUEUE_UPDATE broadcast
     SW-->>User: Completion notification when enabled
 ```
+
+The ranked-source step above is the Smart Download path: only in smart mode does the worker ask the scanner for ranked sources, and it skips that request when the quality preference is Original or the source is a page blob URL, using the given URL directly instead. Best and Original downloads ask the page for one validated source rather than a ranked list, and Normal downloads only try a cheap upgrade from the candidates collected during the scan.
 
 ### Sequence diagram: Full page capture with parts
 
@@ -188,6 +195,151 @@ flowchart TD
     History --> Crop
 ```
 
+### State machine diagrams
+
+The scan lifecycle and the download queue item lifecycle, with the exact state names from `core/scan-state.js` and `core/queue.js`. A scan that stays in `scanning` for more than 120000 ms is stale and returns to `idle`. A queue item retries automatically while it still has attempts left, and only becomes `failed` when its attempts are used up.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> idle
+    idle --> scanning : SCAN_PAGE
+    scanning --> results : SCAN_DONE
+    scanning --> error : Scan fails
+    scanning --> idle : Stale after 120000 ms
+    results --> scanning : SCAN_PAGE again
+    error --> scanning : SCAN_PAGE again
+```
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> pending
+    pending --> active : Start (max 3 at once)
+    active --> done : Download finishes
+    active --> pending : Fails, tries left
+    active --> failed : Attempts used up
+    pending --> cancelled : Cancel
+    failed --> pending : Retry
+    done --> pending : Download again
+    cancelled --> pending : Download again
+```
+
+### Class diagram (conceptual)
+
+ImgFetch is mostly modules and functions, not classes, so this is a conceptual diagram of the real data and logic types, not a picture of Java classes. The classroom version with a talk track lives in [presentation-diagrams.md](presentation-diagrams.md).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+classDiagram
+    direction LR
+    namespace Download {
+        class DownloadQueue {
+            +concurrency 3
+            +maxAttempts 2
+            +enqueue(list)
+            +retryFailed()
+            +cancel()
+            +clearFinished()
+        }
+        class QueueItem {
+            +id
+            +label
+            +state
+            +attempts
+            +error
+            +chromeDownloadId
+            +history
+        }
+        class DownloadPayload {
+            +srcUrl
+            +mode
+            +format
+            +customName
+            +pageUrl
+            +pageTitle
+            +tabId
+            +kind
+            +candidates
+        }
+        class CandidateSource {
+            +u
+            +k
+            +w
+        }
+        class HistoryRecord {
+            +id
+            +filename
+            +site
+            +pageHost
+            +format
+            +width
+            +height
+            +bytes
+            +at
+            +kind
+        }
+    }
+    namespace ScanCaptureSettings["Scan, capture and settings"] {
+        class ScannedImage {
+            +id
+            +src
+            +width
+            +height
+            +renderedWidth
+            +renderedHeight
+            +format
+            +alt
+            +title
+            +filename
+            +isBackground
+            +candidates
+        }
+        class CaptureRecord {
+            +id
+            +width
+            +height
+            +at
+            +bytes
+            +partIndex
+            +partTotal
+            +groupId
+            +groupOpen
+        }
+        class Settings {
+            +theme
+            +afterDownload
+            +maxConcurrent
+            +autoRetryOnce
+            +qualityPreference
+            +screenshotFormat
+            +filenameMode
+            +folderMode
+            +historyEnabled
+            +historyRetentionDays
+            +sitePrefs
+        }
+        class ScanState {
+            +status
+            +tabId
+            +at
+            +error
+        }
+    }
+
+    DownloadQueue "1" *-- "many" QueueItem : holds
+    QueueItem "1" *-- "1" DownloadPayload : carries
+    DownloadPayload "1" *-- "many" CandidateSource : tries in order
+    ScannedImage "1" *-- "many" CandidateSource : offers up to 8
+    DownloadQueue "1" --> "many" HistoryRecord : writes when done
+    CaptureRecord "1" --> "1" HistoryRecord : writes on save
+    Settings "1" --> "1" DownloadQueue : sets concurrency
+
+    note for ScanState "Standalone status record in session storage"
+```
+
 ## Message protocol
 
 All runtime messages pass through the service worker.
@@ -196,14 +348,14 @@ There are 41 runtime message types in total, grouped by direction below.
 
 ### Pages to service worker
 
-These 35 types come from the popup, the options page, and the extension pages.
+These 34 types come from the popup, the options page, and the extension pages.
 Settings: `GET_SETTINGS`, `SAVE_SETTINGS`, `RESET_SETTINGS`, `OPEN_OPTIONS`.
 Scanning: `SCAN_PAGE`, `GET_LAST_SCAN`, `GET_SCAN_STATE`.
 Downloads and queue: `DOWNLOAD_IMAGE`, `DOWNLOAD_MANY`, `DOWNLOAD_ZIP`, `DOWNLOAD_STRIPPED`, `GET_QUEUE`, `RETRY_QUEUE`, `CANCEL_QUEUE`, `CLEAR_QUEUE`.
 History: `GET_HISTORY`, `CLEAR_HISTORY`.
 Capture: `CAPTURE_VISIBLE`, `CAPTURE_AREA`, `CAPTURE_ELEMENT`, `CAPTURE_FULL`, `CANCEL_CAPTURE`, `GET_CAPTURE_PROGRESS`.
 Capture records: `SAVE_CAPTURE`, `DISCARD_CAPTURE`, `DISCARD_CAPTURE_GROUP`, `SAVE_ANNOTATED`, `GET_CAPTURE`.
-Helpers: `SUGGEST_FILENAME`, `GET_IMAGE_INFO`, `GET_FORMAT_SUPPORT`, `RESOLVE_BLOB`, `SHOW_DOWNLOAD`, `BACKFILL_HISTORY_THUMBS`, `HISTORY_THUMB`. `HISTORY_THUMB` is the broadcast of one finished backfill thumbnail for the open view.
+Helpers: `SUGGEST_FILENAME`, `GET_IMAGE_INFO`, `GET_FORMAT_SUPPORT`, `RESOLVE_BLOB`, `SHOW_DOWNLOAD`, `BACKFILL_HISTORY_THUMBS`.
 
 ### Content scripts to service worker
 
@@ -212,7 +364,7 @@ It is the only type a content script may send.
 
 ### Service worker broadcasts
 
-These five types are broadcast to extension pages and are not requests: `QUEUE_UPDATE`, `SCAN_DONE`, `NOTICE`, `NOTICE_TEXT`, `CAPTURE_PROGRESS`.
+These six types are broadcast to extension pages and are not requests: `QUEUE_UPDATE`, `SCAN_DONE`, `NOTICE`, `NOTICE_TEXT`, `CAPTURE_PROGRESS`, `HISTORY_THUMB`. `HISTORY_THUMB` is the broadcast of one finished backfill thumbnail for the open view.
 `CAPTURE_PROGRESS` carries the part number, part total, tile number, tile total, and a phase of capturing, done, stopped, or error.
 The popup renders it as one live status row and can request the current value at any time with `GET_CAPTURE_PROGRESS`.
 
@@ -251,7 +403,6 @@ Data URLs: `DATA_URL_TO_BLOB_URL`.
 | Settings | `chrome.storage.local`, key `imgfetch.settings` | Normalized settings object, kept until the user resets or removes the extension |
 | Download history | `chrome.storage.local`, key `imgfetch.history` | At most 200 records, pruned by the retention setting, default 30 days, and only when history is enabled |
 | File counter | `chrome.storage.local`, key `imgfetch.fileCounter` | Monotonic counter used in generated filenames |
-| Onboarding flag | `chrome.storage.local`, key `imgfetch.onboarded` | Set once the Welcome flow has been seen |
 | Last scan | `chrome.storage.session`, key `imgfetch.lastScan` | Session scoped cache for the active tab, cleared when the browser session ends |
 | Capture records | IndexedDB database `imgfetch`, store `captures` | Expire after 1 hour, at most 60 records, total size cap of 500,000,000 bytes |
 

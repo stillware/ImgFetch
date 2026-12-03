@@ -1,0 +1,106 @@
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+classDiagram
+    direction LR
+    namespace Download {
+        class DownloadQueue {
+            +concurrency 3
+            +maxAttempts 2
+            +enqueue(list)
+            +retryFailed()
+            +cancel()
+            +clearFinished()
+        }
+        class QueueItem {
+            +id
+            +label
+            +state
+            +attempts
+            +error
+            +chromeDownloadId
+            +history
+        }
+        class DownloadPayload {
+            +srcUrl
+            +mode
+            +format
+            +customName
+            +pageUrl
+            +pageTitle
+            +tabId
+            +kind
+            +candidates
+        }
+        class CandidateSource {
+            +u
+            +k
+            +w
+        }
+        class HistoryRecord {
+            +id
+            +filename
+            +site
+            +pageHost
+            +format
+            +width
+            +height
+            +bytes
+            +at
+            +kind
+        }
+    }
+    namespace ScanCaptureSettings["Scan, capture and settings"] {
+        class ScannedImage {
+            +id
+            +src
+            +width
+            +height
+            +renderedWidth
+            +renderedHeight
+            +format
+            +alt
+            +title
+            +filename
+            +isBackground
+            +candidates
+        }
+        class CaptureRecord {
+            +id
+            +width
+            +height
+            +at
+            +bytes
+            +partIndex
+            +partTotal
+            +groupId
+            +groupOpen
+        }
+        class Settings {
+            +theme
+            +afterDownload
+            +maxConcurrent
+            +autoRetryOnce
+            +qualityPreference
+            +screenshotFormat
+            +filenameMode
+            +folderMode
+            +historyEnabled
+            +historyRetentionDays
+            +sitePrefs
+        }
+        class ScanState {
+            +status
+            +tabId
+            +at
+            +error
+        }
+    }
+
+    DownloadQueue "1" *-- "many" QueueItem : holds
+    QueueItem "1" *-- "1" DownloadPayload : carries
+    DownloadPayload "1" *-- "many" CandidateSource : tries in order
+    ScannedImage "1" *-- "many" CandidateSource : offers up to 8
+    DownloadQueue "1" --> "many" HistoryRecord : writes when done
+    CaptureRecord "1" --> "1" HistoryRecord : writes on save
+    Settings "1" --> "1" DownloadQueue : sets concurrency
+
+    note for ScanState "Standalone status record in session storage"

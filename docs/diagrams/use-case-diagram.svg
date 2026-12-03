@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1020" viewBox="0 0 1560 1020">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5d8a"/></marker>
+</defs>
+<rect x="0" y="0" width="1560" height="1020" fill="#ffffff"/>
+<rect x="270" y="60" width="970" height="900" rx="8" fill="#ffffff" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="755" y="95" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#14213d" text-anchor="middle">ImgFetch 1.2.0</text>
+<rect x="295" y="115" width="465" height="520" rx="6" fill="#f2f6fb" stroke="#8fb0d0" stroke-width="1"/> 
+<text x="527" y="150" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#14213d" text-anchor="middle">Download images</text>
+<rect x="790" y="115" width="425" height="470" rx="6" fill="#f2f6fb" stroke="#8fb0d0" stroke-width="1"/> 
+<text x="1002" y="150" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#14213d" text-anchor="middle">Take screenshots</text>
+<rect x="790" y="610" width="425" height="345" rx="6" fill="#f2f6fb" stroke="#8fb0d0" stroke-width="1"/> 
+<text x="1002" y="645" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#14213d" text-anchor="middle">Manage</text>
+<rect x="320" y="173" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="510" y="211" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Scan page for images</text>
+<rect x="320" y="303" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="510" y="341" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Download selected</text>
+<rect x="320" y="433" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="510" y="471" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Download as ZIP</text>
+<rect x="320" y="563" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="510" y="601" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Smart Download</text>
+<rect x="815" y="233" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="271" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Capture screenshot</text>
+<rect x="815" y="358" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="396" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Edit screenshot</text>
+<rect x="815" y="483" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="521" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Save or copy</text>
+<rect x="815" y="663" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="701" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">View queue</text>
+<rect x="815" y="778" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="816" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">View history</text>
+<rect x="815" y="873" width="380" height="64" rx="32" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1005" y="911" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#14213d" text-anchor="middle">Change settings</text>
+<line x1="230" y1="205" x2="230" y2="905" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="205" x2="320" y2="205" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="335" x2="320" y2="335" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="465" x2="320" y2="465" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="595" x2="320" y2="595" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="265" x2="815" y2="265" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="390" x2="815" y2="390" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="515" x2="815" y2="515" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="695" x2="815" y2="695" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="810" x2="815" y2="810" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="230" y1="905" x2="815" y2="905" stroke="#2f5d8a" stroke-width="2"/>
+<path d="M 700,335 L 725,335" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4,4"/>
+<path d="M 700,465 L 725,465" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4,4"/>
+<path d="M 725,465 L 725,180" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4,4"/>
+<path d="M 725,180 L 700,180" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arr)"/>
+<path d="M 725,230 L 700,230" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arr)"/>
+<rect x="681" y="292" width="88" height="24" fill="#ffffff"/>
+<text x="725" y="309" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#14213d" text-anchor="middle">includes</text>
+<path d="M 700,205 L 1330,205" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1330,595 L 700,595" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<circle cx="120" cy="470" r="20" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="120" y1="490" x2="120" y2="560" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="95" y1="515" x2="145" y2="515" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="120" y1="560" x2="98" y2="610" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="120" y1="560" x2="142" y2="610" stroke="#2f5d8a" stroke-width="2"/>
+<text x="120" y="650" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#14213d" text-anchor="middle">User</text>
+<circle cx="1360" cy="165" r="20" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="185" x2="1360" y2="255" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1335" y1="210" x2="1385" y2="210" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="255" x2="1338" y2="305" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="255" x2="1382" y2="305" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1360" y="340" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#14213d" text-anchor="middle">Web page</text>
+<circle cx="1360" cy="550" r="20" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="570" x2="1360" y2="640" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1335" y1="595" x2="1385" y2="595" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="640" x2="1338" y2="690" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="1360" y1="640" x2="1382" y2="690" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1360" y="725" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#14213d" text-anchor="middle">Browser</text>
+</svg>

@@ -40,7 +40,7 @@ body:
     attributes:
       label: ImgFetch version
       description: Shown in Settings, About, and on the extensions page.
-      placeholder: "For example: 1.1.1"
+      placeholder: "For example: 1.2.0"
     validations:
       required: true
   - type: textarea

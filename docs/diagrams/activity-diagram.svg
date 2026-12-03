@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="960" viewBox="0 0 1700 960">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5d8a"/></marker>
+</defs>
+<rect x="0" y="0" width="1700" height="960" fill="#ffffff"/>
+<rect x="65" y="135" width="330" height="90" rx="45" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="230" y="186" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Start: right-click</text>
+<rect x="475" y="135" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="640" y="186" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Find ranked sources</text>
+<polygon points="1050,95 1180,180 1050,265 920,180" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1050" y="186" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#14213d" text-anchor="middle">Any source found?</text>
+<rect x="1295" y="135" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1460" y="186" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Try a source</text>
+<rect x="65" y="435" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="230" y="486" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Make safe filename</text>
+<rect x="475" y="435" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="640" y="486" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Convert in offscreen</text>
+<polygon points="1050,395 1180,480 1050,565 920,480" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1050" y="486" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#14213d" text-anchor="middle">Format change needed?</text>
+<polygon points="1460,395 1590,480 1460,565 1330,480" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1460" y="486" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#14213d" text-anchor="middle">Source loads?</text>
+<rect x="65" y="735" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="230" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Save file</text>
+<rect x="475" y="735" width="330" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="640" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Write history record</text>
+<rect x="885" y="735" width="330" height="90" rx="45" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1050" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">End: file saved</text>
+<rect x="1330" y="735" width="260" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1460" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Show no source found</text>
+<path d="M 395,180 L 475,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 805,180 L 920,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1180,180 L 1295,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1216" y="156" width="42" height="25" fill="#ffffff"/>
+<text x="1237" y="173" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">Yes</text>
+<path d="M 1460,225 L 1460,395" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1590,480 L 1660,480 L 1660,180 L 1625,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1684" y="330" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle" transform="rotate(-90 1684 330)">Next source, up to 5 tries</text>
+<path d="M 1330,480 L 1180,480" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1279" y="456" width="42" height="25" fill="#ffffff"/>
+<text x="1300" y="473" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">Yes</text>
+<path d="M 920,480 L 805,480" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="841" y="456" width="42" height="25" fill="#ffffff"/>
+<text x="862" y="473" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">Yes</text>
+<path d="M 1050,395 L 1050,370 L 230,370 L 230,435" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="624" y="346" width="32" height="25" fill="#ffffff"/>
+<text x="640" y="363" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">No</text>
+<path d="M 475,480 L 395,480" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 230,525 L 230,735" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 395,780 L 475,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 805,780 L 885,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1330,780 L 1215,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1050,265 L 1050,310 L 1250,310 L 1250,640 L 1500,640 L 1500,735" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1104" y="286" width="32" height="25" fill="#ffffff"/>
+<text x="1120" y="303" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">No</text>
+</svg>

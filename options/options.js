@@ -808,7 +808,7 @@ function aboutPermIcon() {
 
 function wireAbout() {
   const manifest = chrome.runtime.getManifest();
-  $('aboutVersion').textContent = manifest.version || '–';
+  $('aboutVersion').textContent = manifest.version || '-';
   if (manifest.description) $('aboutTagline').textContent = manifest.description;
   const ul = $('aboutPermissions');
   ul.textContent = '';

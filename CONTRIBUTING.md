@@ -3,7 +3,7 @@
 How to set up a development copy, run the checks, and submit a change.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Before you start
 
@@ -63,6 +63,10 @@ After you change code, click the reload button on the ImgFetch card on the exten
 | `tests/` | Unit suites in `tests/` and real browser suites in `tests/test-e2e/` |
 | `scripts/` | Validation, checking, and packaging scripts |
 | `docs/` | The documentation set |
+| `assets/` | Landing page files (`assets/css/`, `assets/js/`, `assets/img/`), brand masters (`assets/brand/`), and README images (`assets/readme/`); not part of the extension |
+| `icons/` | The shipped extension icon set |
+| `store-assets/` | Store listing text and the screenshots and promo images uploaded to the stores |
+| `index.html`, `404.html`, `robots.txt`, `sitemap.xml` | GitHub Pages landing page files at the repository root; the landing page is not part of the extension |
 
 The full annotated tree is in [docs/project-structure.md](docs/project-structure.md). The documentation index is [docs/README.md](docs/README.md).
 
@@ -87,7 +91,7 @@ The unit suites print a summary line with the number of checks passed and failed
 for t in tests/test-*.mjs; do echo "-- $t"; node "$t" || exit 1; done
 ```
 
-One suite needs jsdom for its full run. Without jsdom it skips itself and still passes. To run it in full, point `IMGFETCH_TESTDEPS` at a folder whose `node_modules` holds the test dependencies:
+Two suites need jsdom for their full run: `test-svg-real-dom.mjs` and `test-welcome-dots.mjs`. Without jsdom they skip themselves and still pass. Two more run a reduced set without it: `test-security.mjs` runs 577 of its 588 checks and `test-progress.mjs` runs 27 of its 34. To run them in full, point `IMGFETCH_TESTDEPS` at a folder whose `node_modules` holds the test dependencies:
 
 ```bash
 IMGFETCH_TESTDEPS=<folder-with-node_modules> NODE_PATH=<folder-with-node_modules>/node_modules node tests/test-svg-real-dom.mjs

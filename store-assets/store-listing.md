@@ -3,13 +3,13 @@
 Ready to paste listing text for the Edge Add-ons store and the Chrome Web Store, with permission justifications and a pre-submission checklist.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Store status
 
 | Store | Listing URL | Status |
 |---|---|---|
-| Microsoft Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea | Published.  The live listing serves 1.1.1. |
+| Microsoft Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea | Published. The live listing serves 1.2.0. |
 | Chrome Web Store | No URL yet | Coming soon |
 | Firefox Add-ons | No URL yet | Not released. A Firefox port is built in-tree (see `docs/firefox.md`) but has not been tested in a real Firefox and has no store listing; no date is promised. |
 | GitHub Releases | https://github.com/stillware/ImgFetch/releases | Version 1.2.0 released on 2026-11-29, tag `v1.2.0`. Version 1.1.1 released on 2026-10-25, tag `v1.1.1`. Version 1.1.0 was released on 2026-10-22. |
@@ -92,7 +92,7 @@ Reviewer facing text for every permission and host permission declared in `manif
 | `activeTab` | Gives temporary access to the tab the user invoked ImgFetch from, which the browser requires to capture a screenshot of that tab. |
 | `offscreen` | Runs a hidden document for work the service worker cannot do: image format conversion, full page stitching, ZIP building, and clipboard writes. |
 | `notifications` | Shows an optional notification when a download finishes. The user can turn notifications off in Settings. |
-| `clipboardWrite` | Powers the copy actions the user clicks: Copy Image Link, and Copy in the screenshot editor. The extension writes to the clipboard and never reads it. |
+| `clipboardWrite` | Powers the copy actions the user clicks: Copy Image Link, Copy in the screenshot editor, Copy on a history row, and Copy in the Parts overview. The extension writes to the clipboard and never reads it. |
 | `downloads.open` (optional) | Opens a downloaded file in its default app when the user clicks Open on a history row. It is requested only then, from that click; if the user declines, the file is shown in its folder instead. |
 | Host permission `https://*/*` | Fetches image bytes from HTTPS sites the user visits, so images can be downloaded, converted, or packed into a ZIP. Image hosts are unpredictable, so access cannot be limited to a fixed list of sites. |
 | Host permission `http://*/*` | The same as above for the minority of image hosts still served over HTTP. Without it, those images would fail to download or convert. |
@@ -124,9 +124,9 @@ Use these answers for the data usage and privacy practice questions in both stor
 
 No publisher or developer name is stated here. Use the name on the store developer account when submitting.
 
-## Edge Add-ons certification notes
+## Edge Add-ons certification notes (template for future updates)
 
-Paste into the certification notes field when submitting the Edge Add-ons update. Every claim below is verified from the implementation in this tree; version 1.2.0 was released on GitHub Releases on 2026-11-29 (tag `v1.2.0`).
+Paste into the certification notes field when submitting an Edge Add-ons update. Reuse this template for future releases, updating the version and the release date each time. Every claim below is verified from the implementation in this tree; version 1.2.0 was released on GitHub Releases on 2026-11-29 (tag `v1.2.0`) and was approved and published by Microsoft, verified live on 2026-12-03.
 
 How to test the extension:
 
@@ -148,7 +148,7 @@ Permissions: the package declares 8 permissions, 1 optional permission (`downloa
 
 ## Chrome Web Store submission text
 
-Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.0 was released on GitHub on 2026-11-29. It is not live or approved in any store yet.
+Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.0 was released on GitHub on 2026-11-29. It is not live in the Chrome Web Store yet. It is approved and published on Microsoft Edge Add-ons, verified live on 2026-12-03.
 
 - Short description: paste the short description above (114 characters, within the 132 character limit).
 - Detailed description: paste the detailed description above, between the lines.

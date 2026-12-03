@@ -47,7 +47,46 @@ ZIP_EXCLUDED = {
     'store-assets/store/scan-select-download.png',
     'store-assets/store/screenshot-modes.png',
     'MANUAL_MATRIX_CHECKLIST.md',
+    # GitHub Pages landing page files (see SITE_FILES below): they live
+    # at the repo root because Pages serves the root, they are not part
+    # of the extension, and scripts/package.sh never includes them.
+    'index.html', '404.html', 'robots.txt', 'sitemap.xml', '.nojekyll',
+    'google47c418cf8c906833.html',
+    'assets/css/', 'assets/js/', 'assets/img/',
 }
+# Landing page (GitHub Pages) site files. The repository root also hosts
+# the landing page for https://stillware.github.io/ImgFetch/, and Pages
+# serves the repository root, so these files must stay at the root with
+# these exact names and paths. They are not extension pages: GitHub Pages
+# is not an MV3 page, so the extension CSP does not apply to them, and
+# they are never shipped in a store or release zip (package.sh uses an
+# allowlist that does not include them). Site files are exempt only from
+# the extension-only checks (the MV3 inline script rule, the extension
+# HTML page GPL notice rule, and the extension file reference rules).
+# Checks that make sense for any file in the repo (no em dashes, no
+# secrets, the licence header rule for files that can carry a header)
+# still apply to them.
+SITE_FILES = {
+    'index.html', '404.html', 'robots.txt', 'sitemap.xml', '.nojekyll',
+    'google47c418cf8c906833.html',
+    'assets/css/style.css', 'assets/js/main.js',
+}
+SITE_DIRS = {
+    'assets/css/', 'assets/js/', 'assets/img/',
+}
+# Google Search Console verification file: its content is issued by
+# Google and any change breaks verification, so it cannot carry a
+# licence header or a GPL notice. It is exempt from both checks below.
+GOOGLE_VERIFICATION_FILE = 'google47c418cf8c906833.html'
+
+
+def is_site_file(rel):
+    """True when rel is a landing page file or lives under a site folder."""
+    posix = rel.as_posix()
+    if posix in SITE_FILES:
+        return True
+    return any(posix.startswith(d) for d in SITE_DIRS)
+
 # Argument parsing: one optional positional directory and the --package
 # flag. --package means the target is an extracted release zip: the
 # packager ships no docs/ tree (except the three shipped guides) and the
@@ -161,10 +200,15 @@ ok("no remote script references in extension code")
 
 # 3b. No inline scripts: MV3's CSP blocks them, so every page script must be
 # external (this silently broke pages/annotate.html once, never again).
+# Landing page files are exempt: GitHub Pages is not an MV3 page, and
+# index.html needs a tiny inline theme script before first paint plus a
+# JSON-LD block, while 404.html needs the same theme script.
 inline_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
 for f in ROOT.rglob("*.html"):
     rel = f.relative_to(ROOT)
     if skipped(rel) or rel.parts[0] in ("docs", "hidden"):
+        continue
+    if is_site_file(rel):
         continue
     try:
         text = f.read_text(encoding='utf-8')
@@ -360,12 +404,16 @@ for f in sorted(ROOT.rglob("*")):
 # conventional in subdirectories; allow it to repeat.
 # README images (assets/readme/, 1600x1000) and store screenshots
 # (store-assets/store/, 1280x800) are size variants of the same
-# compositions, so six basenames appear in both folders by design.
+# compositions, so seven basenames appear in both folders by design.
+# Landing page copies assets/img/icon-128.png and assets/img/icon-512.png
+# duplicate icons/icon-128.png and icons/icon-512.png by design: the
+# landing page references them by those paths (see ADR 0009).
 dupes_scope = [
     p for p in tree_files
     if not (p.startswith("_locales/") and Path(p).name == "messages.json")
     and not p.startswith("assets/readme/")
     and not p.startswith("store-assets/store/")
+    and p not in ("assets/img/icon-128.png", "assets/img/icon-512.png")
 ]
 basenames = [Path(p).name for p in dupes_scope]
 dupes = {b for b in basenames if b != 'README.md' and basenames.count(b) > 1}
@@ -406,7 +454,7 @@ else:
                 continue
             found = any(
                 (ROOT / p / stripped).is_dir()
-                for p in [Path('.'), Path('tests'), Path('scripts'), Path('docs')]
+                for p in [Path('.'), Path('tests'), Path('scripts'), Path('docs'), Path('assets')]
             ) or (ROOT / stripped).is_dir()
             if not found:
                 fail(f"project-structure.md lists unknown directory: {name}")
@@ -512,6 +560,10 @@ for f in list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.mjs")) + \
     rel = f.relative_to(ROOT)
     if skipped(rel) or rel.parts[0] in ("docs", "hidden", "dist", "node_modules"):
         continue
+    # The Google verification file must stay byte identical, so it
+    # cannot carry a header (see GOOGLE_VERIFICATION_FILE above).
+    if rel.as_posix() == GOOGLE_VERIFICATION_FILE:
+        continue
     head = f.read_text(encoding="utf-8", errors="replace")[:2000]
     if header_marker not in head:
         headerless.append(str(rel))
@@ -522,10 +574,14 @@ if not headerless:
 
 # 9d. Every extension .html page must carry the GPL notice near the top
 # (same marker and 2000-char window as the licence-header check).
+# Landing page files are exempt: they are not extension pages, and the
+# licence header check above already covers index.html and 404.html.
 html_bad = []
 for f in ROOT.rglob("*.html"):
     rel = f.relative_to(ROOT)
     if skipped(rel) or rel.parts[0] in ("docs", "hidden", "dist", "node_modules"):
+        continue
+    if is_site_file(rel):
         continue
     head = f.read_text(encoding="utf-8", errors="replace")[:2000]
     if header_marker not in head:

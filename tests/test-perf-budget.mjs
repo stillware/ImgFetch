@@ -39,11 +39,13 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-// Measured medians on the fixed tree (ms): dpr1 area-realistic 1002,
-// element-realistic 919, area-large 1666, element-large 1286,
-// visible 767, fullpage-tail 3334; dpr2 area-realistic 2387,
-// element-realistic 1973, area-large 5083, element-large 3264,
-// visible 1956, fullpage-tail 9979. Pre-fix baseline medians for the
+// Measured medians on the fixed tree (ms), from
+// tests/test-e2e/results-perf-chromium-dpr1.json and dpr2.json
+// (run started 2026-10-22; see docs/performance.md): dpr1 area-realistic 836,
+// element-realistic 701, area-large 1468, element-large 1057,
+// visible 753, fullpage-tail 3085; dpr2 area-realistic 2293,
+// element-realistic 1737, area-large 4605, element-large 3209,
+// visible 1824, fullpage-tail 9870. Pre-fix baseline medians for the
 // regression guard: visible 912/2366, fullpage-tail 3904/10970.
 const BUDGETS = {
   'area-realistic': { median: 5000, worst: 6000, crop: 1500 },

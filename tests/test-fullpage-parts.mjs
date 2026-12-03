@@ -159,6 +159,20 @@ for (const dpr of [1, 1.25, 1.5, 2, 3]) {
   check('wide page: full width covered', totalW === p.devW, `covered=${totalW} devW=${p.devW}`);
 }
 
+// --- probe fallback: halving the area budget shrinks the largest part ---
+// Regression check for the STITCH_PROBE fix: the probe loop re-picks the
+// largest part from the current plan after each replan, so a smaller budget
+// must produce a smaller largest part.
+{
+  const opts = { fullW: 12000, fullH: 12000, viewportW: 1440, viewportH: 800, dpr: 1 };
+  const largest = (p) => Math.max(...p.parts.map((pt) => pt.w * pt.h));
+  const a = largest(planFullPageCapture({ ...opts, maxArea: 268_435_456 }));
+  const b = largest(planFullPageCapture({ ...opts, maxArea: 134_217_728 }));
+  const c = largest(planFullPageCapture({ ...opts, maxArea: 67_108_864 }));
+  check('probe fallback: full budget largest is 144M px', a === 144_000_000, `largest=${a}`);
+  check('probe fallback: largest part shrinks as the budget halves', a > b && b > c, `${a} > ${b} > ${c}`);
+}
+
 // --- page shorter than the viewport: single tile, no crash ---
 {
   const p = planFullPageCapture({ fullW: 1200, fullH: 500, viewportW: 1600, viewportH: 900, dpr: 2 });

@@ -3,7 +3,7 @@
 Known limits of ImgFetch 1.2.0, grouped by area, with the reason for each limit and the workaround where one exists.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Capture
 
@@ -43,6 +43,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 | Editor copies are never downscaled. An oversize copy exports the part currently shown at full resolution and the toast says so. | Since Phase 5, `core/clipboard-image.js` never plans a downscale; the old 12 megapixel budget no longer exists. | Save the screenshot to keep the full image instead of only the visible part. |
 | On Windows, clipboard history (Win+V) may not show very large copies. ImgFetch shows a note for images over about 2 megapixels and for any part of a multi-part capture. | The size limit is in Windows clipboard history, not in the copy itself. | Paste with Ctrl+V. The copy succeeded even when history does not list it. |
 | Copied link text is truncated at 8,192 characters in the offscreen clipboard write. | The cap in `offscreen/offscreen.js` bounds clipboard messages. | Image URLs are far below this cap in practice. Open the image and copy its address from the browser if a link is ever cut. |
+| Copy from a history row fails for images over 8,000 pixels per side or 32 megapixels. | The history Copy path converts through `shared/history-ui.js` with a stricter size cap than the shared canvas budget. | Save the image instead, or copy it from the page it came from. |
 
 ## Formats
 
@@ -60,7 +61,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no released Firefox version; a Firefox port is built in-tree (`scripts/make-firefox-manifest.mjs`, [the Firefox document](firefox.md)) but not published. There is no Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.1.1. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
+| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no released Firefox version; a Firefox port is built in-tree (`scripts/make-firefox-manifest.mjs`, [the Firefox document](firefox.md)) but not published. There is no Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.2.0. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
 | Image decoding and encoding support follows the browser build. | Codecs ship with the browser, not with the extension. | Keep the browser up to date. |
 
 ## Platform
@@ -69,6 +70,9 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 | --- | --- | --- |
 | Every save lands through the browser Downloads folder. ImgFetch cannot write to an arbitrary folder. Optional subfolders inside Downloads are supported. | The downloads API is the only file destination an extension gets. | Use the Folders settings to organize by site, type, or date, or set a fixed subfolder. |
 | Download progress in the queue is per file, not per byte. | The queue tracks file states: pending, active, done, failed. | Byte level progress lives in the browser download shelf. |
+| When every file in a ZIP download is skipped, the failure is reported as a conversion error. | The ZIP path reuses the conversion error code when no file was downloaded, so the message does not say the files were skipped. | None. The files were skipped because they could not be read from the page, not because a conversion failed. |
+| If writing the history record fails after a screenshot was saved, ImgFetch reports the save as failed even though the file is on disk. | The save path treats a history write failure like a download failure. | Check the Downloads folder; the file is there. |
+| The Welcome page step 4 is titled "Five quick choices" but shows four controls. | The wording has not been changed yet; it is a product text decision for the owner. | None needed. The four controls work as labelled. |
 | Download history keeps at most 200 records. The default retention is 30 days. | Local history storage is bounded in `core/history.js`. | Adjust retention from 1 to 365 days in Settings, or turn history off. |
 | Translations in the 21 locales are AI assisted and have not been reviewed by native speakers. | Project resources. Arabic uses a right-to-left layout. | Report wording problems through GitHub Issues. See [Translating](translating.md). |
 | Search Image with Google Lens depends on the Google upload by URL address staying available. | It is an external service outside this project. | None. If Google changes the address, the menu item may stop working. |

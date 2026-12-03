@@ -24,7 +24,7 @@
 import { encodeGif, encodeGifAnimated } from '../core/gif.js';
 import { createZipParts } from '../core/zip.js';
 import { isPrivateNetworkFetchBlocked, isRedirectBlocked, dataUrlDecodedSize, DATA_URL_DOWNLOAD_MAX_DECODED } from '../core/urls.js';
-import { dataUrlToBlob } from '../core/data-url.js';
+import { dataUrlToBlob, dataUrlToBytes } from '../core/data-url.js';
 import {
   imageDimensions, sniffImageMime, assertImagePixelBudget,
 } from '../core/history.js';
@@ -298,16 +298,22 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
       let text = '';
       try {
         if (typeof src === 'string' && src.startsWith('data:')) {
-          text = (await dataUrlToBlob(src).text()).slice(0, 4000);
+          text = await dataUrlToBlob(src).text();
         } else {
           const { bytes } = await fetchBytesCapped(src, {
             maxBytes: 5_000_000, timeoutMs: 30_000, pageUrl,
           });
-          text = new TextDecoder().decode(bytes).slice(0, 4000);
+          text = new TextDecoder().decode(bytes);
         }
       } catch {
         /* fall through */
       }
+      // F1: the 4000-character slice above used to be the text itself,
+      // so the <img> fallback below rendered a truncated SVG: any SVG
+      // over 4 KB (most real ones) failed or rendered broken when
+      // createImageBitmap could not decode it. The slice was only ever
+      // needed for the /<svg/ detection below, which works on the
+      // full text just as well.
       if (!/<svg[\s>]/.test(text)) throw err;
       const blobUrl = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
       try {
@@ -479,22 +485,6 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     return out;
   }
 
-  function dataUrlToBytes(url) {
-    const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(String(url || ''));
-    if (!m) return null;
-    try {
-      if (m[2]) {
-        const bin = atob(m[3]);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-        return bytes.buffer;
-      }
-      return new TextEncoder().encode(decodeURIComponent(m[3])).buffer;
-    } catch {
-      return null;
-    }
-  }
-
   const ZIP_TYPE_TO_EXT = {
     'image/gif': 'gif',
     'image/png': 'png',
@@ -544,10 +534,15 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     if (!url) return { skipped: 'empty-url' };
     if (!allowedSource(url, pageUrl)) return { skipped: 'unsupported-source' };
     if (url.startsWith('data:')) {
-      const buf = dataUrlToBytes(url);
+      let buf;
+      try {
+        buf = dataUrlToBytes(url);
+      } catch {
+        return { skipped: 'bad-data-url' };
+      }
       if (!buf || buf.byteLength === 0) return { skipped: 'bad-data-url' };
       if (buf.byteLength > ZIP_MAX_FILE_BYTES) return { skipped: 'too-large' };
-      return { data: new Uint8Array(buf), contentType: '', url, index: i, name: f.name };
+      return { data: buf, contentType: '', url, index: i, name: f.name };
     }
     // H3/H7: the cap is enforced while streaming, not after buffering
     // the whole file (the old arrayBuffer path held the full body

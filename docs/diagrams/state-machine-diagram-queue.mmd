@@ -1,0 +1,12 @@
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> pending
+    pending --> active : Start (max 3 at once)
+    active --> done : Download finishes
+    active --> pending : Fails, tries left
+    active --> failed : Attempts used up
+    pending --> cancelled : Cancel
+    failed --> pending : Retry
+    done --> pending : Download again
+    cancelled --> pending : Download again

@@ -3,7 +3,7 @@
 Measured capture timings, the budgets that guard them, and the design choices that keep capture and scanning responsive.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## How the numbers were measured
 
@@ -16,6 +16,7 @@ in headed mode, at device pixel ratio (DPR) 1 and DPR 2.
 Area, Element, and large page configurations used 10 runs each.
 Visible used 5 runs and the Full page tail used 3 runs.
 Values are medians unless a column says otherwise.
+The run stored in those files started on 2026-10-22.
 
 Timings on a user machine will differ. These numbers exist to catch
 regressions, not to promise a speed on other hardware.
@@ -29,12 +30,12 @@ Visible and Full page have no crop step, so their crop median is 0 ms.
 
 | Configuration | Runs | Total median (ms) | Worst (ms) | Shot | Crop | Store | Open | Draw |
 |---|---|---|---|---|---|---|---|---|
-| Area, realistic | 10 | 867 | 935 | 377 | 238 | 68 | 96 | 79 |
-| Element, realistic | 10 | 717 | 837 | 376 | 189 | 13 | 90 | 51 |
-| Area, large | 10 | 1623 | 1665 | 685 | 430 | 187 | 145 | 137 |
-| Element, large | 10 | 1109 | 1175 | 689 | 275 | 14 | 83 | 33 |
-| Visible, realistic | 5 | 764 | 878 | 369 | 0 | 54 | 100 | 249 |
-| Full page tail, realistic | 3 | 3092 | 3165 | 2202 | 0 | 238 | 130 | 499 |
+| Area, realistic | 10 | 836 | 899 | 361 | 233 | 57 | 91 | 71 |
+| Element, realistic | 10 | 701 | 765 | 367 | 177 | 15 | 86 | 47 |
+| Area, large | 10 | 1468 | 1675 | 673 | 380 | 157 | 106 | 123 |
+| Element, large | 10 | 1057 | 1164 | 687 | 220 | 14 | 88 | 31 |
+| Visible, realistic | 5 | 753 | 833 | 385 | 0 | 52 | 93 | 216 |
+| Full page tail, realistic | 3 | 3085 | 3291 | 2155 | 0 | 311 | 141 | 511 |
 
 Step columns are step medians in milliseconds. Step medians do not have to
 add up to the total median, because each median comes from its own column.
@@ -43,12 +44,12 @@ add up to the total median, because each median comes from its own column.
 
 | Configuration | Runs | Total median (ms) | Worst (ms) | Shot | Crop | Store | Open | Draw |
 |---|---|---|---|---|---|---|---|---|
-| Area, realistic | 10 | 2234 | 2384 | 1218 | 563 | 182 | 114 | 186 |
-| Element, realistic | 10 | 1856 | 1896 | 1223 | 392 | 28 | 161 | 40 |
-| Area, large | 10 | 4448 | 4783 | 2281 | 1058 | 429 | 170 | 467 |
-| Element, large | 10 | 3085 | 3614 | 2312 | 559 | 25 | 123 | 45 |
-| Visible, realistic | 5 | 1804 | 1905 | 1194 | 0 | 155 | 115 | 350 |
-| Full page tail, realistic | 3 | 9795 | 9867 | 7345 | 0 | 890 | 112 | 1390 |
+| Area, realistic | 10 | 2293 | 2559 | 1212 | 546 | 194 | 128 | 191 |
+| Element, realistic | 10 | 1737 | 1849 | 1191 | 331 | 24 | 123 | 47 |
+| Area, large | 10 | 4605 | 5920 | 2328 | 1146 | 417 | 227 | 518 |
+| Element, large | 10 | 3209 | 3589 | 2266 | 562 | 33 | 166 | 73 |
+| Visible, realistic | 5 | 1824 | 1964 | 1191 | 0 | 144 | 105 | 380 |
+| Full page tail, realistic | 3 | 9870 | 11486 | 7101 | 0 | 993 | 325 | 1600 |
 
 Step columns are step medians in milliseconds.
 

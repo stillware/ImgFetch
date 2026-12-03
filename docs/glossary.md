@@ -3,7 +3,7 @@
 Short definitions of the terms used in the ImgFetch code, tests and docs.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 | Term | Meaning |
 | --- | --- |
@@ -13,6 +13,7 @@ Last verified: 2026-11-29
 | capture record | The stored entry for one capture or part in IndexedDB, holding the image data and metadata such as its group and part number. Records expire after 1 hour and at most 60 are kept. |
 | offscreen document | A hidden extension page (`offscreen/offscreen.html`) that does canvas and file work the service worker cannot do, such as conversion, stitching, ZIP building and clipboard writes. |
 | service worker | The background script (`background/service-worker.js`) that routes messages, runs downloads and coordinates captures. It can stop and restart between events. |
+| content script | A script that runs inside a web page, here `content/scanner.js` or `content/overlay.js`. The manifest declares none: the service worker injects them per action with `chrome.scripting.executeScript`. |
 | lossless crop | A crop that copies the exact pixels of the selected region with no quality conversion, used for Area and Element captures in the service worker. |
 | non-destructive crop | The editor Crop model: the original image and annotations are never changed, the crop rectangle is stored in state, and the region is applied only when rendering, saving or copying. |
 | rate-limit gap | The pause between tile screenshots in a Full page capture, set by `TILE_GAP_MS` at 520 milliseconds, because the browser allows about 2 captures per second. |
@@ -26,3 +27,8 @@ Last verified: 2026-11-29
 | stitch | Joining tiles in order into one image in the offscreen document, placing each tile at its measured offset with no seams or duplicated rows. |
 | data URL | A URL that carries the file data inline, usually as base64 text, instead of pointing to a network address. Large annotated saves travel this way within the message size caps. |
 | blob | A binary object held in memory or in IndexedDB rather than as text. Capture parts are stored as Blobs to avoid large base64 strings. |
+| use case | One thing a user can do with the system, such as scanning a page or downloading selected images. |
+| state machine | A diagram of the situations something can be in, and the events that move it from one situation to another. |
+| actor | A person or an outside system that uses ImgFetch, shown as a circle with a name in a use case diagram. |
+| lifeline | A vertical line in a sequence diagram for one part of the system over time, with time running from the top to the bottom. |
+| component | One real part of the program, such as the popup or the service worker, shown as a box in a component diagram. |

@@ -3,7 +3,7 @@
 An annotated map of every file in the repository, grouped by responsibility, plus the naming conventions.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Reading this document
 
@@ -27,14 +27,35 @@ ImgFetch/
 ├── TERMS.md # Terms of use
 ├── TRADEMARK.md # Name and logo policy: the GPL covers the code, not the ImgFetch name
 ├── README-package.md # Short README placed inside the store and release ZIP as README.md
+├── index.html # GitHub Pages landing page for https://stillware.github.io/ImgFetch/, not part of the extension
+├── 404.html # GitHub Pages not-found page, same theme script as the landing page
+├── robots.txt # Search engine rules for the landing page, points at sitemap.xml
+├── sitemap.xml # Sitemap for the landing page
+├── .nojekyll # Tells GitHub Pages not to run Jekyll on the landing page
+├── google47c418cf8c906833.html # Google Search Console verification file, do not edit
 ├── .gitignore # Ignores dist output, zip files, and node_modules
 ├── .gitattributes # Line ending rules: shell scripts stay LF
 ├── .github/ # Issue templates and the pull request template, named in prose below
 ├── _locales/ # 21 locale folders, 19 languages, one messages.json per folder
 ├── assets/
 │   ├── brand/
-│   │   ├── imgfetch-mark-exact.svg # Logo master, vector source
-│   │   └── imgfetch-mark-master.png # Logo master render at 1600 px
+│   │   ├── imgfetch-mark-exact.svg # Logo master, vector source, used by the README header
+│   │   └── imgfetch-mark-master.png # Logo master render at 1600 px, kept as source material; the README uses the SVG, so no page references this PNG directly
+│   ├── css/
+│   │   └── style.css # Landing page stylesheet with the Inter font embedded, not part of the extension
+│   ├── img/
+│   │   ├── editor-crop.png # Landing page image, same composition as assets/readme/editor-crop.png
+│   │   ├── fullpage-parts-overview.png # Landing page image, same composition as assets/readme/fullpage-parts-overview.png
+│   │   ├── hero-scan-and-save.png # Landing page image, same composition as assets/readme/hero-scan-and-save.png
+│   │   ├── icon-128.png # Landing page copy of icons/icon-128.png, same dimensions but different file bytes, duplicate by design, see ADR 0009
+│   │   ├── icon-512.png # Landing page copy of icons/icon-512.png, same dimensions but different file bytes, duplicate by design, see ADR 0009
+│   │   ├── quality-and-formats.png # Landing page image, same composition as assets/readme/quality-and-formats.png
+│   │   ├── right-click-download.png # Landing page image, same composition as assets/readme/right-click-download.png
+│   │   ├── scan-select-download.png # Landing page image, same composition as assets/readme/scan-select-download.png
+│   │   ├── screenshot-modes.png # Landing page image, same composition as assets/readme/screenshot-modes.png
+│   │   └── social-preview-1280x640.png # Landing page image, same composition as assets/readme/social-preview-1280x640.png
+│   ├── js/
+│   │   └── main.js # Landing page script: theme, scroll reveals and header behaviour, not part of the extension
 │   └── readme/
 │       ├── editor-crop.png # README image at 1600 by 1000 px: editor with the Crop tool active
 │       ├── editor-tools-copy-save.png # README image: editor annotations with Copy and Save
@@ -91,6 +112,7 @@ ImgFetch/
 │   ├── limitations.md # Known limits, reasons, and workarounds
 │   ├── manual-frame-time.md # Phase 6 item 6 G5 manual worst-frame check, DevTools Performance steps for the owner
 │   ├── performance.md # Performance design and measured numbers
+│   ├── presentation-diagrams.md # Simplified UML style diagrams for a classroom presentation
 │   ├── permissions.md # Every manifest permission and its justification
 │   ├── project-structure.md # This document
 │   ├── security-model.md # Threat model, boundaries, and mitigations
@@ -99,6 +121,25 @@ ImgFetch/
 │   ├── user-guide.md # Task based user instructions
 │   ├── decisions/
 │   │   └── README.md # Index of the architecture decision records, files named in prose below
+│   ├── diagrams/
+│   │   ├── activity-diagram.png # Pre-rendered activity diagram for slides, at least 2400 px wide
+│   │   ├── activity-diagram.svg # Activity diagram source image for slides
+│   │   ├── class-diagram.mmd # Mermaid source for the class diagram
+│   │   ├── class-diagram.png # Pre-rendered class diagram for slides, at least 2400 px wide
+│   │   ├── class-diagram.svg # Class diagram source image for slides
+│   │   ├── component-diagram.png # Pre-rendered component diagram for slides, at least 2400 px wide
+│   │   ├── component-diagram.svg # Component diagram source image for slides
+│   │   ├── sequence-diagram.mmd # Mermaid source for the sequence diagram
+│   │   ├── sequence-diagram.png # Pre-rendered sequence diagram for slides, at least 2400 px wide
+│   │   ├── sequence-diagram.svg # Sequence diagram source image for slides
+│   │   ├── state-machine-diagram-queue.mmd # Mermaid source for the queue item state diagram
+│   │   ├── state-machine-diagram-queue.png # Pre-rendered queue item state diagram for slides, at least 2400 px wide
+│   │   ├── state-machine-diagram-queue.svg # Queue item state diagram source image for slides
+│   │   ├── state-machine-diagram-scan.mmd # Mermaid source for the scan state diagram
+│   │   ├── state-machine-diagram-scan.png # Pre-rendered scan state diagram for slides, at least 2400 px wide
+│   │   ├── state-machine-diagram-scan.svg # Scan state diagram source image for slides
+│   │   ├── use-case-diagram.png # Pre-rendered use case diagram for slides, at least 2400 px wide
+│   │   └── use-case-diagram.svg # Use case diagram source image for slides
 │   ├── history/
 │   │   ├── README.md # Index of the historical round records
 │   │   ├── 01-initial-build-plan.md # Historical record: initial build plan
@@ -205,7 +246,7 @@ ImgFetch/
     ├── test-history-thumbs.mjs # 15: history thumbnail whitelist, caps, budget, extension strip, plurals
     ├── test-crop-rect.mjs # 87: Crop geometry and crop undo history checks
     ├── test-data-url.mjs # 13: chunked data URL decoder checks
-    ├── test-fullpage-parts.mjs # 94: part split, limit, and no truncation checks
+    ├── test-fullpage-parts.mjs # 96: part split, limit, and no truncation checks
     ├── test-fuzz-url-guard.mjs # 3000: seeded URL guard fuzz cases
     ├── test-html-modules.mjs # 31: page script module loading checks
     ├── test-i18n-core.mjs # 124: localization core checks for fallback and plurals
@@ -257,12 +298,29 @@ ImgFetch/
         └── undo-shortcut-e2e.mjs # Real browser editor Undo and Redo shortcut checks
 ```
 
+## Landing page (GitHub Pages)
+
+The repository root also hosts the GitHub Pages landing page for https://stillware.github.io/ImgFetch/. GitHub Pages serves the repository root, so the site files live at the root with their exact names and paths: `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll`, `google47c418cf8c906833.html`, `assets/css/style.css`, `assets/js/main.js`, and the landing page images under `assets/img/`. They are not part of the extension, they are excluded from the store and release zips (see `scripts/package.sh`, which builds zips from an allowlist that does not include them), and they are exempt from the extension-only checks in `scripts/validate.py`. The Google verification file `google47c418cf8c906833.html` must not be edited: any change breaks Google Search Console verification.
+
+## Landing page separation (decided 2026-12-03)
+
+The landing page separation proposed for this pass was to move the landing page files under `assets/site/` (`css`, `js`, `img`) while `assets/brand/` and `assets/readme/` stay. That move was considered and NOT done, for these reasons.
+
+First, the separation already exists by subfolder: `assets/css/` and `assets/js/` and `assets/img/` hold only landing page files, `assets/brand/` holds only brand masters, and `assets/readme/` holds only README images, so a new top level folder would rename paths without separating anything that is mixed today.
+
+Second, the move would break a cached public URL. The social preview image is published at the absolute URL `https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png` in the `og:image` and `twitter:image` meta tags of `index.html`, and that URL may already be cached by social previews and search engines. Keeping a copy at the old path would defeat the move, and dropping it would break the cached preview.
+
+Third, the move would touch about twenty references in `index.html`, two in `404.html`, two absolute meta URLs, the `SITE_FILES` and `SITE_DIRS` lists and the `ZIP_EXCLUDED` list in `scripts/validate.py`, the tree and prose in this document, and the landing page paragraph in `README.md`, for no behaviour change. The risk to the live site outweighs the tidiness gain.
+
+The layout stays as documented above. A future move needs a redirect or a compatibility copy at the old social preview path, plus the local `/ImgFetch/` prefix site test described in the Task 2 prompt, before it ships.
+
 ## Files named in prose
 
 The `.github/` folder holds four files: `ISSUE_TEMPLATE/bug_report.yml`, `ISSUE_TEMPLATE/feature_request.yml`, `ISSUE_TEMPLATE/config.yml`, and `PULL_REQUEST_TEMPLATE.md`.
 Together they provide the bug report form, the feature request form, the issue template chooser configuration, and the pull request checklist.
 
 The `docs/decisions/` folder holds ten architecture decision records plus its index.
+The `docs/diagrams/` folder holds the pre-rendered slide images for `docs/presentation-diagrams.md`, one SVG and one PNG per diagram, plus the Mermaid sources (`class-diagram.mmd`, `sequence-diagram.mmd`, `state-machine-diagram-queue.mmd`, `state-machine-diagram-scan.mmd`) for the four diagrams drawn in Mermaid. The other three diagrams (use case, component, activity) are hand-drawn SVG files and have no `.mmd` source.
 The records are `0001-manifest-v3-offscreen-document.md`, `0002-no-remote-code-no-accounts.md`, `0003-custom-i18n-21-locales.md`, `0004-full-page-capture-parts-indexeddb.md`, `0005-parts-overview-page.md`, `0006-lossless-crop-in-worker.md`, `0007-non-destructive-crop-editor.md`, `0008-copy-async-clipboard-downscale-fallback.md`, `0009-file-naming-standard.md`, and `0010-ui-redesign-round-12.md`.
 
 The `tests/test-e2e/` folder also holds generated result files that follow the `results-*.json` pattern, one per suite, browser, and device pixel ratio.
@@ -271,12 +329,17 @@ They are recorded performance and outcome evidence, regenerated by the suites, a
 The README images under `assets/readme/` are 1600 by 1000 pixel masters, and the store screenshots under `store-assets/store/` are the same compositions at 1280 by 800 pixels, so seven file names appear in both folders by design: `hero-scan-and-save.png`, `scan-select-download.png`, `quality-and-formats.png`, `screenshot-modes.png`, `fullpage-parts-overview.png`, `editor-crop.png`, and `right-click-download.png`.
 The five raw screenshots that shipped before 1.1.0 (`screenshot-1-welcome.png` to `screenshot-5-quality.png` in `store-assets/`) were removed when the designed set replaced them.
 
+The landing page images under `assets/img/` are listed in the tree above. `icon-128.png` and `icon-512.png` there are copies of `icons/icon-128.png` and `icons/icon-512.png` by design (see the naming conventions below). They share dimensions with the extension icons but are different file bytes, so they are near duplicates, not byte identical copies.
+
+No file in `assets/img/`, `assets/readme/`, or `store-assets/store/` is byte identical to a file in another of those folders (checked by SHA-256 on 2026-12-03). The three folders hold the same compositions at different sizes and compressions: `assets/readme/` holds the 1600 by 1000 px masters used by the README, `assets/img/` holds the 1280 by 800 px versions used by the landing page, and `store-assets/store/` holds the 1280 by 800 px versions uploaded to the stores. Each consumer owns its folder, so a store re-export never breaks the live site and a landing page change never breaks a store upload. No screenshot file was deleted in the 2026-12-03 structure pass, because every file in the three folders is referenced by its consumer. Four files in `assets/readme/` have no counterpart elsewhere, `editor-tools-copy-save.png`, `languages-and-settings.png`, `privacy-no-tracking.png`, and `rtl-arabic.png`, and are README only images.
+
 Each of the 21 folders under `_locales/` holds one `messages.json` file with the localized strings for that locale.
 The folder names are locale codes such as `en`, `es_419`, `pt_BR`, `zh_CN`, and `ar`.
 
 ## Grouping by responsibility
 
 Runtime code ships in `background/`, `content/`, `offscreen/`, `popup/`, `options/`, and `pages/`.
+The files in `content/` are called content scripts, but the manifest declares none: the service worker injects `scanner.js` and `overlay.js` per action with `chrome.scripting.executeScript`, so they run only when a scan or a capture starts.
 Pure logic with no browser API dependency lives in `core/`, which is what the unit suites exercise directly.
 Code shared by two or more runtime surfaces lives in `shared/`, so no surface keeps a private copy.
 Support material stays out of the runtime folders: `tests/` for checks, `scripts/` for tooling, `docs/` for documentation, `assets/` for brand masters and README images, `icons/` for the shipped icon set, and `store-assets/` for store listing material.
@@ -287,7 +350,7 @@ Root documents use uppercase names: `README.md`, `README-package.md`, `TRADEMARK
 Documents under `docs/` use lowercase kebab-case, for example `project-structure.md`, `security-model.md`, and `user-guide.md`.
 Decision records add a zero padded number prefix, for example `0001-manifest-v3-offscreen-document.md`, so they sort in reading order.
 Code files use lowercase kebab-case, and test files add the `test-` prefix, with browser suites adding the `-e2e` suffix.
-Every file basename in the repository is unique, with three deliberate exceptions: `README.md` in several folders, `messages.json` in each locale folder, and seven PNG basenames shared by design between `assets/readme/` and `store-assets/store/` (the same compositions at 1600 by 1000 px and at 1280 by 800 px).
+Every file basename in the repository is unique, with four deliberate exceptions: `README.md` in several folders, `messages.json` in each locale folder, seven PNG basenames shared by design between `assets/readme/` and `store-assets/store/` (the same compositions at 1600 by 1000 px and at 1280 by 800 px), and `icon-128.png` and `icon-512.png` shared by design between `icons/` and `assets/img/` (landing page copies of the extension icons, see ADR 0009).
 
 The standard exists for three practical reasons.
 First, the store zip layout in `scripts/package.sh` lists files and folders by name, and unique basenames keep that list and any later audit unambiguous.

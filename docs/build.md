@@ -3,7 +3,7 @@
 How to validate, test, package, and load the extension for local testing.
 
 Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Last verified: 2026-12-03
 
 ## Prerequisites
 
@@ -155,7 +155,7 @@ Web Store Developer Dashboard and the Edge zip in Microsoft Partner Center,
 and fill in the listing from `store-assets/store-listing.md`.
 
 Version 1.2.0 was released on GitHub Releases on 2026-11-29 (tag `v1.2.0`) and is the current release. Version 1.1.1 was released on 2026-10-25 (tag `v1.1.1`).
-The Microsoft Edge Add-ons listing is published and serves 1.1.1.
+The Microsoft Edge Add-ons listing is published and serves 1.2.0.
 The Chrome Web Store listing is coming soon.
 Before submission, work through
 [the manual test checklist](tests/manual-test-checklist.md) on real Chrome

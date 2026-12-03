@@ -1,0 +1,24 @@
+%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+sequenceDiagram
+    autonumber
+    actor User
+    participant Popup
+    participant Worker as Service worker
+    participant Scanner
+    participant Offscreen
+    participant Downloads as Downloads API
+
+    User->>Popup: Click Scan
+    Popup->>Worker: SCAN_PAGE
+    Worker->>Scanner: Inject scanner
+    Scanner->>Worker: SCAN_PROGRESS
+    Worker->>Popup: SCAN_DONE
+    Popup->>User: Show results
+    User->>Popup: Select images
+    Popup->>Worker: DOWNLOAD_MANY
+    Worker->>Offscreen: CONVERT_IMAGE (if format change needed)
+    Offscreen->>Worker: Converted image
+    Worker->>Downloads: Save file
+    Downloads->>Worker: Download done
+    Worker->>Popup: QUEUE_UPDATE
+    Note over Worker: 14. Write history record
