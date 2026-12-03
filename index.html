@@ -149,20 +149,15 @@
         <div class="device">
           <img src="assets/img/hero-scan-and-save.png" alt="ImgFetch popup after scanning a page: 16 images found, 16 ready to save, with a Download 16 images button" width="1280" height="800" fetchpriority="high" decoding="async">
         </div>
-        <p class="chip chip-a" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg>Never upscaled</p>
-        <p class="chip chip-b" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg>PNG, JPG, WebP, AVIF</p>
       </div>
     </div>
   </section>
 
-  <div class="facts-band">
-    <ul class="wrap facts" aria-label="ImgFetch at a glance">
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Free and open source</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No accounts, no tracking</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>7 save formats</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>4 capture modes</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>21 locales</li>
-    </ul>
+  <div class="facts-band" role="region" aria-label="ImgFetch at a glance">
+    <div class="marquee">
+      <ul class="marquee-list"><li>Free and open source</li><li>No accounts, no tracking</li><li>7 save formats</li><li>4 capture modes</li><li>21 locales</li><li>Chrome and Edge</li><li>Never upscaled</li><li>Full page screenshots</li><li>GNU GPL v3 or later</li><li>No analytics, no telemetry</li></ul>
+      <ul class="marquee-list" aria-hidden="true"><li>Free and open source</li><li>No accounts, no tracking</li><li>7 save formats</li><li>4 capture modes</li><li>21 locales</li><li>Chrome and Edge</li><li>Never upscaled</li><li>Full page screenshots</li><li>GNU GPL v3 or later</li><li>No analytics, no telemetry</li></ul>
+    </div>
   </div>
 
   <section class="features" id="features" aria-labelledby="features-title">
@@ -263,6 +258,12 @@
         <article class="card reveal">
           <h3>Microsoft Edge</h3>
           <p>Install the official extension directly from the Microsoft Edge Add-ons store.</p>
+          <ul class="ticks" aria-label="Why use the Edge Add-ons store">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>One click install, no developer mode needed</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Updates arrive through the Edge Add-ons store</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Same features as the Chrome build</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Free, with no account and no sign-in</li>
+          </ul>
           <p class="action"><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a></p>
           <p class="small">The store listing updates after Microsoft reviews each release, so it can briefly show an older version. The newest build is always on <a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
         </article>
@@ -314,34 +315,38 @@
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq-wrap">
       <h2 id="faq-title" class="reveal">Frequently asked questions</h2>
-      <div class="faq-list reveal-group">
-        <div class="faq-item open reveal">
+      <div class="faq-list reveal">
+        <div class="faq-col">
+        <div class="faq-item open">
           <h3><button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a1" id="faq-q1"><span>Is ImgFetch free?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>Yes. ImgFetch is free and open source under the GNU General Public License v3 or later.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Which browsers does ImgFetch work in?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-inner"><p>Google Chrome and Microsoft Edge. A Firefox port is planned but not released yet.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>How do I install it in Chrome?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-inner"><p>The Chrome Web Store listing is coming soon. Until then, install it from the latest GitHub release by loading it unpacked. The <a href="#install">install steps</a> above walk you through it.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>Does ImgFetch track me?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>No. ImgFetch has no accounts, no analytics, no telemetry, and no tracking. Everything stays local on your device.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        </div>
+        <div class="faq-col">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>What formats can I save images in?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>PNG, JPG, WebP, AVIF, GIF, SVG, and BMP.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Does ImgFetch upscale images?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div class="faq-a-inner"><p>No. ImgFetch never upscales an image and never claims quality it has not verified. Smart Download saves the best valid source it can find.</p></div></div>
         </div>
-        <div class="faq-item reveal">
+        <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7"><span>Why can the Edge listing show an older version?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7"><div class="faq-a-inner"><p>The store listing updates after Microsoft reviews each release. The newest version is always available on <a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p></div></div>
+        </div>
         </div>
       </div>
     </div>
