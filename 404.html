@@ -6,6 +6,7 @@
 <title>Page not found | ImgFetch</title>
 <meta name="description" content="This page does not exist. Go back to the ImgFetch landing page.">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/png" href="/ImgFetch/assets/img/icon-128.png">
 <script>
 (function () {
@@ -13,38 +14,44 @@
     var saved = localStorage.getItem('imgfetch-theme');
     var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) { /* storage unavailable: stay dark */ }
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
 })();
 </script>
 <style>
   :root {
-    --bg: #141829;
-    --card: #1e2447;
-    --border: #2e3560;
+    --bg: #0b0d18;
+    --card: #131733;
+    --border: rgba(160, 170, 230, 0.22);
     --text: #eef0fa;
-    --muted: #aab0d0;
+    --muted: #a9aecb;
     --accent-strong: #5b4bd6;
     --accent-strong-hover: #4a3fd1;
+    --glow: rgba(108, 92, 231, 0.3);
+    color-scheme: dark;
   }
   html[data-theme="light"] {
-    --bg: #f5f6fa;
+    --bg: #f6f7fc;
     --card: #ffffff;
-    --border: #d9dce8;
-    --text: #171a2e;
-    --muted: #4c5170;
-    --accent-strong: #5b4bd6;
-    --accent-strong-hover: #4a3fd1;
+    --border: rgba(40, 48, 110, 0.18);
+    --text: #14172b;
+    --muted: #4a4f6e;
+    --glow: rgba(108, 92, 231, 0.16);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   ::selection { background: var(--accent-strong); color: #ffffff; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.65; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-  main { text-align: center; max-width: 560px; }
+  body { margin: 0; background: radial-gradient(60% 50% at 50% 0%, var(--glow), transparent 70%), var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.65; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  main { text-align: center; max-width: 560px; animation: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 0 0 1px var(--border); }
-  h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 20px 0 12px; }
+  h1 { font-size: 2.2rem; letter-spacing: -0.03em; margin: 20px 0 12px; line-height: 1.15; }
   p { color: var(--muted); margin: 0 0 24px; }
-  a.btn { display: inline-block; padding: 12px 24px; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--accent-strong); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-  a.btn:hover { background: var(--accent-strong-hover); }
-  a.link { color: var(--muted); }
+  a.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 26px; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--accent-strong); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: background-color 150ms, transform 150ms; }
+  a.btn:hover { background: var(--accent-strong-hover); transform: translateY(-1px); }
+  a.btn:active { transform: scale(0.98); }
+  a.link { color: var(--muted); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid #8b7dff; outline-offset: 3px; border-radius: 6px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { main { animation: none; } a.btn { transition: none; } }
 </style>
 </head>
 <body>
