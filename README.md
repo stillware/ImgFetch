@@ -14,6 +14,14 @@
 
 <p align="center">Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP, and take full page screenshots. No accounts, no tracking.</p>
 
+**What it does**
+
+- Finds the real sources behind the images on a page and saves the best one that actually loads.
+- Saves one image, a selection, or a whole page of images as single files or one ZIP.
+- Takes full page screenshots and captures a visible area, a selected area, or a single element.
+- Annotates and crops screenshots in the built-in editor, then saves or copies them.
+- Keeps a local download history and a download queue, with no account and nothing sent anywhere.
+
 <p align="center">
 <a href="#install">Install</a> ·
 <a href="#features">Features</a> ·
@@ -84,16 +92,33 @@ ImgFetch is a free, open-source image downloader and screenshot extension for Go
 It finds the real sources behind a page image, checks that each source loads, and saves the best valid one.
 It never upscales an image and never claims quality it has not verified.
 
-| Area                   | What it does                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Image downloads        | Right-click Smart Download saves the best validated source. It never upscales and never invents a better source.                                                                                    |
-| Whole page scan        | Scan This Page finds all images across a whole page for preview, filtering and bulk image download.                                                                                                 |
-| Bulk and ZIP           | Download a selection one by one, or pack it into a single ZIP file.                                                                                                                                 |
-| Formats and conversion | Save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP (for example WebP to PNG or JPG) where the browser supports the format. Quality settings apply per format, and PNG at full quality is lossless. |
-| Screenshots            | Take a full page screenshot (scrolling capture), or capture the Visible area, a selected Area or a single Element. Long pages are split into balanced parts and reviewed in the Parts overview.     |
-| Editor                 | Annotate screenshots with Pen, Arrow, Rectangle, Circle, Text and Pixelate, adjust the frame with the non-destructive Crop tool, then use Undo, Redo, Copy and Save.                                |
-| Languages              | The interface is available in 21 locales covering 19 languages, with a right-to-left layout for Arabic.                                                                                             |
-| Privacy                | Everything runs on your device. There are no accounts, no analytics, no telemetry and no tracking.                                                                                                  |
+### Scan and download
+
+- Right-click Smart Download saves the best validated source. It never upscales and never invents a better source.
+- Scan This Page finds all images across a whole page for preview, filtering and bulk image download.
+- Download a selection one by one, or pack it into a single ZIP file.
+- Save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP (for example WebP to PNG or JPG) where the browser supports the format. Quality settings apply per format, and PNG at full quality is lossless.
+
+### Screenshots
+
+- Take a full page screenshot (scrolling capture), or capture the Visible area, a selected Area or a single Element. Long pages are split into balanced parts and reviewed in the Parts overview.
+
+### Editor
+
+- Annotate screenshots with Pen, Arrow, Rectangle, Circle, Text and Pixelate, adjust the frame with the non-destructive Crop tool, then use Undo, Redo, Copy and Save.
+
+### History and queue
+
+- Download history keeps what you saved, with thumbnails, stored only on your device. Clear history removes it.
+- Downloads run through a queue, up to 3 at a time, with automatic retry while attempts are left.
+
+### Privacy
+
+- Everything runs on your device. There are no accounts, no analytics, no telemetry and no tracking.
+
+### Languages
+
+- The interface is available in 21 locales covering 19 languages, with a right-to-left layout for Arabic.
 
 ## See it in action
 
@@ -159,7 +184,7 @@ Undo does exactly what the Undo button does, including the crop step in the same
 
 ## Privacy and permissions
 
-The full policy is in [PRIVACY.md](PRIVACY.md), and [docs/permissions.md](docs/permissions.md) explains each permission.
+**Privacy at a glance:** no accounts, no analytics, no telemetry and no tracking. No remote code: the extension runs only the code shipped in the package. Your data stays on your device and is never sent anywhere. The full policy is in [PRIVACY.md](PRIVACY.md), and [docs/permissions.md](docs/permissions.md) explains each permission.
 
 - No accounts: ImgFetch has no sign up, no sign in and no user profiles.
 - No tracking: there is no analytics, no telemetry, no advertising and no data collection of any kind.
@@ -185,8 +210,12 @@ Translations are AI assisted and have not been reviewed by native speakers; corr
 
 ImgFetch runs entirely on your device. The popup, the options page and the page scripts send messages to one service worker. The worker validates each message, keeps its decision logic in pure core modules, hands heavy jobs to the offscreen document, and uses the browser services to save files and data. The screenshot pages read their captures from IndexedDB.
 
+**How it works:** you scan a page or right-click an image, the service worker validates the request and asks the page scanner for the best source that actually loads, and the browser saves the file. Screenshots are captured the same way and stored on your device until you edit, save, or copy them. The picture below shows the parts and how they talk to each other; the classroom version with talk tracks is in [docs/presentation-diagrams.md](docs/presentation-diagrams.md).
+
+![Component diagram of ImgFetch: the popup, options page, page scanner, service worker, core logic, offscreen document, and browser services](docs/diagrams/component-diagram.png)
+
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 56, "padding": 14}}}%%
+%%{init: {"flowchart": {"curve":"basis","nodeSpacing":24,"rankSpacing":56,"padding":14}, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart LR
     user(["<b>User</b>"])
 
@@ -330,16 +359,22 @@ Root documents:
 
 Guides and references in `docs/`:
 
+| Document | What it covers |
+| --- | --- |
+| [User guide](docs/user-guide.md) | Task based guide for every feature. |
+| [Architecture](docs/architecture.md) | Components, messages, storage and design. |
+| [Presentation diagrams](docs/presentation-diagrams.md) | Simplified UML style diagrams for a classroom presentation. |
+| [Security model](docs/security-model.md) | Threat model and mitigations. |
+| [Build](docs/build.md) | How to build, check and package the extension. |
+| [Contributing](CONTRIBUTING.md) | How to set up, test and submit changes. |
+
+More in `docs/`:
+
 - [docs/README.md](docs/README.md): the documentation index with reading paths.
-- [docs/user-guide.md](docs/user-guide.md): task based guide for every feature.
-- [docs/architecture.md](docs/architecture.md): components, messages, storage and design.
-- [docs/presentation-diagrams.md](docs/presentation-diagrams.md): simplified UML style diagrams for a classroom presentation.
 - [docs/project-structure.md](docs/project-structure.md): annotated file tree and naming rules.
 - [docs/permissions.md](docs/permissions.md): every permission, why it exists and what happens without it.
-- [docs/security-model.md](docs/security-model.md): threat model and mitigations.
 - [docs/limitations.md](docs/limitations.md): known limits, reasons and workarounds.
 - [docs/performance.md](docs/performance.md): measured performance and design notes.
-- [docs/build.md](docs/build.md): how to build, check and package the extension.
 - [docs/translating.md](docs/translating.md): how translations are organized and how to add one.
 - [docs/glossary.md](docs/glossary.md): short definitions of terms used in the code and docs.
 - [docs/tests/README.md](docs/tests/README.md): test suites, how to run them and what they cover.

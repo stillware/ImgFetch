@@ -7,6 +7,16 @@ Last verified: 2026-12-04
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- Diagrams now read the same in light mode and in dark mode: every Mermaid block shares one init directive with fixed colors, so message text, loop titles, and cluster titles stay readable on white, GitHub dark, and VS Code dark backgrounds.
+- Fixed clipped class names in the class diagram: labels now render as SVG text (`htmlLabels: false`), and the namespace backgrounds use a fixed light fill, so no name is cut off.
+- Re-rendered the stale shipped SVGs in `docs/diagrams/` from the real sources, so the slide images match the diagrams in the docs.
+- Improved the root README.md: a short "what it does" list, features grouped by job, a "Privacy at a glance" summary, a "How it works" paragraph with the component diagram picture, and a tidier Documentation table.
+- Tidied the diagram sections in `docs/architecture.md` and `docs/project-structure.md` to match the new look.
+
 ## [1.2.1] - 2026-12-04
 
 ### Added

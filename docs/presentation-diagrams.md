@@ -17,7 +17,7 @@ Who uses it: anyone who needs to save images or screenshots from a web page quic
 
 ## How to read these diagrams
 
-Actor: a stick figure or a circle with a name, it means a person or an outside system that uses ImgFetch. The main actor is the User, the person with the browser open.
+Actor: a stick figure with a name in the use case diagram, or a named box in the sequence diagrams. It means a person or an outside system that uses ImgFetch. The main actor is the User, the person with the browser open.
 
 Lifeline: a vertical line in a sequence diagram, it means one part of the system over time. Time runs from the top of the line to the bottom, and an arrow between two lines is one message.
 
@@ -28,6 +28,9 @@ Component: a plain box in a component diagram, it means one real part of the pro
 Store: a cylinder shape in a component diagram, it means a place where data is kept, such as IndexedDB or browser storage.
 
 Note: a pale yellow box in a sequence diagram is a step that happens inside one part, not a message between two parts.
+
+These diagrams use fixed colors, so they read the same in light mode and in dark mode.
+The PNG image under each diagram is the picture to show on slides.
 
 ## 1. Use case diagram
 
@@ -79,7 +82,7 @@ The question it answers: what data does ImgFetch keep, and how do the pieces of 
 ImgFetch is mostly modules and functions, not classes, so this is a conceptual diagram of the real data and logic types, not a picture of Java classes.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 classDiagram
     direction LR
     namespace Download {
@@ -210,10 +213,10 @@ Likely questions:
 The question it answers: in what order do the parts talk to each other when you scan a page and download images?
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 sequenceDiagram
     autonumber
-    actor User
+    participant User
     participant Popup
     participant Worker as Service worker
     participant Scanner
@@ -259,7 +262,7 @@ The question it answers: what situations can a scan and a download be in, and wh
 ### 5a. Scan lifecycle
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
     direction TB
     [*] --> idle
@@ -278,7 +281,7 @@ Image for slides: [state-machine-diagram-scan](diagrams/state-machine-diagram-sc
 ### 5b. Download queue item lifecycle
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"edgeLabelBackground": "#ffffff", "primaryColor": "#dce8f5", "primaryBorderColor": "#2f5d8a", "primaryTextColor": "#14213d", "lineColor": "#2f5d8a", "textColor": "#14213d", "fontFamily": "Arial, Helvetica, sans-serif"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
     direction TB
     [*] --> pending
@@ -330,11 +333,11 @@ Likely questions:
 
 ## How to re-render
 
-Mermaid diagrams (class, sequence, and the two state machines) use Mermaid CLI 12.2.0. Run from the render tools folder, one line per diagram, for example:
+Mermaid diagrams (class, sequence, and the two state machines) use Mermaid CLI 12.2.0, which bundles Mermaid 12.4.1. The Mermaid CLI config file lives outside this repo, in the render tools folder. Run from that folder, one line per diagram, for example:
 
-`./node_modules/.bin/mmdc -i <path to docs/diagrams>/sequence-diagram.mmd -o out/sequence-diagram.svg -b white -p puppeteer.json`
+`./node_modules/.bin/mmdc -i <path to docs/diagrams>/sequence-diagram.mmd -o <path to docs/diagrams>/sequence-diagram.svg -b white -p puppeteer.json`
 
-Use the same line with `.png` and `--size 2400` for the slide image. The `.mmd` file in `docs/diagrams/` is the source, and the block in this document must stay byte identical to it.
+Use the same line with `.png` and `--size 2400` for the slide image. The `.mmd` file in `docs/diagrams/` is the source, and the block in this document must stay byte identical to it. After rendering an SVG, run `python3 add-white-bg.py <path to docs/diagrams>/sequence-diagram.svg` from the render tools folder, which adds a white background rectangle covering the whole viewBox as the first shape, so the SVG stays readable on a dark page. The PNG is rendered on a white background, so it needs no extra step.
 
 Hand-drawn diagrams (use case, component, activity) use the SVG file in `docs/diagrams/` as the source. Edit the SVG, then render the PNG from it at 2400 px wide, for example with a headless Chromium screenshot of a page that shows the SVG at that width. There is no `.mmd` source for these three diagrams.
 
