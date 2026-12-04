@@ -98,12 +98,61 @@ Core modules in detail:
 
 The simplified classroom version of these diagrams, with talk tracks and pre-rendered slide images, lives in [presentation-diagrams.md](presentation-diagrams.md).
 
-All diagrams use fixed colors, so they read the same in light mode and in dark mode. Every Mermaid block below shares one init directive with the same palette. The class diagram and the two state machine diagrams match the Mermaid sources in `docs/diagrams/` (`class-diagram.mmd`, `state-machine-diagram-scan.mmd`, `state-machine-diagram-queue.mmd`) byte for byte; the component and editor flowcharts and the two sequence diagrams here are written for this document only.
+All diagrams use fixed colors, so they read the same in light mode and in dark mode. Every Mermaid block below shares one init directive with the same palette. All seven classroom diagrams are included below: the use case, component, class, sequence, state machine, and activity diagrams, with sources in `docs/diagrams/mmd/` and images in `docs/diagrams/svg/` and `docs/diagrams/png/`. The classroom blocks match their Mermaid sources byte for byte; the detailed component flowchart, the two detailed sequence diagrams, and the editor flowchart here are written for this document only.
+
+### Use case diagram
+
+The classroom use case diagram, also in [presentation-diagrams.md](presentation-diagrams.md).
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart TB
+    User((User))
+    WebPage((Web page))
+    Browser((Browser))
+
+    subgraph System["ImgFetch 1.2.1"]
+        direction TB
+        subgraph DownloadGroup["Download images"]
+            Smart(["Smart Download"])
+            Download(["Download selected"])
+            Zip(["Download as ZIP"])
+            Scan(["Scan page for images"])
+        end
+        subgraph ScreenshotGroup["Take screenshots"]
+            Edit(["Edit screenshot"])
+            Save(["Save or copy"])
+            Capture(["Capture screenshot"])
+        end
+        subgraph ManageGroup["Manage"]
+            History(["View history"])
+            Settings(["Change settings"])
+            Queue(["View queue"])
+        end
+    end
+
+    User --> Scan
+    User --> Download
+    User --> Zip
+    User --> Smart
+    User --> Capture
+    User --> Edit
+    User --> Save
+    User --> Queue
+    User --> History
+    User --> Settings
+    Download -.->|includes| Scan
+    Zip -.->|includes| Scan
+    Scan --> WebPage
+    Browser --> Smart
+```
+
+Image for slides: [PNG](diagrams/png/use-case-diagram.png), [SVG](diagrams/svg/use-case-diagram.svg), source: [mmd](diagrams/mmd/use-case-diagram.mmd)
 
 ### Component diagram
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart TD
     Popup[Popup] --> SW[Service worker]
     Options[Options page] --> SW
@@ -119,10 +168,58 @@ flowchart TD
 
 Extension pages never call the offscreen document directly. They reach it only through the service worker, which owns the offscreen lifecycle and routes conversion, stitching, and clipboard work to it. The `Pages --> IDB` arrow above is the one direct page connection: result pages read capture records from IndexedDB through `shared/capture-io.js`.
 
+### Component diagram (classroom version)
+
+The simplified classroom version of the component diagram; the detailed contributor version is in the previous section.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart TB
+    User((User))
+
+    subgraph Screens["Screens"]
+        Popup["Popup"]
+        Options["Options page"]
+        Pages["Extension pages"]
+    end
+
+    Worker["Service worker (the hub)"]
+
+    subgraph Helpers["Helpers"]
+        Overlay["Overlay"]
+        Core["Core modules"]
+        Offscreen["Offscreen document"]
+        Scanner["Scanner"]
+    end
+
+    subgraph Services["Browser services"]
+        Downloads["Downloads API"]
+        Storage[("Browser storage")]
+        IDB[("IndexedDB")]
+    end
+
+    User --> Popup
+    User --> Options
+    User --> Pages
+    Popup --> Worker
+    Options --> Worker
+    Pages --> Worker
+    Pages --> IDB
+    Worker <--> Overlay
+    Worker --> Core
+    Worker <--> Offscreen
+    Worker <--> Scanner
+    Worker --> Downloads
+    Worker --> Storage
+    Worker --> IDB
+```
+
+Image for slides: [PNG](diagrams/png/component-diagram.png), [SVG](diagrams/svg/component-diagram.svg), source: [mmd](diagrams/mmd/component-diagram.mmd)
+
 ### Sequence diagram: single image download
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 sequenceDiagram
     participant User
     participant Popup
@@ -149,7 +246,7 @@ The ranked-source step above is the Smart Download path: only in smart mode does
 ### Sequence diagram: Full page capture with parts
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 sequenceDiagram
     participant User
     participant Popup
@@ -176,6 +273,39 @@ sequenceDiagram
     SW-->>User: Open the editor for one part or the Parts overview for many parts
 ```
 
+### Sequence diagram (classroom version)
+
+The simplified classroom version of the scan and download sequence; the two detailed contributor versions are in the previous sections.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","sequenceNumberColor":"#ffffff","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant Popup
+    participant Worker as Service worker
+    participant Scanner
+    participant Offscreen
+    participant Downloads as Downloads API
+
+    User->>Popup: Click Scan
+    Popup->>Worker: SCAN_PAGE
+    Worker->>Scanner: Inject scanner
+    Scanner->>Worker: SCAN_PROGRESS
+    Worker->>Popup: SCAN_DONE
+    Popup->>User: Show results
+    User->>Popup: Select images
+    Popup->>Worker: DOWNLOAD_MANY
+    Worker->>Offscreen: CONVERT_IMAGE (if format change needed)
+    Offscreen->>Worker: Converted image
+    Worker->>Downloads: Save file
+    Downloads->>Worker: Download done
+    Worker->>Popup: QUEUE_UPDATE
+    Note over Worker: 14. Write history record
+```
+
+Image for slides: [PNG](diagrams/png/sequence-diagram.png), [SVG](diagrams/svg/sequence-diagram.svg), source: [mmd](diagrams/mmd/sequence-diagram.mmd)
+
 ### Editor rendering and crop model
 
 The editor keeps three separate layers of state.
@@ -188,7 +318,7 @@ Undo and redo snapshots carry both the stroke list and the crop rectangle, so on
 The Undo shortcut (Ctrl+Z, or Cmd+Z on macOS) runs the same action as the Undo button and does not fire while typing in the text annotation box. Redo uses Ctrl+Y or Ctrl+Shift+Z (Cmd+Shift+Z on macOS).
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart TD
     Base[Base image, never modified] --> Render[Composite rendering]
     Strokes[Stroke list, original image coordinates] --> Render
@@ -206,9 +336,9 @@ flowchart TD
 The scan lifecycle and the download queue item lifecycle, with the exact state names from `core/scan-state.js` and `core/queue.js`. A scan that stays in `scanning` for more than 120000 ms is stale and returns to `idle`. A queue item retries automatically while it still has attempts left, and only becomes `failed` when its attempts are used up.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
-    direction TB
+    direction LR
     [*] --> idle
     idle --> scanning : SCAN_PAGE
     scanning --> results : SCAN_DONE
@@ -219,9 +349,9 @@ stateDiagram-v2
 ```
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
-    direction TB
+    direction LR
     [*] --> pending
     pending --> active : Start (max 3 at once)
     active --> done : Download finishes
@@ -238,7 +368,7 @@ stateDiagram-v2
 ImgFetch is mostly modules and functions, not classes, so this is a conceptual diagram of the real data and logic types, not a picture of Java classes. The classroom version with a talk track lives in [presentation-diagrams.md](presentation-diagrams.md).
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#7e7e7e","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 classDiagram
     direction LR
     namespace Download {
@@ -345,6 +475,45 @@ classDiagram
 
     note for ScanState "Standalone status record in session storage"
 ```
+
+### Activity diagram
+
+The classroom activity diagram for Smart Download. The block below is the Mermaid source; the slide image is the hand-drawn original, because Mermaid cannot lay out the three row snake.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart TB
+    Start([Start: right-click])
+    Find["Find ranked sources"]
+    Any{"Any source found?"}
+    Try["Try a source"]
+    Loads{"Source loads?"}
+    Format{"Format change needed?"}
+    Convert["Convert in offscreen"]
+    Name["Make safe filename"]
+    Save["Save file"]
+    Hist["Write history record"]
+    End([End: file saved])
+    NoSrc["Show no source found"]
+    End2([End: nothing saved])
+
+    Start --> Find
+    Find --> Any
+    Any -->|Yes| Try
+    Any -->|No| NoSrc
+    Try --> Loads
+    Loads -->|Next source, up to 5 tries| Try
+    Loads -->|Yes| Format
+    Format -->|Yes| Convert
+    Format -->|No| Name
+    Convert --> Name
+    Name --> Save
+    Save --> Hist
+    Hist --> End
+    NoSrc --> End2
+```
+
+Image for slides: [PNG](diagrams/png/activity-diagram.png), [SVG](diagrams/svg/activity-diagram.svg), source: [mmd](diagrams/mmd/activity-diagram.mmd)
 
 ## Message protocol
 

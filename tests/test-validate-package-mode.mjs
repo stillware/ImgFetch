@@ -25,6 +25,9 @@
  * is present, release-check.sh is LF only and carries the CRLF guard and
  * the --package call, and the guard line taken from the real script
  * re-runs a CRLF copy under Linux bash with the repo root intact.
+ * Also covers the docs/diagrams folder check: package mode skips it, a
+ * thin tree with a missing PNG and a stray file fails it, and a thin tree
+ * with matching folders passes it.
  * Prints "N passed, M failed", exits nonzero on failure.
  */
 import { spawnSync } from 'node:child_process';
@@ -91,6 +94,8 @@ check('package mode skips the README version line',
 check('package mode skips the test count check',
   packaged.out.includes('test count check skipped in package mode'));
 check('package mode reports no failures', !packaged.out.includes('FAIL:'));
+check('package mode skips the docs/diagrams folder check',
+  packaged.out.includes('docs/diagrams folder check skipped in package mode'));
 
 const packagedAfter = runValidate([stage, '--package']);
 check('package mode works with the flag after the directory', packagedAfter.status === 0);
@@ -101,6 +106,39 @@ const usage = runValidate(['--package', 'a', 'b']);
 check('two directories are a usage error', usage.status === 2, `status=${usage.status}`);
 check('usage error prints the usage line',
   usage.out.includes('usage: validate.py [--package] [directory]'));
+
+/* Diagrams folder check (7b): a tree whose docs/diagrams folders do not
+ * match must fail with the missing-file and stray-file messages, and a
+ * tree whose folders match must report the 7 diagrams in 21 files. The
+ * fixture trees hold only the files validate.py reads before the check
+ * (manifest, README, options page, the three diagram folders); the other
+ * static checks fail on the thin tree, so the run stops before the docs
+ * linter and never reaches the test-count step. */
+const diagRoot = join(tmp, 'diagrams');
+for (const variant of ['broken', 'good']) {
+  const dir = join(diagRoot, variant);
+  mkdirSync(join(dir, 'docs', 'diagrams'), { recursive: true });
+  mkdirSync(join(dir, 'options'), { recursive: true });
+  cpSync(join(repoRoot, 'manifest.json'), join(dir, 'manifest.json'));
+  cpSync(join(repoRoot, 'README.md'), join(dir, 'README.md'));
+  cpSync(join(repoRoot, 'options', 'options.html'), join(dir, 'options', 'options.html'));
+  for (const folder of ['mmd', 'svg', 'png']) {
+    cpSync(join(repoRoot, 'docs', 'diagrams', folder), join(dir, 'docs', 'diagrams', folder), { recursive: true });
+  }
+}
+rmSync(join(diagRoot, 'broken', 'docs', 'diagrams', 'png', 'use-case-diagram.png'));
+writeFileSync(join(diagRoot, 'broken', 'docs', 'diagrams', 'svg', 'notes.txt'), 'stray\n', 'utf-8');
+
+const diagBroken = runValidate([join(diagRoot, 'broken')]);
+check('diagrams check fails a tree with a missing png', diagBroken.status !== 0, `status=${diagBroken.status}`);
+check('diagrams check names the missing png',
+  diagBroken.out.includes('docs/diagrams/mmd/use-case-diagram.mmd has no matching png'));
+check('diagrams check names the stray file',
+  diagBroken.out.includes('docs/diagrams/svg/notes.txt is not a .svg file'));
+
+const diagGood = runValidate([join(diagRoot, 'good')]);
+check('diagrams check passes a tree with matching folders',
+  diagGood.out.includes('docs/diagrams holds 7 diagrams in mmd/, svg/ and png/ (21 files)'));
 
 /* E1: .gitattributes and release-check.sh CRLF safety. */
 const gitattributes = join(repoRoot, '.gitattributes');

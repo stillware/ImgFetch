@@ -1,0 +1,40 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart TB
+    User((User))
+    WebPage((Web page))
+    Browser((Browser))
+
+    subgraph System["ImgFetch 1.2.1"]
+        direction TB
+        subgraph DownloadGroup["Download images"]
+            Smart(["Smart Download"])
+            Download(["Download selected"])
+            Zip(["Download as ZIP"])
+            Scan(["Scan page for images"])
+        end
+        subgraph ScreenshotGroup["Take screenshots"]
+            Edit(["Edit screenshot"])
+            Save(["Save or copy"])
+            Capture(["Capture screenshot"])
+        end
+        subgraph ManageGroup["Manage"]
+            History(["View history"])
+            Settings(["Change settings"])
+            Queue(["View queue"])
+        end
+    end
+
+    User --> Scan
+    User --> Download
+    User --> Zip
+    User --> Smart
+    User --> Capture
+    User --> Edit
+    User --> Save
+    User --> Queue
+    User --> History
+    User --> Settings
+    Download -.->|includes| Scan
+    Zip -.->|includes| Scan
+    Scan --> WebPage
+    Browser --> Smart

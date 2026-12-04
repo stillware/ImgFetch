@@ -7,16 +7,6 @@ Last verified: 2026-12-04
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Documentation
-
-- Diagrams now read the same in light mode and in dark mode: every Mermaid block shares one init directive with fixed colors, so message text, loop titles, and cluster titles stay readable on white, GitHub dark, and VS Code dark backgrounds.
-- Fixed clipped class names in the class diagram: labels now render as SVG text (`htmlLabels: false`), and the namespace backgrounds use a fixed light fill, so no name is cut off.
-- Re-rendered the stale shipped SVGs in `docs/diagrams/` from the real sources, so the slide images match the diagrams in the docs.
-- Improved the root README.md: a short "what it does" list, features grouped by job, a "Privacy at a glance" summary, a "How it works" paragraph with the component diagram picture, and a tidier Documentation table.
-- Tidied the diagram sections in `docs/architecture.md` and `docs/project-structure.md` to match the new look.
-
 ## [1.2.1] - 2026-12-04
 
 ### Added
@@ -32,6 +22,16 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - The landing page no longer hard-codes a version in the hero pill or the Edge install card, so the wording stays true while Edge still serves 1.2.0 until Microsoft approves 1.2.1.
 - The activity diagram in `docs/presentation-diagrams.md` now ends the no-source path at its own "End: nothing saved" node instead of reusing "End: file saved".
 - Documented the popup scan summary in the user guide and glossary.
+- Diagrams now read the same in light mode and in dark mode: every Mermaid block shares one init directive with fixed colors, so message text, loop titles, and cluster titles stay readable on white, GitHub dark, and VS Code dark backgrounds.
+- Fixed clipped class names in the class diagram: labels now render as SVG text (`htmlLabels: false`), and the namespace backgrounds use a fixed light fill, so no name is cut off.
+- Re-rendered the stale shipped SVGs in `docs/diagrams/` from the real sources, so the slide images match the diagrams in the docs.
+- Moved the classroom diagrams into three folders under `docs/diagrams/`: `mmd/` holds the seven Mermaid sources, `svg/` the seven slide images as SVG, and `png/` the seven slide images as PNG at 2400 px wide, 21 files in total. Every diagram now has a `.mmd` source, including the use case, component, and activity diagrams.
+- Shortened `docs/presentation-diagrams.md`: one short section per diagram with a three sentence talk track, and the state machine diagrams split into a scan section and a queue section.
+- Listed all seven classroom diagrams in `docs/architecture.md`, with the simplified component and sequence diagrams kept apart from the detailed contributor versions.
+- Removed the component diagram picture from the root README.md; the Architecture section now points to the classroom diagrams instead.
+- Fixed the cluster title color in the shared Mermaid palette: titles now use `#14213d` instead of `#7e7e7e`, so they read at 14.72:1 on the cluster fill instead of 3.74:1. The colors were also checked with a color-blind simulation for all three common deficiencies.
+- Improved the root README.md: a short "what it does" list, features grouped by job, a "Privacy at a glance" summary, a "How it works" paragraph, and a tidier Documentation table.
+- Tidied the diagram sections in `docs/architecture.md` and `docs/project-structure.md` to match the new look.
 
 ### Fixed
 
@@ -52,6 +52,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Taught `scripts/validate.py` about the landing page site files: they are exempt from the extension-only MV3 inline script rule and the extension HTML page GPL notice rule, and the two landing page icon copies are a documented duplicate-basename exception.
 - Added two regression checks to `tests/test-fullpage-parts.mjs` for the capture size probe fix (full budget largest part 144M px, shrinking as the budget halves); the suite now runs 96 checks.
 - Added `tests/test-scanner-fixtures.mjs` (48 checks): a fixture review of five page shapes (dashboard, news, gallery, product, lazy) for the scan filters. No shipped code changed.
+- Taught `scripts/validate.py` to check the `docs/diagrams/` folders: every `.mmd` must have a matching `.svg` and `.png` with the same base name in the sibling folders, and nothing else may sit in those folders. The check is skipped in package mode, since the store zips ship no `docs/diagrams/`.
+- Taught `scripts/validate.py` to skip the gitignored `local/` folder (personal social posts, kept only on this PC), so the project-structure listing check no longer fails on files that are not part of the repo.
 
 ## [1.2.0] - 2026-11-29
 

@@ -53,6 +53,9 @@ ZIP_EXCLUDED = {
     'index.html', '404.html', 'robots.txt', 'sitemap.xml', '.nojekyll',
     'google47c418cf8c906833.html',
     'assets/css/', 'assets/js/', 'assets/img/',
+    # Classroom diagrams: docs/diagrams/ is not in the package.sh
+    # allowlist, so none of its folders ships in a store zip.
+    'docs/diagrams/mmd/', 'docs/diagrams/svg/', 'docs/diagrams/png/',
 }
 # Landing page (GitHub Pages) site files. The repository root also hosts
 # the landing page for https://stillware.github.io/ImgFetch/, and Pages
@@ -108,7 +111,7 @@ IS_ZIP = bool(_argv) or PACKAGE_MODE
 
 # Folders the static checks never descend into: build output, VCS metadata,
 # private notes and hidden folders (any directory starting with ".").
-SKIP_DIR_NAMES = {"node_modules", ".git", "dist", "private", "hidden"}
+SKIP_DIR_NAMES = {"node_modules", ".git", "dist", "private", "hidden", "local"}
 
 
 def skipped(rel):
@@ -468,6 +471,61 @@ else:
             reverse_bad += 1
     if reverse_bad == 0:
         ok("project-structure.md tree entries all exist")
+
+# 7b. B5: docs/diagrams/ holds one .mmd, one .svg and one .png per diagram.
+# The three folders must hold the same base names, and nothing else may sit
+# in them, so a diagram is never shipped without its source or its images.
+# Skipped for extracted store zips: the packager ships no docs/diagrams/.
+diagrams_bad = []
+if PACKAGE_MODE:
+    ok("docs/diagrams folder check skipped in package mode (docs not shipped)")
+else:
+    diagrams_root = ROOT / "docs" / "diagrams"
+    if not diagrams_root.is_dir():
+        fail("docs/diagrams/ is missing")
+    else:
+        folders = {"mmd": ".mmd", "svg": ".svg", "png": ".png"}
+        stems = {}
+        for folder, ext in folders.items():
+            folder_path = diagrams_root / folder
+            if not folder_path.is_dir():
+                fail(f"docs/diagrams/{folder}/ is missing")
+                continue
+            for entry in sorted(folder_path.iterdir()):
+                if not entry.name.endswith(ext):
+                    diagrams_bad.append(
+                        f"docs/diagrams/{folder}/{entry.name} is not a {ext} file"
+                    )
+            stems[folder] = sorted(
+                p.stem for p in folder_path.glob(f"*{ext}")
+            )
+        for stem in stems.get("mmd", []):
+            if stem not in stems.get("svg", []):
+                diagrams_bad.append(
+                    f"docs/diagrams/mmd/{stem}.mmd has no matching svg"
+                )
+            if stem not in stems.get("png", []):
+                diagrams_bad.append(
+                    f"docs/diagrams/mmd/{stem}.mmd has no matching png"
+                )
+        for stem in stems.get("svg", []):
+            if stem not in stems.get("mmd", []):
+                diagrams_bad.append(
+                    f"docs/diagrams/svg/{stem}.svg has no matching mmd"
+                )
+        for stem in stems.get("png", []):
+            if stem not in stems.get("mmd", []):
+                diagrams_bad.append(
+                    f"docs/diagrams/png/{stem}.png has no matching mmd"
+                )
+        for b in diagrams_bad:
+            fail(b)
+        if not diagrams_bad:
+            total = sum(len(v) for v in stems.values())
+            ok(
+                f"docs/diagrams holds {len(stems['mmd'])} diagrams in "
+                f"mmd/, svg/ and png/ ({total} files)"
+            )
 
 # 8. B5: every export from core/*.js must be used somewhere (no dead exports).
 # Dev-tree check only: the store zip excludes tests/, which exercise some

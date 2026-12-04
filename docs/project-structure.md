@@ -122,24 +122,30 @@ ImgFetch/
 │   ├── decisions/
 │   │   └── README.md # Index of the architecture decision records, files named in prose below
 │   ├── diagrams/
-│   │   ├── activity-diagram.png # Pre-rendered activity diagram for slides, at least 2400 px wide
-│   │   ├── activity-diagram.svg # Activity diagram source image for slides
-│   │   ├── class-diagram.mmd # Mermaid source for the class diagram
-│   │   ├── class-diagram.png # Pre-rendered class diagram for slides, at least 2400 px wide
-│   │   ├── class-diagram.svg # Class diagram source image for slides
-│   │   ├── component-diagram.png # Pre-rendered component diagram for slides, at least 2400 px wide
-│   │   ├── component-diagram.svg # Component diagram source image for slides
-│   │   ├── sequence-diagram.mmd # Mermaid source for the sequence diagram
-│   │   ├── sequence-diagram.png # Pre-rendered sequence diagram for slides, at least 2400 px wide
-│   │   ├── sequence-diagram.svg # Sequence diagram source image for slides
-│   │   ├── state-machine-diagram-queue.mmd # Mermaid source for the queue item state diagram
-│   │   ├── state-machine-diagram-queue.png # Pre-rendered queue item state diagram for slides, at least 2400 px wide
-│   │   ├── state-machine-diagram-queue.svg # Queue item state diagram source image for slides
-│   │   ├── state-machine-diagram-scan.mmd # Mermaid source for the scan state diagram
-│   │   ├── state-machine-diagram-scan.png # Pre-rendered scan state diagram for slides, at least 2400 px wide
-│   │   ├── state-machine-diagram-scan.svg # Scan state diagram source image for slides
-│   │   ├── use-case-diagram.png # Pre-rendered use case diagram for slides, at least 2400 px wide
-│   │   └── use-case-diagram.svg # Use case diagram source image for slides
+│   │   ├── mmd/
+│   │   │   ├── activity-diagram.mmd # Mermaid source for the activity diagram, renders as one tall column, the shipped images are the hand-drawn originals
+│   │   │   ├── class-diagram.mmd # Mermaid source for the class diagram
+│   │   │   ├── component-diagram.mmd # Mermaid source for the component diagram
+│   │   │   ├── sequence-diagram.mmd # Mermaid source for the sequence diagram
+│   │   │   ├── state-machine-diagram-queue.mmd # Mermaid source for the queue item state diagram
+│   │   │   ├── state-machine-diagram-scan.mmd # Mermaid source for the scan state diagram
+│   │   │   └── use-case-diagram.mmd # Mermaid source for the use case diagram
+│   │   ├── png/
+│   │   │   ├── activity-diagram.png # Pre-rendered activity diagram for slides, at least 2400 px wide, rendered from the hand-drawn SVG
+│   │   │   ├── class-diagram.png # Pre-rendered class diagram for slides, at least 2400 px wide
+│   │   │   ├── component-diagram.png # Pre-rendered component diagram for slides, at least 2400 px wide
+│   │   │   ├── sequence-diagram.png # Pre-rendered sequence diagram for slides, at least 2400 px wide
+│   │   │   ├── state-machine-diagram-queue.png # Pre-rendered queue item state diagram for slides, at least 2400 px wide
+│   │   │   ├── state-machine-diagram-scan.png # Pre-rendered scan state diagram for slides, at least 2400 px wide
+│   │   │   └── use-case-diagram.png # Pre-rendered use case diagram for slides, at least 2400 px wide
+│   │   └── svg/
+│   │       ├── activity-diagram.svg # Hand-drawn activity diagram source image for slides
+│   │       ├── class-diagram.svg # Class diagram image for slides
+│   │       ├── component-diagram.svg # Component diagram image for slides
+│   │       ├── sequence-diagram.svg # Sequence diagram image for slides
+│   │       ├── state-machine-diagram-queue.svg # Queue item state diagram image for slides
+│   │       ├── state-machine-diagram-scan.svg # Scan state diagram image for slides
+│   │       └── use-case-diagram.svg # Use case diagram image for slides
 │   ├── history/
 │   │   ├── README.md # Index of the historical round records
 │   │   ├── 01-initial-build-plan.md # Historical record: initial build plan
@@ -276,7 +282,7 @@ ImgFetch/
     ├── test-undo-redo.mjs # 13: undo and redo stack checks
     ├── test-upgrade-path.mjs # 16: Phase 6 item 7.1 upgrade path, old-format settings, history and queue state normalise, welcome on install only
     ├── test-urls-ipv6.mjs # 21: IPv6 private network guard checks
-    ├── test-validate-package-mode.mjs # 31: validate.py package mode and release-check CRLF guard checks
+    ├── test-validate-package-mode.mjs # 36: validate.py package mode, docs/diagrams folder check, and release-check CRLF guard checks
     ├── test-welcome-dots.mjs # 26: Phase 6 item 5.1 welcome progress dots match the step, LTR and RTL, fast clicks and keyboard, in jsdom
     ├── test-zip-accum.mjs # 9: chunked ZIP abort and time limit checks
     └── test-e2e/
@@ -322,7 +328,7 @@ The `.github/` folder holds four files: `ISSUE_TEMPLATE/bug_report.yml`, `ISSUE_
 Together they provide the bug report form, the feature request form, the issue template chooser configuration, and the pull request checklist.
 
 The `docs/decisions/` folder holds ten architecture decision records plus its index.
-The `docs/diagrams/` folder holds the pre-rendered slide images for `docs/presentation-diagrams.md`, one SVG and one PNG per diagram, plus the Mermaid sources (`class-diagram.mmd`, `sequence-diagram.mmd`, `state-machine-diagram-queue.mmd`, `state-machine-diagram-scan.mmd`) for the four diagrams drawn in Mermaid. The other three diagrams (use case, component, activity) are hand-drawn SVG files and have no `.mmd` source. The diagrams use fixed colors and read the same in light mode and in dark mode. There is no Mermaid CLI config file in the repo; the render config lives in the render tools folder outside the repo, see `docs/presentation-diagrams.md`, How to re-render.
+The `docs/diagrams/` folder holds the seven classroom diagrams for `docs/presentation-diagrams.md` in three folders, seven files in each, 21 files in total: `mmd/` holds the Mermaid source for every diagram, `svg/` holds the slide image as SVG, and `png/` holds the slide image as PNG at 2400 px wide. Every diagram has the same base name in all three folders. The activity diagram is the one exception: its `.mmd` source exists and renders, but Mermaid cannot lay out its three row snake, so the shipped SVG and PNG are the hand-drawn originals. The diagrams use fixed colors and read the same in light mode and in dark mode. There is no Mermaid CLI config file in the repo; the render config lives in the render tools folder outside the repo, see `docs/presentation-diagrams.md`, How to re-render.
 The records are `0001-manifest-v3-offscreen-document.md`, `0002-no-remote-code-no-accounts.md`, `0003-custom-i18n-21-locales.md`, `0004-full-page-capture-parts-indexeddb.md`, `0005-parts-overview-page.md`, `0006-lossless-crop-in-worker.md`, `0007-non-destructive-crop-editor.md`, `0008-copy-async-clipboard-downscale-fallback.md`, `0009-file-naming-standard.md`, and `0010-ui-redesign-round-12.md`.
 
 The `tests/test-e2e/` folder also holds generated result files that follow the `results-*.json` pattern, one per suite, browser, and device pixel ratio.
