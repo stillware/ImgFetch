@@ -27,6 +27,8 @@
 <text x="1050" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">End: file saved</text>
 <rect x="1330" y="735" width="260" height="90" rx="6" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
 <text x="1460" y="786" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">Show no source found</text>
+<rect x="1330" y="860" width="260" height="80" rx="40" fill="#dce8f5" stroke="#2f5d8a" stroke-width="2"/> 
+<text x="1460" y="906" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#14213d" text-anchor="middle">End: nothing saved</text>
 <path d="M 395,180 L 475,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M 805,180 L 920,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M 1180,180 L 1295,180" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
@@ -48,7 +50,7 @@
 <path d="M 230,525 L 230,735" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M 395,780 L 475,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M 805,780 L 885,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
-<path d="M 1330,780 L 1215,780" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1460,825 L 1460,860" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M 1050,265 L 1050,310 L 1250,310 L 1250,640 L 1500,640 L 1500,735" fill="none" stroke="#2f5d8a" stroke-width="2" marker-end="url(#arr)"/>
 <rect x="1104" y="286" width="32" height="25" fill="#ffffff"/>
 <text x="1120" y="303" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#14213d" text-anchor="middle">No</text>

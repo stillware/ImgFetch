@@ -2,8 +2,8 @@
 
 How ImgFetch defends against hostile pages, hostile image hosts, and hostile files, and which risks it accepts on purpose.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## Overview
 

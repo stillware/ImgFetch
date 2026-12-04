@@ -2,8 +2,8 @@
 
 Short definitions of the terms used in the ImgFetch code, tests and docs.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 | Term | Meaning |
 | --- | --- |
@@ -19,6 +19,7 @@ Last verified: 2026-12-03
 | rate-limit gap | The pause between tile screenshots in a Full page capture, set by `TILE_GAP_MS` at 520 milliseconds, because the browser allows about 2 captures per second. |
 | scan | One pass over a page that collects image candidates from the document, scores them and shows the results in the popup. |
 | candidate | One possible source for an image found during scanning, such as the original file, a srcset entry or a picture element source, before the best valid one is chosen. |
+| interface asset | An image that belongs to the page chrome rather than its content, such as a logo, an icon or a button graphic. The scanner hides interface assets by relevance scoring, so they are never counted in the summary cards. |
 | queue | The download queue that runs pending downloads with limited concurrency, progress, cancel and one automatic retry. It survives service worker restarts. |
 | history | The local record of finished downloads, kept up to 200 entries and pruned by the retention setting, which defaults to 30 days. |
 | site preference | A per-site setting (Smart, As shown or Paused) stored by host name and honored by the menu, the popup and the shortcuts. |

@@ -28,6 +28,7 @@ import {
   sizeChipForPreset,
 } from '../core/filters.js';
 import { groupByDay } from '../core/history.js';
+import { summarizeScan } from '../core/scan-state.js';
 import {
   buildHistoryRow,
   historyCountLabel,
@@ -843,24 +844,23 @@ function showScan(scan, selectAll) {
 }
 
 /**
- * Summary cards from real scan numbers only. The scanner reports what it
- * kept, what it deduped and what it dropped, so:
- * found = kept + deduped + dropped by size + dropped as interface assets
- * (everything the scanner encountered), ready = kept, small or duplicate
- * = dropped by size + deduped. When the worker hid interface assets the
- * footer already says so, which is why the three cards need not sum.
+ * Summary cards from real scan numbers only. summarizeScan() in
+ * core/scan-state.js does the arithmetic: only images the user could
+ * ever see or save are counted, so found = kept + deduped + dropped by
+ * size, ready = kept, small or duplicate = dropped by size + deduped,
+ * and the three cards always add up (found = ready + small or
+ * duplicate). Interface assets the scanner hid by relevance are counted
+ * in no card; the quiet note under the cards says how many were hidden,
+ * and the footer says so too.
  */
 function renderResSummary() {
   const box = $('resSummary');
   if (!box || !state.scan) return;
-  const kept = state.scan.images.length;
-  const deduped = Number(state.scan.deduped) || 0;
-  const bySize = Number(state.scan.droppedBySize) || 0;
-  const byRelevance = Number(state.scan.droppedByRelevance) || 0;
+  const s = summarizeScan(state.scan);
   const cards = [
-    { value: kept + deduped + bySize + byRelevance, label: t('popup_resultsFoundLabel'), big: true },
-    { value: kept, label: t('popup_resultsReadyLabel'), big: false },
-    { value: deduped + bySize, label: t('popup_resultsSmallDupLabel'), big: false },
+    { value: s.found, label: t('popup_resultsFoundLabel'), big: true },
+    { value: s.ready, label: t('popup_resultsReadyLabel'), big: false },
+    { value: s.smallOrDuplicate, label: t('popup_resultsSmallDupLabel'), big: false },
   ];
   box.textContent = '';
   for (const c of cards) {
@@ -868,6 +868,12 @@ function renderResSummary() {
     card.append(UI.el('b', String(c.value)));
     card.append(UI.el('span', c.label));
     box.append(card);
+  }
+  const note = $('resAssetsNote');
+  if (note) {
+    note.textContent = s.interfaceAssets > 0
+      ? t('results_assetsHidden', { count: s.interfaceAssets })
+      : '';
   }
 }
 

@@ -1,7 +1,7 @@
 # 0004: Full Page Capture in Balanced Parts Stored as Blobs in IndexedDB
 
 Status: Accepted
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 ## Context

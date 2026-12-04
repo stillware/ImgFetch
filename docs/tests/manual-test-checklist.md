@@ -2,7 +2,7 @@
 
 Manual checks that need a human, a real browser, or real hardware, for release checks.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 After installing the zips, check these 7 items. Each takes about a minute.

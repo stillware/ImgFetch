@@ -6,7 +6,7 @@ H11) was checked, every fixable finding was fixed, and everything that
 could not be fixed in scope is listed under Accepted residual risk or
 Recommendations instead of hidden.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29 (first audit, Part H)
 Second pass: 2026-11-24 (Phase 6, fresh eyes; see the section at the end)
 Reviewer method: code reading of every trust boundary, targeted grep

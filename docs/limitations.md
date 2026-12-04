@@ -1,9 +1,9 @@
 # Limitations
 
-Known limits of ImgFetch 1.2.0, grouped by area, with the reason for each limit and the workaround where one exists.
+Known limits of ImgFetch 1.2.1, grouped by area, with the reason for each limit and the workaround where one exists.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## Capture
 

@@ -13,7 +13,7 @@
 | Best Quality detection | Candidate ranking (srcset/picture/lazy/variant) + validation by loading; confidence labels high/medium/low |
 | Original detection | Largest *validated* candidate; honest fallback when nothing validates |
 | Format conversion | Offscreen document pipeline (PNG/JPG/WebP/AVIF-if-supported), quality setting, fallback to original on failure |
-| Download queue | Concurrency (1–6), progress, cancel, auto-retry once, friendly errors |
+| Download queue | Concurrency (1-6), progress, cancel, auto-retry once, friendly errors |
 | Smart filenames | original/site/custom templates, sanitization, blocked dangerous extensions |
 | Domain folders | optional organize-by-site + custom subfolder, traversal-proof |
 | Screenshot: visible page | tabs.captureVisibleTab → preview → save |

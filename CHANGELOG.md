@@ -2,12 +2,16 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-04
+
+### Added
+
+- The popup results now show a scan summary: three cards for images found, ready to save, and small or duplicate, with a note under the cards for how many interface assets were hidden. The counts come from a new `summarizeScan()` helper in `core/scan-state.js`, covered by `tests/test-scan-summary.mjs` (12 checks).
 
 ### Documentation
 
@@ -15,6 +19,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Documented the GitHub Pages landing page in `docs/project-structure.md`: the site files at the repository root and under `assets/css/`, `assets/js/` and `assets/img/` are not part of the extension, are excluded from the store and release zips, and the Google Search Console verification file must not be edited.
 - Added the standard GPL licence header to the landing page files `index.html`, `404.html`, `assets/css/style.css` and `assets/js/main.js`. The Google verification file carries no header by design, because any change breaks verification.
 - Edge Add-ons listing now serves 1.2.0, docs updated.
+- The landing page no longer hard-codes a version in the hero pill or the Edge install card, so the wording stays true while Edge still serves 1.2.0 until Microsoft approves 1.2.1.
+- The activity diagram in `docs/presentation-diagrams.md` now ends the no-source path at its own "End: nothing saved" node instead of reusing "End: file saved".
+- Documented the popup scan summary in the user guide and glossary.
 
 ### Fixed
 
@@ -28,11 +35,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Changed
 
 - Removed 11 unused selectors from `shared/ui.css` (no element uses them; no visual change). Replaced three en dash characters with plain hyphens: the version placeholder in the options About page (`options/options.html`, `options/options.js`) and a code comment in `core/png-quantize.js`.
+- Replaced the ten en dash characters in the frozen history records in `docs/history/` with commas, colons, or plain hyphens; no facts, links, or numbers changed.
 
 ### Tooling
 
 - Taught `scripts/validate.py` about the landing page site files: they are exempt from the extension-only MV3 inline script rule and the extension HTML page GPL notice rule, and the two landing page icon copies are a documented duplicate-basename exception.
 - Added two regression checks to `tests/test-fullpage-parts.mjs` for the capture size probe fix (full budget largest part 144M px, shrinking as the budget halves); the suite now runs 96 checks.
+- Added `tests/test-scanner-fixtures.mjs` (48 checks): a fixture review of five page shapes (dashboard, news, gallery, product, lazy) for the scan filters. No shipped code changed.
 
 ## [1.2.0] - 2026-11-29
 
@@ -241,6 +250,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 - The release check script runs every test and writes the test report from real output, with no hand-typed counts.
 - All 5 icon sizes are regenerated from the single SVG master, and every silent catch carries a one-line reason.
 
+[1.2.1]: https://github.com/stillware/ImgFetch/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/stillware/ImgFetch/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/stillware/ImgFetch/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/stillware/ImgFetch/compare/v1.0.0...v1.1.0

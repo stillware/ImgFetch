@@ -1,7 +1,7 @@
 # 0009: File Naming Standard
 
 Status: Accepted
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-12-03
 
 ## Context

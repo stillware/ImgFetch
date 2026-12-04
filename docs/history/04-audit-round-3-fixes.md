@@ -1,7 +1,7 @@
 # Audit round 3: fixes
 
-Every finding from all three audits (H1–L12 round 1, B1–B6 round 2,
-N1–N5 round 3), with status, files changed, and the proving test.
+Every finding from all three audits (H1-L12 round 1, B1-B6 round 2,
+N1-N5 round 3), with status, files changed, and the proving test.
 "E2E" = real Chromium via Playwright (xvfb), "UNIT" = node test files.
 
 ## Round-3 findings (this round)
@@ -21,7 +21,7 @@ N1–N5 round 3), with status, files changed, and the proving test.
 - **Proof:**
   - UNIT (failing first): `tests/test-contract-fullpage.mjs`, 54 passed,
     **81 failed** on the pre-release build (planner output vs the old stitcher rule).
-  - UNIT (after fix): **135 passed, 0 failed** (grid: heights 1k–60k CSS px
+  - UNIT (after fix): **135 passed, 0 failed** (grid: heights 1k-60k CSS px
     × 3 viewports × DPR 1/1.25/1.5/2/3, planner output vs shared rule).
   - MUTATION: trim removed → 133 passed, 2 failed (rounding overshoot).
   - REGRESSION: `scripts/regression-diff.mjs`, 31 cases where the earlier build worked
@@ -56,7 +56,7 @@ N1–N5 round 3), with status, files changed, and the proving test.
   `http://[2002:7f00:1::]/` were allowed.
 - **Fix:** `isPrivateIPv6` extracts the embedded IPv4 from IPv4-compatible
   (`::/96`), NAT64 (`64:ff9b::/96`, last 32 bits) and 6to4 (`2002::/16`,
-  bits 16–47) and re-checks it; the IPv4 private ranges now live in ONE
+  bits 16-47) and re-checks it; the IPv4 private ranges now live in ONE
   helper (`isPrivateIPv4Octets`) used by both the dotted-IPv4 and
   embedded-IPv6 paths (single-source pattern).
 - **Files:** `core/urls.js`
@@ -112,7 +112,7 @@ N1–N5 round 3), with status, files changed, and the proving test.
 ### N5 (INFO), agent claims needing a real browser, ADDRESSED
 Worker kill, 100-image bulk, DPR behavior, 100 MP canvas, memory numbers:
 all attempted in the real browser this round, see TEST_REPORT.md
-(P0–P8) and NOT_TESTED.md for what automation cannot reach.
+(P0-P8) and NOT_TESTED.md for what automation cannot reach.
 
 ## Round-2 findings (re-verified this round)
 
@@ -125,7 +125,7 @@ all attempted in the real browser this round, see TEST_REPORT.md
 | B5 docs/tests | FIXED | validator docs-linter: README counts generated from runs, shortcuts/permissions/version cross-checked |
 | B6 smaller items | FIXED | N1/N2 were its remainders, both fixed above |
 
-## Round-1 findings (H1–L12)
+## Round-1 findings (H1-L12)
 
 Unchanged since the pre-release builds (no code touched in those areas this round except
 the silent-`.catch` justification pass, which only added comments).

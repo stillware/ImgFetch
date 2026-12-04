@@ -1,6 +1,6 @@
 # ImgFetch
 
-Version 1.2.0, released 2026-11-29.
+Version 1.2.1, released 2026-12-04.
 
 Free image downloader and screenshot extension for Chrome and Edge. Bulk download images, save image as PNG, JPG, WebP, AVIF, GIF, SVG or BMP, and take full page screenshots. No accounts, no tracking.
 

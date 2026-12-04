@@ -1,7 +1,7 @@
 # 0005: Parts Overview Page Instead of a ZIP Download
 
 Status: Accepted
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 ## Context

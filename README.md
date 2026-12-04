@@ -22,10 +22,10 @@
 <a href="https://github.com/stillware/ImgFetch/issues">Issues</a>
 </p>
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
-**Version 1.2.0**, released on GitHub Releases on 2026-11-29 (tag `v1.2.0`). **Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
+**Version 1.2.1**, released on GitHub Releases on 2026-12-04 (tag `v1.2.1`). **Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
 
 ![ImgFetch popup showing scan results over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png)
 
@@ -55,7 +55,7 @@ Last verified: 2026-12-03
 | ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.2.0 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
-| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.2.0, ZIP download for Chrome                                                                                                |
+| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.2.1, ZIP download for Chrome                                                                                                |
 
 ### Install in Chrome
 
@@ -369,7 +369,8 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.2.0, 2026-11-29:** the current release. Complete UI redesign. See [CHANGELOG.md](CHANGELOG.md).
+- **1.2.1, 2026-12-04:** the current release. Popup scan summary, full page capture and conversion fixes. See [CHANGELOG.md](CHANGELOG.md).
+- **1.2.0, 2026-11-29:** the previous release. Complete UI redesign. See [CHANGELOG.md](CHANGELOG.md).
 - **1.1.1, 2026-10-25:** the previous release. Link fixes and a short README inside the ZIP. See [CHANGELOG.md](CHANGELOG.md).
 - **1.1.0, 2026-10-22:** the previous release. See [CHANGELOG.md](CHANGELOG.md) for what changed and [GitHub Releases][Releases] for the downloads.
 - **1.0.0, 2026-10-12:** the first public release.
@@ -387,7 +388,7 @@ The only network requests are the ones needed to fetch images you chose to save.
 
 **3. Why is the Chrome Web Store listing coming soon?**
 
-The Chrome Web Store listing is not live yet; until it is, install 1.2.0 from GitHub Releases as described under [Install](#install).
+The Chrome Web Store listing is not live yet; until it is, install 1.2.1 from GitHub Releases as described under [Install](#install).
 
 **4. Why is AVIF sometimes unavailable?**
 

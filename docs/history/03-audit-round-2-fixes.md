@@ -8,7 +8,7 @@ Test totals for this build: **143 passing, 0 failing**
 (`test-core.mjs`: 104 · `test-scanner.mjs`: 18 · `test-overlay.mjs`: 9 ·
 `test-svg.mjs`: 12) + static validator green.
 
-## New bugs (B1–B6)
+## New bugs (B1-B6)
 
 ### B1 (HIGH), Restart recovery re-downloads in-flight files, FIXED
 - `core/queue.js`: `restore(list, adoptedIds)` inserts adopted items **directly as

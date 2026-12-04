@@ -110,7 +110,7 @@ const manifest = JSON.parse(read(path.join(ROOT, 'manifest.json')));
   const hosts = [...(manifest.host_permissions || [])].sort();
   check('manifest host permissions are exactly https and http',
     JSON.stringify(hosts) === JSON.stringify(['http://*/*', 'https://*/*']), JSON.stringify(hosts));
-  check('manifest version stays 1.2.0', manifest.version === '1.2.0', String(manifest.version));
+  check('manifest version stays 1.2.1', manifest.version === '1.2.1', String(manifest.version));
 }
 
 /* 2. Forbidden DOM/code APIs */

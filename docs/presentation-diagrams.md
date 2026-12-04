@@ -1,9 +1,9 @@
 # ImgFetch Presentation Diagrams
 
-Diagrams and a talk track for presenting ImgFetch 1.2.0 in class, with the exact code names behind each picture.
+Diagrams and a talk track for presenting ImgFetch 1.2.1 in class, with the exact code names behind each picture.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## What ImgFetch is, in 5 lines
 
@@ -312,7 +312,7 @@ Likely questions:
 
 The question it answers: what steps does Smart Download take, and what happens when a source fails?
 
-Source: hand-drawn SVG [activity-diagram.svg](diagrams/activity-diagram.svg). Mermaid drew the 12 step flow as one tall column, so this diagram is drawn by hand as a three row snake and the PNG is rendered from the same SVG file.
+Source: hand-drawn SVG [activity-diagram.svg](diagrams/activity-diagram.svg). Mermaid drew the 13 node flow as one tall column, so this diagram is drawn by hand as a three row snake and the PNG is rendered from the same SVG file.
 
 Image for slides: [activity-diagram](diagrams/activity-diagram.png)
 
@@ -326,7 +326,7 @@ Key terms:
 Likely questions:
 
 - How many sources can it try? Up to 5, from at most 8 ranked candidates, and it only tries sources that actually loaded in the page.
-- What happens if no source is found at all? The flow takes the No arrow at the first diamond and shows that no source was found, so nothing is saved.
+- What happens if no source is found at all? The flow takes the No arrow at the first diamond and shows that no source was found, then ends at the "End: nothing saved" node, so nothing is saved.
 
 ## How to re-render
 
@@ -336,7 +336,7 @@ Mermaid diagrams (class, sequence, and the two state machines) use Mermaid CLI 1
 
 Use the same line with `.png` and `--size 2400` for the slide image. The `.mmd` file in `docs/diagrams/` is the source, and the block in this document must stay byte identical to it.
 
-Hand-drawn diagrams (use case, component, activity) use the SVG file in `docs/diagrams/` as the source. Edit the SVG, then render the PNG from it at 2400 px wide, for example with a headless Chromium screenshot of a page that shows the SVG at that width.
+Hand-drawn diagrams (use case, component, activity) use the SVG file in `docs/diagrams/` as the source. Edit the SVG, then render the PNG from it at 2400 px wide, for example with a headless Chromium screenshot of a page that shows the SVG at that width. There is no `.mmd` source for these three diagrams.
 
 ## Summary
 

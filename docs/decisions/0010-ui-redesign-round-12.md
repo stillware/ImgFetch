@@ -1,7 +1,7 @@
 # 0010: UI Redesign Round 12
 
 Status: Accepted
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 ## Context

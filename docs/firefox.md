@@ -2,8 +2,8 @@
 
 Status: in development, not released. Do not describe ImgFetch for Firefox as available, published, or installable from a store. There is no Firefox listing yet, and no AMO review has taken place. This document records what has been built, what has been verified without Firefox, and what still needs a manual test in Firefox.
 
-Applies to: ImgFetch 1.2.0, root manifest unchanged from Chrome and Edge.
-Last verified: 2026-11-29
+Applies to: ImgFetch 1.2.1, root manifest unchanged from Chrome and Edge.
+Last verified: 2026-12-04
 Identity: ImgFetch Developer, org `stillware`.
 Add-on ID: `imgfetch@stillware` (see Permanent add-on ID below).
 

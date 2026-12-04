@@ -43,3 +43,35 @@ export function coerceScanState(s, now = Date.now()) {
   if (isScanStateStale(cur, now)) return { status: 'idle' };
   return cur;
 }
+/** A scan count that is safe to add: missing, non-numeric, negative or
+ * non-finite values count as 0, fractions are floored to whole images. */
+function scanCount(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+/**
+ * Summary numbers for the results cards, from a scan object as the
+ * scanner reports it. Only images the user could ever see or save are
+ * counted, so the cards always add up:
+ *   found = ready + smallOrDuplicate
+ *     = kept + deduped + dropped by size
+ * Interface assets the scanner hid by relevance scoring are reported
+ * separately and counted in no card.
+ *
+ * scan: { images, deduped, droppedBySize, droppedByRelevance }.
+ * Returns { found, ready, smallOrDuplicate, interfaceAssets }.
+ */
+export function summarizeScan(scan) {
+  const kept = scan && Array.isArray(scan.images) ? scan.images.length : 0;
+  const deduped = scanCount(scan && scan.deduped);
+  const bySize = scanCount(scan && scan.droppedBySize);
+  const interfaceAssets = scanCount(scan && scan.droppedByRelevance);
+  const smallOrDuplicate = deduped + bySize;
+  return {
+    found: kept + smallOrDuplicate,
+    ready: kept,
+    smallOrDuplicate,
+    interfaceAssets,
+  };
+}

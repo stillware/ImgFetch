@@ -2,13 +2,13 @@
 
 An annotated map of every file in the repository, grouped by responsibility, plus the naming conventions.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## Reading this document
 
 The tree below lists one file or folder per line, in repository order.
-Counts in comments on unit test lines are the passing check counts verified for version 1.2.0.
+Counts in comments on unit test lines are the passing check counts verified for version 1.2.1.
 Generated end to end result files under `tests/test-e2e/` follow the `results-*.json` pattern and are named in prose only, after the tree.
 The `.github/` folder is listed as a single directory line, and its template files are named in prose after the tree.
 
@@ -266,7 +266,9 @@ ImgFetch/
     ├── test-progress.mjs # 34: capture progress contract and toast dedup checks
     ├── test-queue-persist.mjs # 5: queue persistence checks
     ├── test-races.mjs # 6: race checks for cancel, token isolation, bursts
+    ├── test-scan-summary.mjs # 12: scan summary card arithmetic checks
     ├── test-scanner.mjs # 18: relevance scoring checks
+    ├── test-scanner-fixtures.mjs # 48: Task 2 fixture review: dashboard, news, gallery, product, lazy pages
     ├── test-security-fuzz.mjs # 444631: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
     ├── test-security.mjs # 588: security checks, hostile input tables, forbidden API scan, fuzz
     ├── test-svg.mjs # 12: SVG sanitizer checks with a stub DOM

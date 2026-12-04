@@ -2,7 +2,7 @@
 
 Index to the historical build and audit records kept with ImgFetch.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 These files are historical records. They are kept unchanged, exactly as they were written at the time, so they describe the product as it was in that round. Shortcuts, permissions, settings, and test counts in them may no longer match the current product.

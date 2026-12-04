@@ -1,7 +1,7 @@
 # 0006: Lossless Crop in the Worker for Area and Element Captures
 
 Status: Accepted
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 ## Context

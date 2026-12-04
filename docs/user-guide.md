@@ -2,8 +2,8 @@
 
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ### Install in Chrome
 
@@ -60,6 +60,8 @@ Downloads go to the browser Downloads folder, organized by your Folders settings
 4. Click a thumbnail to preview it. The preview offers Smart Download, Save as PNG, Save as JPEG, Save as WebP and Save as AVIF (the AVIF button is omitted when the browser cannot encode AVIF), plus Open original and Image info.
 5. Select images with the checkboxes, or with Shift+click and Ctrl+click, or with Space and Enter on a focused thumbnail. Use Select all, Select none, and Invert to adjust the selection.
 6. Choose Smart Download or As shown, pick a target format, then click Download selected. Download selected as ZIP packs the selection into one zip file, exactly as shown on the page, using at most the first 200 selected files. The "Try best quality for bulk download" checkbox under the quality controls makes bulk downloads probe each image for a higher-quality source first; without it, bulk downloads use the as-shown version.
+
+The results open with three summary cards. Images found counts every image you could see or save, Ready to save counts the images shown in the grid, and Small or duplicate counts the ones dropped as too small or as duplicates, so the three cards always add up. Interface assets, such as logos and icons, are hidden by design and never counted in the cards; the note under the cards says how many were hidden.
 
 Scanning only works on normal http and https pages. The browser blocks extensions on internal pages, store pages, and the PDF viewer.
 

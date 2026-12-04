@@ -30,7 +30,7 @@ zero console errors in worker/popup/options, message routing verified.
 | ID | Finding | Status | What changed |
 |---|---|---|---|
 | M1 | getHostLabel folder rule | FIXED | Registrable domain without www., TLD kept |
-| M2 | Lower default quality to 0.92–0.95 | **REJECTED** | the owner explicitly required 100% quality defaults. The audit's suggestion conflicts with a direct owner directive; not applied. |
+| M2 | Lower default quality to 0.92-0.95 | **REJECTED** | the owner explicitly required 100% quality defaults. The audit's suggestion conflicts with a direct owner directive; not applied. |
 | M3 | SVG safety | FIXED | Network SVGs sanitized on save; `<img>` fallback for rasterization; label "SVG (embedded image)" |
 | M4 | URL-pattern probing | FIXED | Guessing removed; evidence-only candidates; per-host 150 ms throttle; bulk defaults "as shown" + opt-in checkbox |
 | M5 | Scanner coverage | FIXED | allFrames + per-frame merge; og/icons, input[type=image], inline svg, canvas, object/embed, pseudo backgrounds; slimmer records |

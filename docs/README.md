@@ -2,7 +2,7 @@
 
 Index of every ImgFetch document, with reading paths for users, contributors and reviewers.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-12-03
 
 ## Start here
@@ -26,7 +26,7 @@ For a contributor:
 For a presenter:
 
 1. [README.md](../README.md) for the product overview and the quick start.
-2. [presentation-diagrams.md](presentation-diagrams.md) for the seven simplified UML style diagrams, talk tracks and likely questions.
+2. [presentation-diagrams.md](presentation-diagrams.md) for the seven simplified UML style diagrams (seven images for six diagram types, the state machine has two), talk tracks and likely questions.
 3. [user-guide.md](user-guide.md) for task based help with downloads, screenshots, the editor and settings.
 4. [architecture.md](architecture.md) for the full component list, message protocol and contributor diagrams.
 
@@ -52,7 +52,7 @@ For a security reviewer:
 | [docs/README.md](README.md) | This index, with a purpose and audience for every document | user, contributor, reviewer |
 | [user-guide.md](user-guide.md) | Task based guide to downloads, scanning, screenshots, the editor and settings | user |
 | [architecture.md](architecture.md) | Component design, message protocol, storage, security boundaries and error handling | contributor, reviewer |
-| [presentation-diagrams.md](presentation-diagrams.md) | Six simplified UML style diagrams for a classroom presentation, with talk tracks and likely questions | contributor, presenter |
+| [presentation-diagrams.md](presentation-diagrams.md) | Seven simplified UML style diagrams for a classroom presentation, with talk tracks and likely questions | contributor, presenter |
 | [project-structure.md](project-structure.md) | Annotated file tree grouped by responsibility, plus naming conventions | contributor |
 | [permissions.md](permissions.md) | Each manifest permission, the feature that uses it and what happens without it | user, reviewer |
 | [security-model.md](security-model.md) | Threat model, trust boundaries, mitigations, scope and accepted risks | reviewer, contributor |

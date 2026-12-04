@@ -4,7 +4,7 @@
 </defs>
 <rect x="0" y="0" width="1560" height="1020" fill="#ffffff"/>
 <rect x="270" y="60" width="970" height="900" rx="8" fill="#ffffff" stroke="#2f5d8a" stroke-width="2"/> 
-<text x="755" y="95" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#14213d" text-anchor="middle">ImgFetch 1.2.0</text>
+<text x="755" y="95" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#14213d" text-anchor="middle">ImgFetch 1.2.1</text>
 <rect x="295" y="115" width="465" height="520" rx="6" fill="#f2f6fb" stroke="#8fb0d0" stroke-width="1"/> 
 <text x="527" y="150" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#14213d" text-anchor="middle">Download images</text>
 <rect x="790" y="115" width="425" height="470" rx="6" fill="#f2f6fb" stroke="#8fb0d0" stroke-width="1"/> 

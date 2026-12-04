@@ -2,7 +2,7 @@
 
 How to run the 16 Playwright Chromium suites that exercise the real extension, what each suite proves, and the run rules that keep results trustworthy.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 ## Suites
@@ -26,7 +26,7 @@ Last verified: 2026-11-29
 | `tileloop-e2e.mjs` | The multi part capture loop: every planned part is captured through the real worker path, no result tab opens during capture, one Parts overview opens at the end, and page state is restored. |
 | `undo-shortcut-e2e.mjs` | The editor Undo and Redo keyboard shortcuts: Ctrl+Z and Cmd+Z undo strokes and an applied crop, Ctrl+Y, Ctrl+Shift+Z and Cmd+Shift+Z redo, the Undo button tooltip names the shortcut, and Ctrl+Z inside the text annotation box keeps the browser native text undo. It has 21 checks. |
 
-Check counts quoted for `crop-e2e.mjs` (66 checks), `undo-shortcut-e2e.mjs` (21 checks) and `i18n-e2e.mjs` (11 checks at DPR 1) come from earlier runs. No e2e run log is in the repository, so re-run the suites to confirm these counts for 1.2.0.
+Check counts quoted for `crop-e2e.mjs` (66 checks), `undo-shortcut-e2e.mjs` (21 checks) and `i18n-e2e.mjs` (11 checks at DPR 1) come from earlier runs. No e2e run log is in the repository, so re-run the suites to confirm these counts for 1.2.1.
 
 `fixture-server.mjs` is a helper, not a suite. It is a plain Node HTTP
 server that serves generated images, gallery and tall pages, and hostile

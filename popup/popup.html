@@ -196,6 +196,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
        height), so the chips and the grid never move when the line
        appears or disappears; the text swaps in and out instead. */
     .res-selected-size { font-size: 12.5px; color: var(--muted); padding: 10px 2px 0; font-variant-numeric: tabular-nums; height: 29px; overflow: hidden; white-space: nowrap; }
+    .res-assets-note { font-size: 12.5px; color: var(--muted); padding: 8px 2px 0; font-variant-numeric: tabular-nums; }
+    .res-assets-note:empty { display: none; }
     .toolbar { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; margin-bottom: 8px; }
     .toolbar .row { flex-wrap: wrap; }
     /* Below-grid controls: orientation/sort, select all/none/invert,
@@ -462,6 +464,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         </div>
       </div>
       <div id="resSummary" class="res-summary"></div>
+      <div id="resAssetsNote" class="res-assets-note"></div>
       <div id="resSelectedSize" class="res-selected-size"></div>
       <div class="toolbar">
         <div class="row" id="formatChips" role="group" data-i18n-attr="aria-label:popup_formatFilterAria" aria-label="Format filter"></div>

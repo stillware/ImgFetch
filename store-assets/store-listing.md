@@ -2,8 +2,8 @@
 
 Ready to paste listing text for the Edge Add-ons store and the Chrome Web Store, with permission justifications and a pre-submission checklist.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## Store status
 
@@ -12,7 +12,7 @@ Last verified: 2026-12-03
 | Microsoft Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea | Published. The live listing serves 1.2.0. |
 | Chrome Web Store | No URL yet | Coming soon |
 | Firefox Add-ons | No URL yet | Not released. A Firefox port is built in-tree (see `docs/firefox.md`) but has not been tested in a real Firefox and has no store listing; no date is promised. |
-| GitHub Releases | https://github.com/stillware/ImgFetch/releases | Version 1.2.0 released on 2026-11-29, tag `v1.2.0`. Version 1.1.1 released on 2026-10-25, tag `v1.1.1`. Version 1.1.0 was released on 2026-10-22. |
+| GitHub Releases | https://github.com/stillware/ImgFetch/releases | Version 1.2.1 released on 2026-12-04, tag `v1.2.1`. Version 1.2.0 released on 2026-11-29, tag `v1.2.0`. Version 1.1.1 released on 2026-10-25, tag `v1.1.1`. Version 1.1.0 was released on 2026-10-22. |
 
 Do not publish a store URL before the listing is live.
 
@@ -126,7 +126,7 @@ No publisher or developer name is stated here. Use the name on the store develop
 
 ## Edge Add-ons certification notes (template for future updates)
 
-Paste into the certification notes field when submitting an Edge Add-ons update. Reuse this template for future releases, updating the version and the release date each time. Every claim below is verified from the implementation in this tree; version 1.2.0 was released on GitHub Releases on 2026-11-29 (tag `v1.2.0`) and was approved and published by Microsoft, verified live on 2026-12-03.
+Paste into the certification notes field when submitting an Edge Add-ons update. Reuse this template for future releases, updating the version and the release date each time. Every claim below is verified from the implementation in this tree; version 1.2.1 was released on GitHub Releases on 2026-12-04 (tag `v1.2.1`). The live listing still serves 1.2.0, approved and published by Microsoft, verified live on 2026-12-03.
 
 How to test the extension:
 
@@ -148,7 +148,7 @@ Permissions: the package declares 8 permissions, 1 optional permission (`downloa
 
 ## Chrome Web Store submission text
 
-Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.0 was released on GitHub on 2026-11-29. It is not live in the Chrome Web Store yet. It is approved and published on Microsoft Edge Add-ons, verified live on 2026-12-03.
+Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.1 was released on GitHub on 2026-12-04. It is not live in the Chrome Web Store yet. Version 1.2.0 is approved and published on Microsoft Edge Add-ons, verified live on 2026-12-03.
 
 - Short description: paste the short description above (114 characters, within the 132 character limit).
 - Detailed description: paste the detailed description above, between the lines.
@@ -159,7 +159,7 @@ Use the sections of this file as the Chrome Web Store fields, as follows. Versio
 - Privacy policy: https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md
 - Support URL: https://github.com/stillware/ImgFetch/issues
 - Source code: https://github.com/stillware/ImgFetch
-- What is new: paste the release notes for 1.2.0 above.
+- What is new: paste the release notes for 1.2.1 above.
 - Screenshots: upload the seven screenshots in `store-assets/store/` at 1280 by 800 pixels, in the order and with the captions in the screenshot captions section below. The promotional images are `promo-marquee-1400x560.png` (1400 by 560 pixels) and `promo-tile-440x280.png` (440 by 280 pixels).
 - Firefox: do not list a Firefox version. No Firefox version is released and no Firefox store listing exists.
 
@@ -180,6 +180,16 @@ The store screenshots live in `store-assets/store/` at 1280 by 800 pixels. Uploa
 | `right-click-download.png` | Download an image from the right-click menu. (Caption and position in the upload order to be confirmed by the owner.) |
 
 The promotional images in `store-assets/` are `promo-marquee-1400x560.png` (marquee, 1400 by 560 pixels) and `promo-tile-440x280.png` (small promo tile, 440 by 280 pixels).
+
+## Release notes for 1.2.1
+
+Paste into the "What is new" or release notes field at submission. Version 1.2.1, released 2026-12-04.
+
+```text
+Popup scan results now show a summary: images found, ready to save, and skipped as small or duplicate, with a note when interface assets were hidden.
+Full page capture size probe fixed, so very tall pages are split into parts that fit.
+SVG conversion, history writing, and capture cache fixes; preview cache capped at 100.
+```
 
 ## Release notes for 1.2.0
 
@@ -218,8 +228,8 @@ Redo in the screenshot editor, faster and lossless Area and Element captures, an
 
 ## Pre-submission checklist
 
-- [ ] The package submitted is the store package for 1.2.0, built from the release tree with no test files, scripts, or documentation folders beyond the ones the packaging script includes.
-- [ ] The version in `manifest.json` is 1.2.0 and matches the release notes above.
+- [ ] The package submitted is the store package for 1.2.1, built from the release tree with no test files, scripts, or documentation folders beyond the ones the packaging script includes.
+- [ ] The version in `manifest.json` is 1.2.1 and matches the release notes above.
 - [ ] The short description above is pasted unchanged and is within the 132 character Chrome Web Store limit (114 characters).
 - [ ] Every permission in the submitted manifest has a justification in the table above, worded the same way in the store form.
 - [ ] The data usage answers above match `PRIVACY.md`. No data collection is declared, because none happens.
@@ -228,4 +238,4 @@ Redo in the screenshot editor, faster and lossless Area and Element captures, an
 - [ ] For every Edge update: submit the package after the GitHub release, and state in the README and in this file that a version is live on Edge only after Microsoft has approved and published it.
 - [ ] The support URL points to GitHub Issues and the privacy policy is reachable from the listing.
 - [ ] The Chrome Web Store URL is added to this file and to the README only after that listing is live.
-- [ ] No claim appears in the listing that the extension does not deliver: no Firefox version, no store rating, and no feature that is not in 1.2.0.
+- [ ] No claim appears in the listing that the extension does not deliver: no Firefox version, no store rating, and no feature that is not in 1.2.1.

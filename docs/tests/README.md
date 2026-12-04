@@ -2,15 +2,15 @@
 
 What the automated suites cover, how to run them, the counts verified in this session, and what still needs a manual pass.
 
-Applies to: ImgFetch 1.2.0
-Last verified: 2026-11-29
+Applies to: ImgFetch 1.2.1
+Last verified: 2026-12-04
 
 ## Summary
 
 | Suite group | Count | Result in this session |
 |---|---|---|
-| Unit suites in `tests/test-*.mjs` | 50 suites | 453641 checks passed, 0 failed, with jsdom available |
-| Unit suites without jsdom | 50 suites | 453579 checks passed, 0 failed |
+| Unit suites in `tests/test-*.mjs` | 52 suites | 453641 checks passed, 0 failed, without jsdom |
+| Unit suites with jsdom | 52 suites | 453703 checks passed, 0 failed (derived, not re-run; see below) |
 | Static validation | `scripts/validate.py` | All checks passed |
 | Real browser suites in `tests/test-e2e/` | 16 suites | See [the e2e guide](../../tests/test-e2e/README.md) |
 
@@ -21,9 +21,11 @@ jsdom; and two suites run expanded sets with jsdom available
 (`tests/test-security.mjs` 588 checks with jsdom and 577 without it, and
 `tests/test-progress.mjs` 34 checks with jsdom and 27 without it).
 Every other suite runs with Node alone. The without-jsdom figures were
-confirmed by running all 50 suites without jsdom installed.
+confirmed by running all 52 suites without jsdom installed. The
+with-jsdom total is the without-jsdom total plus 62 (18 + 26 + 7 + 11);
+jsdom was not installed in this session, so that total was not re-run.
 Counts in this file are taken from `test-report.md`, generated
-2026-11-24 by `scripts/release-check.sh` from real command output.
+2026-12-04 by `scripts/release-check.sh` from real command output.
 That generated file is kept in this folder. Do not edit it by hand.
 
 PowerShell variants are translations of the bash commands and were not run in the build sandbox (no PowerShell there).
@@ -50,7 +52,7 @@ Run one suite by naming its file:
 node tests/test-core.mjs
 ```
 
-Run all 50 suites:
+Run all 52 suites:
 
 ```bash
 for t in tests/test-*.mjs; do node "$t" || exit 1; done
@@ -75,8 +77,10 @@ nonzero code on failure.
 
 ## Unit suites and counts
 
-Counts are checks passed in this session, with jsdom available.
+Counts are checks passed in the release-check run, without jsdom in this session.
 
+| Suite file | Checks |
+|---|---|
 | Suite file | Checks |
 |---|---|
 | `tests/test-a1-fringe.mjs` | 9 |
@@ -94,7 +98,7 @@ Counts are checks passed in this session, with jsdom available.
 | `tests/test-core.mjs` | 110 |
 | `tests/test-crop-rect.mjs` | 87 |
 | `tests/test-data-url.mjs` | 13 |
-| `tests/test-fullpage-parts.mjs` | 94 |
+| `tests/test-fullpage-parts.mjs` | 96 |
 | `tests/test-fuzz-url-guard.mjs` | 3000 |
 | `tests/test-history-actions.mjs` | 20 |
 | `tests/test-history-b1.mjs` | 10 |
@@ -115,19 +119,19 @@ Counts are checks passed in this session, with jsdom available.
 | `tests/test-phase5-bugs.mjs` | 11 |
 | `tests/test-phase5-visual.mjs` | 232 |
 | `tests/test-png-quantize.mjs` | 5 |
-| `tests/test-progress.mjs` | 34 |
+| `tests/test-progress.mjs` | 27 |
 | `tests/test-queue-persist.mjs` | 5 |
 | `tests/test-races.mjs` | 6 |
+| `tests/test-scan-summary.mjs` | 12 |
+| `tests/test-scanner-fixtures.mjs` | 48 |
 | `tests/test-scanner.mjs` | 18 |
 | `tests/test-security-fuzz.mjs` | 444631 |
-| `tests/test-security.mjs` | 588 |
-| `tests/test-svg-real-dom.mjs` | 18, jsdom only |
+| `tests/test-security.mjs` | 577 |
 | `tests/test-svg.mjs` | 12 |
 | `tests/test-undo-redo.mjs` | 13 |
 | `tests/test-upgrade-path.mjs` | 16 |
 | `tests/test-urls-ipv6.mjs` | 21 |
 | `tests/test-validate-package-mode.mjs` | 31 |
-| `tests/test-welcome-dots.mjs` | 26 |
 | `tests/test-zip-accum.mjs` | 9 |
 | Total | 453641 |
 
@@ -174,7 +178,7 @@ Chromium can automate, redirects, capture progress, localization
 (11 checks in `i18n-e2e.mjs`), the outer band rule
 (`a1-fringe-e2e.mjs`), and capture quality (`capture-quality-e2e.mjs`).
 The check counts in brackets come from earlier runs; no e2e run log is
-in the repository, so re-run the suites to confirm them for 1.2.0.
+in the repository, so re-run the suites to confirm them for 1.2.1.
 
 Run them one suite at a time, headed, under a display. The full list,
 prerequisites, and run rules are in

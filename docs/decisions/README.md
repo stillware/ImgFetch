@@ -2,7 +2,7 @@
 
 Short records of the decisions that shape ImgFetch, what was decided, and what the decision costs and buys.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 
 Each record has Status, Context, Decision, and Consequences sections and

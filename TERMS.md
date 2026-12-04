@@ -2,7 +2,7 @@
 
 The terms that apply when you use, modify, or redistribute ImgFetch.
 
-Applies to: ImgFetch 1.2.0
+Applies to: ImgFetch 1.2.1
 Last verified: 2026-11-29
 Effective date: 2026-10-13
 
