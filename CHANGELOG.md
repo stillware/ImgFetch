@@ -18,8 +18,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Added `docs/presentation-diagrams.md`, a classroom version of the architecture with seven simplified UML style diagrams (use case, component, class, sequence, state machine scan, state machine queue, activity), talk tracks, likely questions, and pre-rendered slide images in `docs/diagrams/`.
 - Documented the GitHub Pages landing page in `docs/project-structure.md`: the site files at the repository root and under `assets/css/`, `assets/js/` and `assets/img/` are not part of the extension, are excluded from the store and release zips, and the Google Search Console verification file must not be edited.
 - Added the standard GPL licence header to the landing page files `index.html`, `404.html`, `assets/css/style.css` and `assets/js/main.js`. The Google verification file carries no header by design, because any change breaks verification.
-- Edge Add-ons listing now serves 1.2.0, docs updated.
-- The landing page no longer hard-codes a version in the hero pill or the Edge install card, so the wording stays true while Edge still serves 1.2.0 until Microsoft approves 1.2.1.
+- Edge Add-ons listing now serves 1.2.1, docs updated.
 - The activity diagram in `docs/presentation-diagrams.md` now ends the no-source path at its own "End: nothing saved" node instead of reusing "End: file saved".
 - Documented the popup scan summary in the user guide and glossary.
 - Diagrams now read the same in light mode and in dark mode: every Mermaid block shares one init directive with fixed colors, so message text, loop titles, and cluster titles stay readable on white, GitHub dark, and VS Code dark backgrounds.

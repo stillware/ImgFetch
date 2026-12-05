@@ -60,7 +60,7 @@ Last verified: 2026-12-04
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.2.0 is live.                                                                                                     |
+| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.2.1 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
 | ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.2.1, ZIP download for Chrome                                                                                                |
@@ -80,7 +80,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.
-*Note: The current live listing serves version **1.2.0**.*
+*Note: The current live listing serves version **1.2.1**.*
 
 ### For developers
 

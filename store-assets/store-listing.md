@@ -9,7 +9,7 @@ Last verified: 2026-12-04
 
 | Store | Listing URL | Status |
 |---|---|---|
-| Microsoft Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea | Published. The live listing serves 1.2.0. |
+| Microsoft Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea | Published. The live listing serves 1.2.1. |
 | Chrome Web Store | No URL yet | Coming soon |
 | Firefox Add-ons | No URL yet | Not released. A Firefox port is built in-tree (see `docs/firefox.md`) but has not been tested in a real Firefox and has no store listing; no date is promised. |
 | GitHub Releases | https://github.com/stillware/ImgFetch/releases | Version 1.2.1 released on 2026-12-04, tag `v1.2.1`. Version 1.2.0 released on 2026-11-29, tag `v1.2.0`. Version 1.1.1 released on 2026-10-25, tag `v1.1.1`. Version 1.1.0 was released on 2026-10-22. |
@@ -126,7 +126,7 @@ No publisher or developer name is stated here. Use the name on the store develop
 
 ## Edge Add-ons certification notes (template for future updates)
 
-Paste into the certification notes field when submitting an Edge Add-ons update. Reuse this template for future releases, updating the version and the release date each time. Every claim below is verified from the implementation in this tree; version 1.2.1 was released on GitHub Releases on 2026-12-04 (tag `v1.2.1`). The live listing still serves 1.2.0, approved and published by Microsoft, verified live on 2026-12-03.
+Paste into the certification notes field when submitting an Edge Add-ons update. Reuse this template for future releases, updating the version and the release date each time. Every claim below is verified from the implementation in this tree; version 1.2.1 was released on GitHub Releases on 2026-12-04 (tag `v1.2.1`). The live listing still serves 1.2.1, approved and published by Microsoft, verified live on 2026-12-04.
 
 How to test the extension:
 
@@ -148,7 +148,7 @@ Permissions: the package declares 8 permissions, 1 optional permission (`downloa
 
 ## Chrome Web Store submission text
 
-Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.1 was released on GitHub on 2026-12-04. It is not live in the Chrome Web Store yet. Version 1.2.0 is approved and published on Microsoft Edge Add-ons, verified live on 2026-12-03.
+Use the sections of this file as the Chrome Web Store fields, as follows. Version 1.2.1 was released on GitHub on 2026-12-04. It is not live in the Chrome Web Store yet. Version 1.2.1 is approved and published on Microsoft Edge Add-ons, verified live on 2026-12-04.
 
 - Short description: paste the short description above (114 characters, within the 132 character limit).
 - Detailed description: paste the detailed description above, between the lines.

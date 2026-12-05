@@ -5,7 +5,7 @@ contact_links:
     about: Read the ImgFetch documentation before opening an issue.
   - name: Microsoft Edge Add-ons listing
     url: https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea
-    about: ImgFetch on Microsoft Edge Add-ons. The live listing serves 1.2.0, verified live on 2026-12-03.
+    about: ImgFetch on Microsoft Edge Add-ons. The live listing serves 1.2.1, verified live on 2026-12-04.
   - name: Security policy
     url: https://github.com/stillware/ImgFetch/security/policy
     about: Report a security vulnerability privately. Do not open a public issue for one.
