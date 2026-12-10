@@ -41,7 +41,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 // Measured medians on the fixed tree (ms), from
 // tests/test-e2e/results-perf-chromium-dpr1.json and dpr2.json
-// (run started 2026-10-22): dpr1 area-realistic 836,
+// (run started 2026-10-22; see docs/performance.md): dpr1 area-realistic 836,
 // element-realistic 701, area-large 1468, element-large 1057,
 // visible 753, fullpage-tail 3085; dpr2 area-realistic 2293,
 // element-realistic 1737, area-large 4605, element-large 3209,

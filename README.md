@@ -204,7 +204,7 @@ Undo does exactly what the Undo button does, including the crop step in the same
 The interface is available in 21 locales covering 19 languages: English, Spanish, Latin American Spanish, Brazilian Portuguese, French, German, Italian, Dutch, Russian, Ukrainian, Polish, Czech, Turkish, Arabic, Simplified Chinese, Traditional Chinese, Japanese, Korean, Indonesian, Vietnamese and Thai.
 Change it under Options, General, Language; the default is Auto, which follows the browser language.
 Arabic uses a right-to-left layout.
-Translations are AI assisted and have not been reviewed by native speakers; corrections are welcome through an issue.
+Translations are AI assisted and have not been reviewed by native speakers; corrections are welcome through an issue or [docs/translating.md](docs/translating.md).
 
 ## Architecture
 
@@ -342,6 +342,8 @@ Screenshots follow the same pattern. The picker returns the area or element you 
 3. **Fail closed.** Unknown message types, unknown senders and malformed payloads are denied, never guessed at.
 4. **No remote code and no build step.** The extension ships plain JavaScript, HTML and CSS.
 
+For the full component list, message protocol and sequence diagrams, see [docs/architecture.md](docs/architecture.md).
+
 ## Documentation
 
 Root documents:
@@ -358,17 +360,27 @@ Guides and references in `docs/`:
 | Document | What it covers |
 | --- | --- |
 | [User guide](docs/user-guide.md) | Task based guide for every feature. |
+| [Architecture](docs/architecture.md) | Components, messages, storage and design. |
+| [Security model](docs/security-model.md) | Threat model and mitigations. |
+| [Build](docs/build.md) | How to build, check and package the extension. |
 | [Contributing](CONTRIBUTING.md) | How to set up, test and submit changes. |
 
 More in `docs/`:
 
 - [docs/README.md](docs/README.md): the documentation index with reading paths.
+- [docs/project-structure.md](docs/project-structure.md): annotated file tree and naming rules.
 - [docs/permissions.md](docs/permissions.md): every permission, why it exists and what happens without it.
 - [docs/limitations.md](docs/limitations.md): known limits, reasons and workarounds.
+- [docs/performance.md](docs/performance.md): measured performance and design notes.
+- [docs/translating.md](docs/translating.md): how translations are organized and how to add one.
+- [docs/glossary.md](docs/glossary.md): short definitions of terms used in the code and docs.
+- [docs/decisions/README.md](docs/decisions/README.md): index of architecture decision records.
+- [docs/history/README.md](docs/history/README.md): index of historical build records.
 
 The code is split by role: `background/` holds the service worker, `content/` holds the page scanner and overlay, `core/` holds pure logic modules, `offscreen/` holds the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` hold the user interface.
 Shared interface code lives in `shared/`, and tests in `tests/`.
 The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) lives at the repository root because Pages serves the root; it is not part of the extension and is excluded from the store zips.
+The full annotated tree is in [docs/project-structure.md](docs/project-structure.md).
 
 ## Contributing
 
@@ -382,7 +394,7 @@ To report a security problem, follow [SECURITY.md](SECURITY.md) and use GitHub p
 
 ## Translations
 
-Translations live in `_locales/`, one folder per locale.
+Translations live in `_locales/`, one folder per locale. See [docs/translating.md](docs/translating.md) for how to add or fix a language.
 
 ## Release history
 

@@ -69,4 +69,4 @@ Good faith security research is welcome. If you make a genuine effort to follow 
 
 ## Technical details
 
-The permissions the extension requests, and why each one is needed, are listed in [docs/permissions.md](docs/permissions.md).
+The threat model, trust boundaries, mitigations, and accepted risks are documented in [docs/security-model.md](docs/security-model.md). The permissions the extension requests, and why each one is needed, are listed in [docs/permissions.md](docs/permissions.md).

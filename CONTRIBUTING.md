@@ -66,7 +66,7 @@ After you change code, click the reload button on the ImgFetch card on the exten
 | `store-assets/` (local only, gitignored) | Store listing text and the screenshots and promo images uploaded to the stores; kept on the developer machine, not in the public repository |
 | `index.html`, `404.html`, `robots.txt`, `sitemap.xml` | GitHub Pages landing page files at the repository root; the landing page is not part of the extension |
 
-The documentation index is [docs/README.md](docs/README.md).
+The full annotated tree is in [docs/project-structure.md](docs/project-structure.md). The documentation index is [docs/README.md](docs/README.md).
 
 ## How to run checks
 
@@ -181,7 +181,7 @@ Open an issue with the feature request form and describe the problem first, then
 
 ## Adding a language
 
-Translations live in `_locales/`, one folder per locale. Add new user visible strings to English and to every other locale.
+Translations live in `_locales/`. The full guide, covering key naming, placeholders, plural forms, and right-to-left layout, is [docs/translating.md](docs/translating.md). Add new user visible strings to English and to every other locale.
 
 ## Documentation
 

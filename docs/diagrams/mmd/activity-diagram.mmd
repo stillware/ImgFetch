@@ -1,0 +1,30 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart TB
+    Start([Start: right-click])
+    Find["Find ranked sources"]
+    Any{"Any source found?"}
+    Try["Try a source"]
+    Loads{"Source loads?"}
+    Format{"Format change needed?"}
+    Convert["Convert in offscreen"]
+    Name["Make safe filename"]
+    Save["Save file"]
+    Hist["Write history record"]
+    End([End: file saved])
+    NoSrc["Show no source found"]
+    End2([End: nothing saved])
+
+    Start --> Find
+    Find --> Any
+    Any -->|Yes| Try
+    Any -->|No| NoSrc
+    Try --> Loads
+    Loads -->|Next source, up to 5 tries| Try
+    Loads -->|Yes| Format
+    Format -->|Yes| Convert
+    Format -->|No| Name
+    Convert --> Name
+    Name --> Save
+    Save --> Hist
+    Hist --> End
+    NoSrc --> End2

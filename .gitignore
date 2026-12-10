@@ -9,20 +9,7 @@ store-assets/
 # Internal tools (local only)
 scripts/
 # Internal docs (local only)
-docs/architecture.md
-docs/build.md
-docs/security-model.md
-docs/security-review.md
-docs/performance.md
-docs/manual-frame-time.md
 docs/presentation-diagrams.md
-docs/firefox.md
-docs/glossary.md
-docs/translating.md
-docs/project-structure.md
-docs/decisions/
-docs/diagrams/
-docs/history/
 docs/tests/
 # Brand masters (local only)
 assets/brand/

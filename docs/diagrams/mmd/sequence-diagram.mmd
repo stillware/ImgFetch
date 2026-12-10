@@ -1,0 +1,24 @@
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","sequenceNumberColor":"#ffffff","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant Popup
+    participant Worker as Service worker
+    participant Scanner
+    participant Offscreen
+    participant Downloads as Downloads API
+
+    User->>Popup: Click Scan
+    Popup->>Worker: SCAN_PAGE
+    Worker->>Scanner: Inject scanner
+    Scanner->>Worker: SCAN_PROGRESS
+    Worker->>Popup: SCAN_DONE
+    Popup->>User: Show results
+    User->>Popup: Select images
+    Popup->>Worker: DOWNLOAD_MANY
+    Worker->>Offscreen: CONVERT_IMAGE (if format change needed)
+    Offscreen->>Worker: Converted image
+    Worker->>Downloads: Save file
+    Downloads->>Worker: Download done
+    Worker->>Popup: QUEUE_UPDATE
+    Note over Worker: 14. Write history record
