@@ -63,7 +63,7 @@ function stripComments(src) {
 let passed = 0;
 let failed = 0;
 // Each numbered check below counts as one test, so the output follows the
-// project convention ("N passed, 0 failed") that scripts/validate.py lints.
+// project convention ("N passed, 0 failed").
 const check = (name, fn) => {
   const errs = [];
   try {

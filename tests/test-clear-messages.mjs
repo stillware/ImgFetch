@@ -24,7 +24,7 @@
  * data-URL drops and the popup toasts results_tooLargeSkipped, and the
  * SAVE_ANNOTATED failure path toasts annotate_tooLarge instead of the
  * raw "too-large" code. The translations are AI-assisted and documented
- * as such; check-i18n.mjs is the authority on plural forms per locale.
+ * as such; plural forms follow the categories per locale.
  * Prints "N passed, M failed", exits nonzero on failure.
  * Run: node tests/test-clear-messages.mjs
  */
@@ -37,7 +37,7 @@ const LOCALES = [
   'en', 'es', 'es_419', 'pt_BR', 'fr', 'de', 'it', 'nl', 'ru', 'uk', 'pl',
   'cs', 'tr', 'zh_CN', 'zh_TW', 'ja', 'ko', 'id', 'vi', 'th', 'ar',
 ];
-// Plural categories per locale, mirroring scripts/check-i18n.mjs.
+// Plural categories per locale.
 const CATEGORIES = {
   es: ['one', 'other'], es_419: ['one', 'other'], pt_BR: ['one', 'other'],
   fr: ['one', 'other'], de: ['one', 'other'], it: ['one', 'other'],

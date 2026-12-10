@@ -342,14 +342,14 @@ for (const lang of Object.keys(homeGroups)) {
 // options/options.html and options/options.js carry a pre-existing en dash
 // placeholder in the About version span (baseline, not a Phase 5 addition),
 // so the whole-file dash check covers only the files this item owns outright.
-for (const rel of ['shared/ui.css', 'shared/ui.js', 'popup/popup.html', 'popup/popup.js', 'pages/welcome.html', 'pages/annotate.html', 'pages/capture.html', 'pages/info.html', 'pages/parts.html', 'pages/rename.html', 'docs/project-structure.md', 'tests/test-phase5-visual.mjs']) {
+for (const rel of ['shared/ui.css', 'shared/ui.js', 'popup/popup.html', 'popup/popup.js', 'pages/welcome.html', 'pages/annotate.html', 'pages/capture.html', 'pages/info.html', 'pages/parts.html', 'pages/rename.html', 'tests/test-phase5-visual.mjs']) {
   const text = read(rel);
   ok(!text.includes('\u2014') && !text.includes('\u2013'), `no em/en dash in ${rel}`);
   // Build the needle from parts so this check itself does not contain it.
   ok(!text.includes(' ' + '--' + ' '), `no spaced double hyphen in ${rel}`);
 }
 // CRLF: every touched code file keeps CRLF line endings.
-for (const rel of ['shared/ui.css', 'shared/ui.js', 'popup/popup.html', 'popup/popup.js', 'options/options.html', 'options/options.js', 'pages/welcome.html', 'pages/annotate.html', 'pages/capture.html', 'pages/info.html', 'pages/parts.html', 'pages/rename.html', 'docs/project-structure.md', 'tests/test-phase5-visual.mjs']) {
+for (const rel of ['shared/ui.css', 'shared/ui.js', 'popup/popup.html', 'popup/popup.js', 'options/options.html', 'options/options.js', 'pages/welcome.html', 'pages/annotate.html', 'pages/capture.html', 'pages/info.html', 'pages/parts.html', 'pages/rename.html', 'tests/test-phase5-visual.mjs']) {
   const buf = readFileSync(join(PROJ, rel));
   const lf = (buf.toString('utf8').match(/\n/g) || []).length;
   const crlf = (buf.toString('utf8').match(/\r\n/g) || []).length;

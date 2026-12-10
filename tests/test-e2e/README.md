@@ -19,7 +19,7 @@ Last verified: 2026-11-29
 | `growing-e2e.mjs` | A page that grows while scrolling is followed until it settles, and all grown content is covered by the capture. |
 | `i18n-e2e.mjs` | Interface localization in English and Arabic: `lang` and `dir` attributes, translated strings, and the language dropdown. It has 11 checks at DPR 1. |
 | `parts-e2e.mjs` | The Parts overview page: card rendering, lazy thumbnails, Edit, Copy, Save, Save all, Discard, and Discard all, with downloads verified on disk and Arabic RTL rendering. |
-| `perf-e2e.mjs` | Area, Element, Visible, and Full page capture timings with a per step breakdown. Its results files feed `tests/test-perf-budget.mjs`. See [the performance notes](../../docs/performance.md). |
+| `perf-e2e.mjs` | Area, Element, Visible, and Full page capture timings with a per step breakdown. Its results files feed `tests/test-perf-budget.mjs`. |
 | `progress-e2e.mjs` | The popup capture progress row: one live status row, a progress bar, locked shot buttons during capture, Stop keeping finished parts, and the same behavior in Arabic. |
 | `redirect-e2e.mjs` | The offscreen redirect recheck: a redirect to a different private host is refused by conversion, SVG sanitizing, type sniffing, and ZIP building, while direct and same host requests work. |
 | `stop-e2e.mjs` | Cancelling a capture, and switching away from the source tab, stops capture cleanly and keeps the parts already finished. |
@@ -112,14 +112,9 @@ Each suite writes its raw evidence as JSON in this folder, named
 | `results-capture-chromium-dpr<N>.json` | `capture-e2e.mjs`, including DPR 1.25, 1.5, and 3 runs |
 | `results-perf-chromium-dpr<N>.json` | `perf-e2e.mjs` |
 
-Results files are evidence, not documentation. The numbers quoted in
-[the performance notes](../../docs/performance.md) are read from the perf
-results files, and `tests/test-perf-budget.mjs` asserts they stay within
-budget.
+Results files are evidence, not documentation. The perf results files feed `tests/test-perf-budget.mjs`, which asserts they stay within budget.
 
 ## What these suites cannot prove
 
 A real Windows clipboard, real Microsoft Edge, and real touch hardware
-cannot be automated here. Those checks are manual. See
-[the tests guide](../../docs/tests/README.md) and
-[the manual test checklist](../../docs/tests/manual-test-checklist.md).
+cannot be automated here. Those checks are manual.

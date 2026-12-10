@@ -7,7 +7,7 @@
 [![Badge Edge]][Edge Add-ons]
 
 <p align="center">
-<img src="assets/brand/imgfetch-mark-exact.svg" width="96" height="96" alt="ImgFetch logo">
+<img src="icons/icon-128.png" width="96" height="96" alt="ImgFetch logo">
 </p>
 
 <h1 align="center">ImgFetch</h1>
@@ -204,13 +204,13 @@ Undo does exactly what the Undo button does, including the crop step in the same
 The interface is available in 21 locales covering 19 languages: English, Spanish, Latin American Spanish, Brazilian Portuguese, French, German, Italian, Dutch, Russian, Ukrainian, Polish, Czech, Turkish, Arabic, Simplified Chinese, Traditional Chinese, Japanese, Korean, Indonesian, Vietnamese and Thai.
 Change it under Options, General, Language; the default is Auto, which follows the browser language.
 Arabic uses a right-to-left layout.
-Translations are AI assisted and have not been reviewed by native speakers; corrections are welcome through an issue or [docs/translating.md](docs/translating.md).
+Translations are AI assisted and have not been reviewed by native speakers; corrections are welcome through an issue.
 
 ## Architecture
 
 ImgFetch runs entirely on your device. The popup, the options page and the page scripts send messages to one service worker. The worker validates each message, keeps its decision logic in pure core modules, hands heavy jobs to the offscreen document, and uses the browser services to save files and data. The screenshot pages read their captures from IndexedDB.
 
-**How it works:** you scan a page or right-click an image, the service worker validates the request and asks the page scanner for the best source that actually loads, and the browser saves the file. Screenshots are captured the same way and stored on your device until you edit, save, or copy them. The classroom version with talk tracks is in [docs/presentation-diagrams.md](docs/presentation-diagrams.md).
+**How it works:** you scan a page or right-click an image, the service worker validates the request and asks the page scanner for the best source that actually loads, and the browser saves the file. Screenshots are captured the same way and stored on your device until you edit, save, or copy them.
 
 ```mermaid
 %%{init: {"flowchart": {"curve":"basis","nodeSpacing":24,"rankSpacing":56,"padding":14}, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
@@ -342,8 +342,6 @@ Screenshots follow the same pattern. The picker returns the area or element you 
 3. **Fail closed.** Unknown message types, unknown senders and malformed payloads are denied, never guessed at.
 4. **No remote code and no build step.** The extension ships plain JavaScript, HTML and CSS.
 
-For the full component list, message protocol and sequence diagrams, see [docs/architecture.md](docs/architecture.md).
-
 ## Documentation
 
 Root documents:
@@ -360,36 +358,22 @@ Guides and references in `docs/`:
 | Document | What it covers |
 | --- | --- |
 | [User guide](docs/user-guide.md) | Task based guide for every feature. |
-| [Architecture](docs/architecture.md) | Components, messages, storage and design. |
-| [Presentation diagrams](docs/presentation-diagrams.md) | Simplified UML style diagrams for a classroom presentation. |
-| [Security model](docs/security-model.md) | Threat model and mitigations. |
-| [Build](docs/build.md) | How to build, check and package the extension. |
 | [Contributing](CONTRIBUTING.md) | How to set up, test and submit changes. |
 
 More in `docs/`:
 
 - [docs/README.md](docs/README.md): the documentation index with reading paths.
-- [docs/project-structure.md](docs/project-structure.md): annotated file tree and naming rules.
 - [docs/permissions.md](docs/permissions.md): every permission, why it exists and what happens without it.
 - [docs/limitations.md](docs/limitations.md): known limits, reasons and workarounds.
-- [docs/performance.md](docs/performance.md): measured performance and design notes.
-- [docs/translating.md](docs/translating.md): how translations are organized and how to add one.
-- [docs/glossary.md](docs/glossary.md): short definitions of terms used in the code and docs.
-- [docs/tests/README.md](docs/tests/README.md): test suites, how to run them and what they cover.
-- [docs/tests/manual-test-checklist.md](docs/tests/manual-test-checklist.md): checks that need a human and a real browser.
-- [docs/decisions/README.md](docs/decisions/README.md): index of architecture decision records.
-- [docs/history/README.md](docs/history/README.md): index of historical build records.
-- [store-assets/store-listing.md](store-assets/store-listing.md): store listing text and the pre-submission checklist.
 
 The code is split by role: `background/` holds the service worker, `content/` holds the page scanner and overlay, `core/` holds pure logic modules, `offscreen/` holds the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` hold the user interface.
-Shared interface code lives in `shared/`, tests in `tests/` and build tooling in `scripts/`.
+Shared interface code lives in `shared/`, and tests in `tests/`.
 The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) lives at the repository root because Pages serves the root; it is not part of the extension and is excluded from the store zips.
-The full annotated tree is in [docs/project-structure.md](docs/project-structure.md).
 
 ## Contributing
 
 Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md) and open an issue before large changes so the approach can be agreed first.
-Run the test suites and `scripts/validate.py` before opening a pull request.
+Run the test suites before opening a pull request.
 Project spaces follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
@@ -398,7 +382,7 @@ To report a security problem, follow [SECURITY.md](SECURITY.md) and use GitHub p
 
 ## Translations
 
-Translations live in `_locales/`, one folder per locale. See [docs/translating.md](docs/translating.md) for how to add or fix a language, and run `node scripts/check-i18n.mjs` before submitting.
+Translations live in `_locales/`, one folder per locale.
 
 ## Release history
 

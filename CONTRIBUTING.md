@@ -17,8 +17,7 @@ Contributions are accepted under the GNU General Public License v3 or later, the
 
 | Tool | Used for |
 |---|---|
-| Node.js | Running the unit tests and the checker scripts |
-| Python 3 | Running the static validator, `scripts/validate.py` |
+| Node.js | Running the unit tests |
 | Google Chrome or Microsoft Edge | Loading and testing the extension |
 | Git | Cloning the repository |
 
@@ -61,14 +60,13 @@ After you change code, click the reload button on the ImgFetch card on the exten
 | `shared/` | Shared UI styles, components, the localization loader, and helpers |
 | `_locales/` | User visible strings, one `messages.json` file per locale |
 | `tests/` | Unit suites in `tests/` and real browser suites in `tests/test-e2e/` |
-| `scripts/` | Validation, checking, and packaging scripts |
 | `docs/` | The documentation set |
-| `assets/` | Landing page files (`assets/css/`, `assets/js/`, `assets/img/`), brand masters (`assets/brand/`), and README images (`assets/readme/`); not part of the extension |
+| `assets/` | Landing page files (`assets/css/`, `assets/js/`, `assets/img/`) and README images (`assets/readme/`); not part of the extension |
 | `icons/` | The shipped extension icon set |
-| `store-assets/` | Store listing text and the screenshots and promo images uploaded to the stores |
+| `store-assets/` (local only, gitignored) | Store listing text and the screenshots and promo images uploaded to the stores; kept on the developer machine, not in the public repository |
 | `index.html`, `404.html`, `robots.txt`, `sitemap.xml` | GitHub Pages landing page files at the repository root; the landing page is not part of the extension |
 
-The full annotated tree is in [docs/project-structure.md](docs/project-structure.md). The documentation index is [docs/README.md](docs/README.md).
+The documentation index is [docs/README.md](docs/README.md).
 
 ## How to run checks
 
@@ -97,39 +95,6 @@ Two suites need jsdom for their full run: `test-svg-real-dom.mjs` and `test-welc
 IMGFETCH_TESTDEPS=<folder-with-node_modules> NODE_PATH=<folder-with-node_modules>/node_modules node tests/test-svg-real-dom.mjs
 ```
 
-### Localization and duplicate checks
-
-```bash
-node scripts/check-i18n.mjs
-node scripts/check-duplicates.mjs
-```
-
-The i18n checker prints `check-i18n: OK` when every locale matches the English key set, placeholders, and plural rules.
-
-### Static validator
-
-```bash
-python3 scripts/validate.py
-```
-
-The validator must end with `ALL CHECKS PASSED`. It checks the manifest, permissions, forbidden patterns such as `innerHTML` and remote code, and the claims made in the documentation.
-
-### Firefox build and lint
-
-Firefox is in development, not released. The full packaging run builds a Firefox zip alongside the Chrome and Edge zips, and a Firefox only staging build is available for local testing:
-
-```bash
-bash scripts/package.sh --firefox-only
-```
-
-That builds only `dist/firefox-staging/`, with the derived Firefox manifest at the staging root. Point web-ext lint at that folder:
-
-```bash
-npx web-ext lint --source-dir dist/firefox-staging
-```
-
-Lint output must be clean, or every warning must be documented in [docs/firefox.md](docs/firefox.md). Do not claim Firefox availability in a contribution, a pull request description, or a store listing until that lint run and the Firefox manual test checklist have both been completed. See [docs/firefox.md](docs/firefox.md) for the compatibility matrix and known limitations.
-
 ### End to end tests
 
 The suites in `tests/test-e2e/` run the real extension in Chromium through Playwright. Prerequisites:
@@ -152,9 +117,6 @@ On Windows, the same checks run in PowerShell with small syntax changes:
 ```powershell
 node --check background/service-worker.js
 Get-ChildItem tests/test-*.mjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE -ne 0) { throw "failed: $($_.Name)" } }
-node scripts/check-i18n.mjs
-node scripts/check-duplicates.mjs
-python scripts/validate.py
 ```
 
 PowerShell variants are translations of the bash commands and were not run in the build sandbox (no PowerShell there).
@@ -199,7 +161,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, and `chore`. Keep on
 Before requesting review, confirm each item. The pull request template repeats this list.
 
 - [ ] The change is focused and matches an agreed issue or a clear bug fix.
-- [ ] Syntax checks, unit tests, the i18n checker, the duplicates checker, and `scripts/validate.py` all pass.
+- [ ] Syntax checks and unit tests all pass.
 - [ ] Tests were added or updated for behavior changes.
 - [ ] Documentation was updated where behavior, settings, or limits changed.
 - [ ] New user visible strings were added to English and to every other locale.
@@ -219,7 +181,7 @@ Open an issue with the feature request form and describe the problem first, then
 
 ## Adding a language
 
-Translations live in `_locales/`. The full guide, covering key naming, placeholders, plural forms, and right-to-left layout, is [docs/translating.md](docs/translating.md). Run `node scripts/check-i18n.mjs` before submitting, and include its output in your pull request.
+Translations live in `_locales/`, one folder per locale. Add new user visible strings to English and to every other locale.
 
 ## Documentation
 
