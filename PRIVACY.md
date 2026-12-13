@@ -2,7 +2,7 @@
 
 What ImgFetch stores on your device, what it sends, and what it never does.
 
-Applies to: ImgFetch 1.2.1
+Applies to: ImgFetch 1.3.0
 Last verified: 2026-11-29
 Effective date: 2026-10-13
 
@@ -53,7 +53,7 @@ ImgFetch requests only the permissions its features need. The full list, with th
 | `activeTab` | Capturing screenshots of the page you invoked ImgFetch from |
 | `offscreen` | Format conversion and ZIP building in a hidden document |
 | `notifications` | An optional note when a download finishes. You can turn it off in Settings |
-| `clipboardWrite` | Copy actions: "Copy Image Link", the Copy button in the screenshot editor, which copies the edited image, and the Copy button on a history row, which copies the downloaded image itself. ImgFetch writes to the clipboard and never reads it |
+| `clipboardWrite` | Copy actions: "Copy Image URL", the Copy button in the screenshot editor, which copies the edited image, and the Copy button on a history row, which copies the downloaded image itself. ImgFetch writes to the clipboard and never reads it |
 | `downloads.open` (optional) | Opens a downloaded file in its default app when you click Open on a history row. It is requested only then, from that click; if you decline, the file is shown in its folder instead. It is optional so existing users are not asked for a new permission when the extension updates. |
 | Host access (`https://*/*` and `http://*/*`) | Downloading images from the sites you visit |
 

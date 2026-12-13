@@ -2640,7 +2640,7 @@ async function captureFullPageInner(tab) {
  * when something image-like landed on the clipboard.
  */
 /**
- * Copy Image Link support: read the right-clicked <img> straight from the
+ * Copy Image URL support: read the right-clicked <img> straight from the
  * page so we can prefer its currentSrc (what the browser actually rendered
  * for srcset/<picture>), then its src attribute, <source> srcsets and the
  * page's own lazy-load attributes. Matches the element by the context
@@ -2754,7 +2754,7 @@ async function copyLinkTextInPage(tabId, text) {
 
 /**
  * Small non-blocking toast inside the page (auto-fades, never navigates,
- * never opens anything). Used for the Copy Image Link confirmations.
+ * never opens anything). Used for the Copy Image URL confirmations.
  */
 async function showPageToast(tabId, text, isError) {
   if (!Number.isInteger(tabId) || tabId < 0 || !text) return;
@@ -2870,6 +2870,7 @@ const MENU_IDS = {
   rootImage: 'imgfetch-image',
   smart: 'imgfetch-smart',
   saveAs: 'imgfetch-saveas',
+  saveOriginal: 'imgfetch-save-original',
   savePng: 'imgfetch-save-png',
   saveJpg: 'imgfetch-save-jpg',
   saveWebp: 'imgfetch-save-webp',
@@ -2884,15 +2885,13 @@ const MENU_IDS = {
   lensSearch: 'imgfetch-lens-search',
   imageInfo: 'imgfetch-info',
   sepImage2: 'imgfetch-sep-image-2',
-  more: 'imgfetch-more',
+  sepImage3: 'imgfetch-sep-image-3',
+  sepImage4: 'imgfetch-sep-image-4',
   scanPage: 'imgfetch-scan-page',
-  screenshot: 'imgfetch-screenshot',
   shotVisible: 'imgfetch-shot-visible',
   shotArea: 'imgfetch-shot-area',
   shotFull: 'imgfetch-shot-full',
   shotElement: 'imgfetch-shot-element',
-  addSitePref: 'imgfetch-add-site',
-  disableSite: 'imgfetch-disable-site',
   openSettings: 'imgfetch-open-settings',
   rootPage: 'imgfetch-page',
   pageScan: 'imgfetch-page-scan',
@@ -2900,6 +2899,9 @@ const MENU_IDS = {
   pageShotArea: 'imgfetch-page-shot-area',
   pageShotFull: 'imgfetch-page-shot-full',
   pageShotElement: 'imgfetch-page-shot-element',
+  sepPage1: 'imgfetch-sep-page-1',
+  sepPage2: 'imgfetch-sep-page-2',
+  pageSettings: 'imgfetch-page-settings',
 };
 
 function hostOfPageUrl(pageUrl) {
@@ -2996,8 +2998,9 @@ async function buildMenusInner() {
     const M = MENU_IDS;
 
     // ---- Image menu: ImgFetch ----
-    // D7: flat top level, Smart Download, Save as, Copy Link, Copy Image,
-    // Image Info, More. Rarely used items live under More.
+    // Flat top level grouped by separators; Save Image As is the only
+    // submenu. Capture actions sit directly in the main menu (no More
+    // or Screenshot nesting). Site preferences live in Settings.
     chrome.contextMenus.create({ id: M.rootImage, title: 'ImgFetch', contexts: img });
     chrome.contextMenus.create({
       id: M.smart, parentId: M.rootImage, title: t('popup_qualitySmart'), contexts: img,
@@ -3006,6 +3009,7 @@ async function buildMenusInner() {
       id: M.saveAs, parentId: M.rootImage, title: t('menu_saveAs'), contexts: img,
     });
     for (const [id, label] of [
+      [M.saveOriginal, t('popup_formatOriginal')],
       [M.savePng, 'PNG'],
       [M.saveJpg, 'JPG'],
       [M.saveWebp, 'WebP'],
@@ -3017,34 +3021,25 @@ async function buildMenusInner() {
       chrome.contextMenus.create({ id, parentId: M.saveAs, title: label, contexts: img });
     }
     chrome.contextMenus.create({
-      id: M.sepImage1, type: 'separator', parentId: M.rootImage, contexts: img,
+      id: M.copyImage, parentId: M.rootImage, title: t('menu_copyImage'), contexts: img,
     });
     chrome.contextMenus.create({
       id: M.copyLink, parentId: M.rootImage, title: t('menu_copyLink'), contexts: img,
     });
     chrome.contextMenus.create({
-      id: M.copyImage, parentId: M.rootImage, title: t('menu_copyImage'), contexts: img,
+      id: M.openOriginal, parentId: M.rootImage, title: t('menu_openOriginal'), contexts: img,
+    });
+    chrome.contextMenus.create({
+      id: M.sepImage1, type: 'separator', parentId: M.rootImage, contexts: img,
     });
     chrome.contextMenus.create({
       id: M.imageInfo, parentId: M.rootImage, title: t('menu_imageInfo'), contexts: img,
     });
     chrome.contextMenus.create({
+      id: M.lensSearch, parentId: M.rootImage, title: t('menu_lens'), contexts: img,
+    });
+    chrome.contextMenus.create({
       id: M.sepImage2, type: 'separator', parentId: M.rootImage, contexts: img,
-    });
-    chrome.contextMenus.create({
-      id: M.more, parentId: M.rootImage, title: t('menu_more'), contexts: img,
-    });
-    chrome.contextMenus.create({
-      id: M.openOriginal, parentId: M.more, title: t('menu_openOriginal'), contexts: img,
-    });
-    chrome.contextMenus.create({
-      id: M.lensSearch, parentId: M.more, title: t('menu_lens'), contexts: img,
-    });
-    chrome.contextMenus.create({
-      id: M.scanPage, parentId: M.more, title: t('menu_scanPage'), contexts: img,
-    });
-    chrome.contextMenus.create({
-      id: M.screenshot, parentId: M.more, title: t('menu_screenshot'), contexts: img,
     });
     for (const [id, label] of [
       [M.shotVisible, t('menu_shotVisible')],
@@ -3052,23 +3047,23 @@ async function buildMenusInner() {
       [M.shotElement, t('menu_shotElement')],
       [M.shotFull, t('menu_shotFull')],
     ]) {
-      chrome.contextMenus.create({ id, parentId: M.screenshot, title: label, contexts: img });
+      chrome.contextMenus.create({ id, parentId: M.rootImage, title: label, contexts: img });
     }
     chrome.contextMenus.create({
-      id: M.addSitePref, parentId: M.more, title: t('menu_addSitePref'), contexts: img,
+      id: M.sepImage3, type: 'separator', parentId: M.rootImage, contexts: img,
     });
     chrome.contextMenus.create({
-      id: M.disableSite, parentId: M.more, title: t('menu_disableSite'), contexts: img,
+      id: M.scanPage, parentId: M.rootImage, title: t('menu_scanPage'), contexts: img,
     });
     chrome.contextMenus.create({
-      id: M.openSettings, parentId: M.more, title: t('menu_settings'), contexts: img,
+      id: M.sepImage4, type: 'separator', parentId: M.rootImage, contexts: img,
+    });
+    chrome.contextMenus.create({
+      id: M.openSettings, parentId: M.rootImage, title: t('menu_settings'), contexts: img,
     });
 
     // ---- Page menu ----
     chrome.contextMenus.create({ id: M.rootPage, title: 'ImgFetch', contexts: page });
-    chrome.contextMenus.create({
-      id: M.pageScan, parentId: M.rootPage, title: t('menu_scanPage'), contexts: page,
-    });
     chrome.contextMenus.create({
       id: M.pageShotVisible, parentId: M.rootPage, title: t('menu_shotVisible'), contexts: page,
     });
@@ -3076,10 +3071,22 @@ async function buildMenusInner() {
       id: M.pageShotArea, parentId: M.rootPage, title: t('menu_shotArea'), contexts: page,
     });
     chrome.contextMenus.create({
+      id: M.pageShotElement, parentId: M.rootPage, title: t('menu_shotElement'), contexts: page,
+    });
+    chrome.contextMenus.create({
       id: M.pageShotFull, parentId: M.rootPage, title: t('menu_shotFull'), contexts: page,
     });
     chrome.contextMenus.create({
-      id: M.pageShotElement, parentId: M.rootPage, title: t('menu_shotElement'), contexts: page,
+      id: M.sepPage1, type: 'separator', parentId: M.rootPage, contexts: page,
+    });
+    chrome.contextMenus.create({
+      id: M.pageScan, parentId: M.rootPage, title: t('menu_scanPage'), contexts: page,
+    });
+    chrome.contextMenus.create({
+      id: M.sepPage2, type: 'separator', parentId: M.rootPage, contexts: page,
+    });
+    chrome.contextMenus.create({
+      id: M.pageSettings, parentId: M.rootPage, title: t('menu_settings'), contexts: page,
     });
   });
 }
@@ -3107,11 +3114,10 @@ async function handleMenuClick(info, tab) {
   const host = hostOfPageUrl(pageUrl);
   const siteAllowed = [
     MENU_IDS.openSettings,
-    MENU_IDS.addSitePref,
-    MENU_IDS.disableSite,
+    MENU_IDS.pageSettings,
   ];
-  // H8: paused sites are honored here; the settings/site menus stay
-  // available so the user can re-enable the site.
+  // H8: paused sites are honored here; Settings stays available so the
+  // user can re-enable the site under Settings > Site preferences.
   try {
     assertSiteAllowed(settings, pageUrl);
   } catch {
@@ -3158,6 +3164,12 @@ async function handleMenuClick(info, tab) {
     case MENU_IDS.smart:
       enqueueOne(info.srcUrl, 'smart', 'as-is');
       break;
+    case MENU_IDS.saveOriginal:
+      // Exact source, no probing, no conversion: the file keeps its
+      // original format. A per-site preference still takes precedence
+      // inside resolveDownloadMode (H8), as for every menu download.
+      enqueueOne(info.srcUrl, 'original', 'as-is');
+      break;
     case MENU_IDS.savePng:
       enqueueOne(info.srcUrl, 'smart', 'png');
       break;
@@ -3193,7 +3205,7 @@ async function handleMenuClick(info, tab) {
       break;
     }
     case MENU_IDS.copyLink: {
-      // Copy Image Link: the image URL as plain text ONLY. Never opens a
+      // Copy Image URL: the image URL as plain text ONLY. Never opens a
       // tab, never navigates the page, never copies image data. Kept
       // strictly separate from Copy Image (which copies the bitmap).
       const tabId = tab && typeof tab.id === 'number' ? tab.id : -1;
@@ -3295,6 +3307,7 @@ async function handleMenuClick(info, tab) {
       break;
     }
     case MENU_IDS.openSettings:
+    case MENU_IDS.pageSettings:
       chrome.runtime.openOptionsPage();
       break;
     case MENU_IDS.scanPage:
@@ -3322,29 +3335,6 @@ async function handleMenuClick(info, tab) {
     case MENU_IDS.pageShotElement:
       captureElement().catch(shotError);
       break;
-    case MENU_IDS.addSitePref: {
-      if (!host) {
-        broadcast({ type: 'NOTICE', code: 'no-tab' });
-        break;
-      }
-      const s = await getSettings();
-      if (!s.sitePrefs[host]) s.sitePrefs[host] = 'smart';
-      await saveSettings(s);
-      broadcast({ type: 'NOTICE_TEXT', text: t('sw_siteAdded', { host }) });
-      chrome.tabs.create({ url: chrome.runtime.getURL('options/options.html#sites') });
-      break;
-    }
-    case MENU_IDS.disableSite: {
-      if (!host) {
-        broadcast({ type: 'NOTICE', code: 'no-tab' });
-        break;
-      }
-      const s = await getSettings();
-      s.sitePrefs[host] = 'disabled';
-      await saveSettings(s);
-      broadcast({ type: 'NOTICE_TEXT', text: t('sw_sitePaused', { host }) });
-      break;
-    }
     default:
       break;
   }
@@ -3807,7 +3797,7 @@ function notifyScanIssue(message) {
 
 /**
  * Select Element (Alt+Shift+E): pick any element on the page and show its
- * image details. Image → Image Info page; image container → its largest
+ * image details. Image → Image Details page; image container → its largest
  * image; anything else → a graceful "no image" note. Never reads form
  * values or page content, only image attributes.
  */

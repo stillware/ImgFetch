@@ -2,8 +2,8 @@
 
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
-Applies to: ImgFetch 1.2.1
-Last verified: 2026-12-04
+Applies to: ImgFetch 1.3.0
+Last verified: 2026-12-13
 
 ### Install in Chrome
 
@@ -20,7 +20,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.  
-*Note: The current live listing serves version **1.2.1**.*
+*Note: The current live listing serves version **1.3.0**.*
 
 There is no sign-in and no account. Everything runs on your device. See [Permissions](permissions.md) for what each permission is for.
 
@@ -44,11 +44,15 @@ Right-click any image on a normal web page and open the ImgFetch menu:
 | Action | What it does |
 | --- | --- |
 | Smart Download | Finds every genuinely available source (original, `srcset`, `picture`, lazy loaded, size variants), checks that each one really loads, and saves the best valid one. It never upscales and never invents quality. If the best source fails, it tries the next one and tells you. |
-| Save as | Saves the best valid source converted once into the format you pick: PNG, JPG, WebP, AVIF, GIF, SVG, or BMP. Transparency is preserved where the format supports it. |
-| Copy Image Link | Copies the image address to the clipboard. |
+| Save Image As | Saves the image in the format you pick: Original format (the exact source file, unchanged), or the best valid source converted once into PNG, JPG, WebP, AVIF, GIF, SVG, or BMP. Transparency is preserved where the format supports it. |
 | Copy Image | Copies the image itself to the clipboard. |
-| Image Info | Opens a details page for the image. When the image has EXIF GPS data, the page also shows a "Save without metadata" button, which saves a copy with the metadata removed. |
-| More | Holds Open Original, Search Image with Google Lens, Scan This Page, Screenshot, Add Site Preference, Disable on This Site, and Settings. |
+| Copy Image URL | Copies the image address to the clipboard. |
+| Open Original Image | Opens the best available original version of the image in a new tab. |
+| Image Details | Opens a details page for the image. When the image has EXIF GPS data, the page also shows a "Save without metadata" button, which saves a copy with the metadata removed. |
+| Search with Google Lens | Searches for the image with Google Lens. |
+| Capture Visible Area, Select Area, Capture Element, Full Page Capture | The four screenshot actions, directly in the ImgFetch menu. See Screenshots below. |
+| Scan Page for Images | Scans the whole page and opens the results in the popup. |
+| Settings | Opens ImgFetch settings. Per-site preferences, including pausing ImgFetch on a site, live there under Site preferences. |
 
 Downloads go to the browser Downloads folder, organized by your Folders settings. See [Limitations](limitations.md) for the cases a site can block.
 
@@ -108,7 +112,7 @@ Up to 3 downloads run at the same time by default. Raise or lower this with the 
 
 ## Screenshots
 
-Open the popup and use the screenshot buttons, or right-click the page and use ImgFetch, then Screenshot. You can also use the keyboard shortcuts in the table at the end of this guide.
+Open the popup and use the screenshot buttons, or right-click the page or an image and pick a capture action directly in the ImgFetch menu. You can also use the keyboard shortcuts in the table at the end of this guide.
 
 | Mode | What it captures | How it works |
 | --- | --- | --- |

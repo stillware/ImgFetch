@@ -1992,7 +1992,7 @@
     "description": "Overlay hint for element inspection."
   },
   "menu_saveAs": {
-    "message": "Save as...",
+    "message": "Save Image As",
     "description": "Context menu: save-as submenu."
   },
   "menu_svgEmbedded": {
@@ -2000,7 +2000,7 @@
     "description": "Context menu: save as SVG."
   },
   "menu_copyLink": {
-    "message": "Copy Image Link",
+    "message": "Copy Image URL",
     "description": "Context menu: copy the image link."
   },
   "menu_copyImage": {
@@ -2008,7 +2008,7 @@
     "description": "Context menu: copy the image."
   },
   "menu_imageInfo": {
-    "message": "Image Info",
+    "message": "Image Details",
     "description": "Context menu: open image info."
   },
   "menu_more": {
@@ -2016,15 +2016,15 @@
     "description": "Context menu: more submenu."
   },
   "menu_openOriginal": {
-    "message": "Open Original",
+    "message": "Open Original Image",
     "description": "Context menu: open the original image."
   },
   "menu_lens": {
-    "message": "Search Image with Google Lens",
+    "message": "Search with Google Lens",
     "description": "Context menu: Google Lens search."
   },
   "menu_scanPage": {
-    "message": "Scan This Page",
+    "message": "Scan Page for Images",
     "description": "Context menu: scan the page."
   },
   "menu_screenshot": {
@@ -2040,7 +2040,7 @@
     "description": "Context menu: select an area."
   },
   "menu_shotFull": {
-    "message": "Full Page",
+    "message": "Full Page Capture",
     "description": "Context menu: capture the full page."
   },
   "menu_shotElement": {

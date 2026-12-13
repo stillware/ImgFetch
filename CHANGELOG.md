@@ -2,10 +2,16 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.2.1
-Last verified: 2026-12-04
+Applies to: ImgFetch 1.3.0
+Last verified: 2026-12-13
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.3.0] - 2026-12-13
+
+### Changed
+
+- The right-click menu is now one flat ImgFetch menu grouped by separators, with Save Image As as the only submenu. The More and Screenshot submenus are gone: Open Original Image, Search with Google Lens, the four capture actions (Capture Visible Area, Select Area, Capture Element, Full Page Capture), Scan Page for Images and Settings sit directly in the main menu. Save Image As gained an Original format entry that saves the exact source file unchanged. Menu labels were renamed for clarity (Save as to Save Image As, Copy Image Link to Copy Image URL, Image Info to Image Details, Scan This Page to Scan Page for Images, Full Page to Full Page Capture). Add Site Preference and Disable on This Site moved into Settings under Site preferences, where sites can be added, paused and removed. The page (non-image) menu now follows the same order and also offers Settings.
 
 ## [1.2.1] - 2026-12-04
 
@@ -261,6 +267,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 - The release check script runs every test and writes the test report from real output, with no hand-typed counts.
 - All 5 icon sizes are regenerated from the single SVG master, and every silent catch carries a one-line reason.
 
+[1.3.0]: https://github.com/stillware/ImgFetch/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/stillware/ImgFetch/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/stillware/ImgFetch/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/stillware/ImgFetch/compare/v1.1.0...v1.1.1

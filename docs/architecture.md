@@ -2,12 +2,12 @@
 
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
-Applies to: ImgFetch 1.2.1
-Last verified: 2026-12-04
+Applies to: ImgFetch 1.3.0
+Last verified: 2026-12-13
 
 ## Purpose and scope
 
-This document describes the architecture of the ImgFetch extension as shipped in version 1.2.1.
+This document describes the architecture of the ImgFetch extension as shipped in version 1.3.0.
 It covers the runtime components, the message protocol, storage, security boundaries, and performance design.
 It does not cover usage instructions, which live in [the user guide](user-guide.md).
 Permission justifications live in [the permissions document](permissions.md).
@@ -91,7 +91,7 @@ Core modules in detail:
 | `core/svg.js` | Allowlist based SVG sanitizer |
 | `core/bulk-payload.js` | Queue payloads for single and bulk downloads, candidate sanitizing |
 | `core/folders.js` | Download folder resolution for the organize modes |
-| `core/image-url.js` | Best image URL selection for the Copy Image Link action |
+| `core/image-url.js` | Best image URL selection for the Copy Image URL action |
 | `core/scan-state.js` | Scan lifecycle state: idle, scanning, results, error |
 
 ## Diagrams
@@ -111,7 +111,7 @@ flowchart TB
     WebPage((Web page))
     Browser((Browser))
 
-    subgraph System["ImgFetch 1.2.1"]
+    subgraph System["ImgFetch 1.3.0"]
         direction TB
         subgraph DownloadGroup["Download images"]
             Smart(["Smart Download"])

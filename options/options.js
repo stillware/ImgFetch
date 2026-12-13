@@ -1078,7 +1078,7 @@ function wireSidebar() {
   window.addEventListener('hashchange', () => {
     showSection(location.hash.replace('#', ''));
   });
-  // Deep links (e.g. the "Add Site Preference" menu opens #sites).
+  // Deep links (e.g. options.html#sites opens Site preferences).
   const initial = location.hash.replace('#', '');
   showSection(SECTION_IDS.includes(initial) ? initial : 'general');
 }

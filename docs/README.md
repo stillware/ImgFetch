@@ -2,7 +2,7 @@
 
 Index of every ImgFetch document, with reading paths for users, contributors and reviewers.
 
-Applies to: ImgFetch 1.2.1
+Applies to: ImgFetch 1.3.0
 Last verified: 2026-12-10
 
 ## Start here
