@@ -290,7 +290,11 @@ await test('L1: popup thumbs set referrerPolicy before src and block private hos
 await test('L2: view and rename normalize and private-check their URL parameter', () => {
   const view = read('pages/view.js');
   assert.ok(view.includes('normalizeUrl(src, pageUrl'));
-  assert.ok(view.includes('isPrivateNetworkFetchBlocked(normalized, pageUrl)'));
+  assert.ok(view.includes('new URL(normalized)'));
+  assert.ok(view.includes("parsed.protocol === 'http:' || parsed.protocol === 'https:'"));
+  assert.ok(view.includes('!parsed.username && !parsed.password'));
+  assert.ok(view.includes('isPrivateNetworkFetchBlocked(parsed.href, pageUrl)'));
+  assert.ok(view.includes('show(parsed.href, parsed.href)'));
   const rename = read('pages/rename.js');
   assert.ok(rename.includes("import('../core/urls.js')"));
   assert.ok(rename.includes('isPrivateNetworkFetchBlocked(normalized, pageUrl)'));
@@ -353,7 +357,10 @@ await test('L7: autoCollapseQueue coerces and import summary names the changes',
     { theme: 'dark', sitePrefs: { 'example.com': 'disabled' } },
   );
   assert.ok(lines.some((l) => l === 'theme: system -> dark'), lines.join(';'));
-  assert.ok(lines.some((l) => l.startsWith('sitePrefs:') && l.includes('example.com')));
+  const prefLine = lines.find((l) => l.startsWith('sitePrefs:'));
+  assert.ok(prefLine, lines.join(';'));
+  const prefHosts = prefLine.split('site(s): ')[1].split(', ');
+  assert.deepEqual(prefHosts, ['example.com']);
   assert.deepEqual(summarizeSettingsImport({}, {}), []);
   const options = read('options/options.js');
   assert.ok(options.includes('summarizeSettingsImport(settings, imported)'));

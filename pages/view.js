@@ -66,9 +66,15 @@ async function init() {
   // for the page the image came from. A blocked URL is never loaded
   // and never offered as the direct link.
   const normalized = normalizeUrl(src, pageUrl || undefined);
-  if (normalized && /^https?:\/\//i.test(normalized)
-    && !isPrivateNetworkFetchBlocked(normalized, pageUrl)) {
-    show(normalized, normalized);
+  // Re-parse and rebuild from the URL object: only http(s), no
+  // embedded credentials, and the value handed to the DOM is the
+  // parsed URL's own href, never the raw query parameter.
+  let parsed = null;
+  try { parsed = normalized ? new URL(normalized) : null; } catch { parsed = null; }
+  if (parsed && (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+    && !parsed.username && !parsed.password
+    && !isPrivateNetworkFetchBlocked(parsed.href, pageUrl)) {
+    show(parsed.href, parsed.href);
     return;
   }
   if (/^view-\d+-\d{1,10}$/.test(hashId)) {
