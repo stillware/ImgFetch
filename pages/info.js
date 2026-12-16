@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,7 +21,7 @@
  */
 import { parseExif } from '../core/exif.js';
 import { initI18n, t, applyI18n, onLanguageChange } from '../shared/i18n.js';
-import { isPrivateNetworkFetchBlocked, isRedirectBlocked } from '../core/urls.js';
+import { isPrivateNetworkFetchBlocked, isRedirectBlocked, fetchGuardedRedirects, normalizeUrl } from '../core/urls.js';
 
 (() => {
   'use strict';
@@ -41,7 +41,11 @@ import { isPrivateNetworkFetchBlocked, isRedirectBlocked } from '../core/urls.js
   async function fetchHead(url, maxBytes) {
     // B2: the info page fetches with extension privileges, apply the same
     // private-network rule as the worker (with the same-host exception).
-    if (isPrivateNetworkFetchBlocked(url, pageUrl)) return null;
+    // L2-adjacent: normalize first so credential URLs and odd schemes
+    // never reach this privileged fetch.
+    const normalized = normalizeUrl(url, pageUrl || undefined);
+    if (!normalized || !/^https?:\/\//i.test(normalized)) return null;
+    if (isPrivateNetworkFetchBlocked(normalized, pageUrl)) return null;
     // Phase 6 (F-P6-12): the pre-flight check above vets the URL the
     // fetch STARTS at, but fetch() follows redirects silently, so a
     // public URL could bounce the request onto a private address and
@@ -52,9 +56,10 @@ import { isPrivateNetworkFetchBlocked, isRedirectBlocked } from '../core/urls.js
     const timer = setTimeout(() => ctl.abort(), 15000);
     let res;
     try {
-      res = await fetch(url, {
+      // M2: manual redirects, each Location vetted before requesting.
+      res = await fetchGuardedRedirects(fetch, normalized, {
         credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal,
-      });
+      }, pageUrl);
     } catch {
       clearTimeout(timer);
       return null;
@@ -123,12 +128,18 @@ import { isPrivateNetworkFetchBlocked, isRedirectBlocked } from '../core/urls.js
     }
     let info;
     try {
-      ({ info } = await UI.send('GET_IMAGE_INFO', { srcUrl, tabId }));
+      ({ info } = await UI.send('GET_IMAGE_INFO', { srcUrl, tabId, pageUrl }));
     } catch (err) {
       fail(err.message);
       return;
     }
-    $('preview').src = info.url;
+    // Preview loads from the image host: no referrer, and never a
+    // private-network or credential URL unless it is the page's own host.
+    $('preview').referrerPolicy = 'no-referrer';
+    const previewUrl = normalizeUrl(info.url, pageUrl || undefined);
+    if (previewUrl && !isPrivateNetworkFetchBlocked(previewUrl, pageUrl)) {
+      $('preview').src = previewUrl;
+    }
     $('preview').alt = info.alt || t('preview_imagePreview');
     $('link').value = info.url;
 
@@ -202,11 +213,14 @@ import { isPrivateNetworkFetchBlocked, isRedirectBlocked } from '../core/urls.js
     $('btnJpg').addEventListener('click', dl('smart', 'jpg'));
     $('btnWebp').addEventListener('click', dl('smart', 'webp'));
     $('btnAvif').addEventListener('click', dl('smart', 'avif'));
-    $('btnOpen').addEventListener('click', () => {
-      if (/^https?:\/\//i.test(info.url)) {
-        chrome.tabs.create({ url: info.url });
-      } else {
-        UI.toast(t('info_cannotOpenTab'));
+    $('btnOpen').addEventListener('click', async () => {
+      // The worker opens the new tab: it handles download-forcing
+      // servers (Content-Disposition), blob:/data: images and clear
+      // failure messages, none of which a bare tabs.create here could.
+      try {
+        await UI.send('OPEN_ORIGINAL', { srcUrl: info.url, pageUrl, tabId });
+      } catch (err) {
+        UI.toast(err.message || t('info_cannotOpenTab'));
       }
     });
     $('btnCopy').addEventListener('click', async () => {

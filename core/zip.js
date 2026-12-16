@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -68,7 +68,15 @@ export function safeZipName(name) {
     .replace(/^\.+/, '')
     .replace(/\.+$/, ''), 120)
     .trim();
-  return base || 'file';
+  if (!base) return 'file';
+  // L6: Windows reserved device names are illegal entry names even
+  // with an extension (CON.png, NUL, COM1.jpg fail or vanish on
+  // extract). Prefix like core/filenames.js sanitizeSegment does.
+  const stem = base.split('.')[0];
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9]|conin\$|conout\$)$/i.test(stem)) {
+    return truncateNoLoneSurrogate(`_${base}`, 120);
+  }
+  return base;
 }
 
 function utf8Bytes(str) {

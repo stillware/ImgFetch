@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -52,6 +52,7 @@ export const MESSAGE_TYPES = new Set([
   'GET_CAPTURE',
   'GET_CAPTURE_PROGRESS',
   'GET_IMAGE_INFO',
+  'OPEN_ORIGINAL', // info page / popup -> open image in a new tab (never download)
   'OPEN_OPTIONS',
   'GET_FORMAT_SUPPORT',
   'DOWNLOAD_ZIP',
@@ -82,7 +83,8 @@ const STRING_FIELDS = {
   SAVE_SETTINGS: [],
   GET_CAPTURE: ['id'],
   GET_CAPTURE_PROGRESS: [],
-  GET_IMAGE_INFO: ['srcUrl', 'tabId'],
+  GET_IMAGE_INFO: ['srcUrl', 'tabId', 'pageUrl'],
+  OPEN_ORIGINAL: ['srcUrl', 'pageUrl', 'tabId'],
   CAPTURE_AREA: [],
   CAPTURE_PROGRESS: ['phase'],
   CAPTURE_VISIBLE: [],
@@ -170,16 +172,58 @@ function isValidCaptureProgress(msg) {
 
 /**
  * Classify the sender. Extension pages (popup, options, capture, info) always
- * have a chrome-extension:// URL, even when they are open in a tab, in which
- * case sender.tab is also set. Content scripts have the page's http(s) URL.
- * Checking the URL scheme first is what keeps settings/capture working.
+ * have an extension URL (chrome-extension:// on Chromium,
+ * moz-extension:// on Firefox), even when they are open in a tab, in
+ * which case sender.tab is also set. Content scripts have the page's
+ * http(s) URL. Checking the URL scheme first is what keeps
+ * settings/capture working.
  * Fail-closed: anything unrecognized is 'unknown', never 'extension' (M6).
+ *
+ * M4: when the caller passes its own runtime id, identity is verified,
+ * not just the scheme. On Chromium the URL host IS the runtime id, so
+ * the host must equal it. On Firefox the moz-extension:// host is a
+ * per-install UUID that never equals the gecko runtime id, so there
+ * sender.id (set by the browser, unforgeable by pages) must equal it.
+ * Callers that omit the id keep the scheme-only legacy behaviour;
+ * production callers always pass chrome.runtime.id, and the worker
+ * router additionally requires sender.id === chrome.runtime.id.
  */
-export function senderKind(sender) {
+export function senderKind(sender, runtimeId) {
   const url = (sender && sender.url) || '';
-  if (url.startsWith('chrome-extension://')) return 'extension';
+  let parsed = null;
+  try {
+    parsed = new URL(url);
+  } catch {
+    parsed = null;
+  }
+  if (parsed && (parsed.protocol === 'chrome-extension:'
+    || parsed.protocol === 'moz-extension:')) {
+    if (runtimeId) {
+      if (parsed.protocol === 'chrome-extension:') {
+        if (parsed.hostname !== String(runtimeId)) return 'unknown';
+      } else if (!sender || sender.id !== runtimeId) {
+        return 'unknown';
+      }
+    }
+    return 'extension';
+  }
   if (sender && sender.tab && typeof sender.tab.id === 'number') return 'content';
   return 'unknown';
+}
+
+/**
+ * L4: may this sender drive a broadcast listener (popup, options, the
+ * worker NOTICE rebroadcast)? Broadcasts were checked only by
+ * sender.id, which content scripts share, so a page could spoof
+ * NOTICE/QUEUE_UPDATE/HISTORY_THUMB toasts and state. Only extension
+ * senders may broadcast, except SCAN_PROGRESS, which legitimately
+ * arrives from the content scanner (and from the worker).
+ */
+export function isTrustedBroadcastSender(sender, runtimeId, msgType) {
+  if (!sender || (runtimeId && sender.id !== runtimeId)) return false;
+  const kind = senderKind(sender, runtimeId);
+  if (kind === 'extension') return true;
+  return msgType === 'SCAN_PROGRESS' && kind === 'content';
 }
 
 /**
@@ -218,6 +262,7 @@ export const SENDER_RULES = {
   GET_CAPTURE_PROGRESS: ['extension'],
   CAPTURE_PROGRESS: ['extension'],
   GET_IMAGE_INFO: ['extension'],
+  OPEN_ORIGINAL: ['extension'],
   OPEN_OPTIONS: ['extension'],
   GET_FORMAT_SUPPORT: ['extension'],
   RESOLVE_BLOB: ['extension'],
@@ -227,17 +272,19 @@ export const SENDER_RULES = {
 
 /**
  * Capture record ids are minted by the worker as
- * `cap-<epochMs>-<random below 1e6>` (makeCaptureId) and group ids as
- * `grp-<epochMs>-<random below 1e6>`. Anything else is not an id this
- * extension issued and must never reach the storage layer.
+ * `cap-<epochMs>-<crypto random>` (makeCaptureId, L9) and group ids as
+ * `grp-<epochMs>-<crypto random>`. The suffix is a 32-bit value (up to
+ * 10 digits); ids minted by older builds (below 1e6) still match.
+ * Anything else is not an id this extension issued and must never
+ * reach the storage layer.
  */
 export function isValidCaptureId(v) {
-  return typeof v === 'string' && /^cap-\d{10,16}-\d{1,6}$/.test(v);
+  return typeof v === 'string' && /^cap-\d{10,16}-\d{1,10}$/.test(v);
 }
 
 /** Group-id counterpart of isValidCaptureId (same minting shape). */
 export function isValidCaptureGroupId(v) {
-  return typeof v === 'string' && /^grp-\d{10,16}-\d{1,6}$/.test(v);
+  return typeof v === 'string' && /^grp-\d{10,16}-\d{1,10}$/.test(v);
 }
 
 /** True when v is 'auto' or one of the 21 supported locale codes. */

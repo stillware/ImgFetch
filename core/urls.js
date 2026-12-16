@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -118,7 +118,15 @@ export function getExtensionFromUrl(raw, base) {
   const normalized = normalizeUrl(raw, base);
   if (!normalized || normalized.startsWith('data:')) {
     const m = /^data:image\/([a-z0-9+.-]+)/i.exec(raw || '');
-    return m ? m[1].toLowerCase().replace('jpeg', 'jpg') : '';
+    if (!m) return '';
+    const subtype = m[1].toLowerCase();
+    // H1: svg+xml is the SVG MIME subtype, not an extension. Returning
+    // it verbatim meant targetExt never equalled 'svg', so data:/inline
+    // SVG payloads skipped sanitization entirely.
+    if (subtype === 'svg+xml') return 'svg';
+    if (subtype === 'jpeg') return 'jpg';
+    if (subtype === 'x-icon' || subtype === 'vnd.microsoft.icon') return 'ico';
+    return IMAGE_EXTENSIONS.has(subtype) ? subtype : '';
   }
   try {
     const path = new URL(normalized).pathname;
@@ -383,6 +391,70 @@ export function isRedirectBlocked(finalUrl, pageUrl) {
   if (typeof finalUrl !== 'string' || !finalUrl) return false;
   if (!/^https?:\/\//i.test(finalUrl)) return false;
   return isPrivateNetworkFetchBlocked(finalUrl, pageUrl);
+}
+
+/**
+ * M2: fetch with redirect:'manual' and per-hop Location validation.
+ * The post-hoc final-URL re-check (isRedirectBlocked) runs only after
+ * the browser has already issued the request to the redirect target,
+ * so a public URL bouncing to 127.0.0.1 still reached loopback before
+ * anyone could refuse the body. Here every hop is vetted BEFORE it is
+ * requested: http(s) only, no embedded credentials, and the same
+ * private-network rule (with the same-host page exception) as the
+ * initial URL. Credentials are downgraded to 'omit' on a cross-origin
+ * hop, matching what browsers do on automatic redirects, so a
+ * same-origin credentialed fetch can never carry cookies to a
+ * redirect target on another origin. Throws Error('blocked-redirect')
+ * for a refused hop and Error('too-many-redirects') past the hop cap;
+ * a fetcher that ignores redirect:'manual' and lands on a blocked
+ * final URL is refused too. The fetcher is injected so this is
+ * unit-testable and so callers keep their own timeout signal/headers.
+ */
+export async function fetchGuardedRedirects(fetcher, url, init = {}, pageUrl = '', maxRedirects = 5) {
+  if (typeof fetcher !== 'function') throw new Error('no-fetcher');
+  let current = String(url || '');
+  if (!/^https?:\/\//i.test(current)) throw new Error('bad-url');
+  if (isPrivateNetworkFetchBlocked(current, pageUrl)) {
+    throw new Error('blocked-redirect');
+  }
+  let method = String(init.method || 'GET').toUpperCase();
+  let credentials = init.credentials;
+  for (let hop = 0; ; hop += 1) {
+    const res = await fetcher(current, { ...init, method, credentials, redirect: 'manual' });
+    const status = res && Number(res.status);
+    const isRedirect = status === 301 || status === 302 || status === 303
+      || status === 307 || status === 308;
+    if (!isRedirect) {
+      // A stub or a browser that followed anyway: never hand back a
+      // body that landed on a blocked address.
+      if (res && typeof res.url === 'string' && res.url
+        && isRedirectBlocked(res.url, pageUrl)) {
+        try { if (res.body && res.body.cancel) await res.body.cancel(); } catch { /* closed */ }
+        throw new Error('blocked-redirect');
+      }
+      return res;
+    }
+    const location = res.headers && typeof res.headers.get === 'function'
+      ? res.headers.get('location') : null;
+    try { if (res.body && res.body.cancel) await res.body.cancel(); } catch { /* closed */ }
+    if (!location || hop >= maxRedirects) {
+      throw new Error(hop >= maxRedirects ? 'too-many-redirects' : 'blocked-redirect');
+    }
+    let next;
+    try {
+      next = new URL(location, current);
+    } catch {
+      throw new Error('blocked-redirect');
+    }
+    if ((next.protocol !== 'http:' && next.protocol !== 'https:')
+      || next.username || next.password
+      || isPrivateNetworkFetchBlocked(next.toString(), pageUrl)) {
+      throw new Error('blocked-redirect');
+    }
+    if (next.origin !== new URL(current).origin) credentials = 'omit';
+    if (status === 303 && method !== 'GET' && method !== 'HEAD') method = 'GET';
+    current = next.toString();
+  }
 }
 
 /**

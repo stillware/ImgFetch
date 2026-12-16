@@ -1,24 +1,19 @@
 <!--
-ImgFetch - smart image downloader
-Copyright (C) 2026 ImgFetch Developer
+Lucide icon sprite, bundled for ImgFetch.
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+The icons in this file come from Lucide. They are not Stillware
+work, and ImgFetch's GNU General Public License does not cover
+them. They are used under the ISC License, and a few of them are
+derived from the Feather project and carry MIT terms instead.
+See LUCIDE-ISC.txt in this folder for the full licence texts and
+the copyright notices that apply to the icons.
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-Icons: Lucide (ISC License), see LUCIDE-ISC.txt. One icon family,
-outline style, 1.75 px stroke set by CSS on the use element.
+One icon family, outline style, 1.75 px stroke set by CSS on the
+use element.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="display:none" aria-hidden="true">
+  <title>Lucide icon sprite</title>
+  <desc>Interface icons from Lucide, used under the ISC License (see LUCIDE-ISC.txt), bundled as a sprite for ImgFetch.</desc>
 <symbol id="alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
   <path d="M12 9v4" />
   <path d="M12 17h.01" /></symbol>

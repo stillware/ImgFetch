@@ -2,10 +2,43 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.4.0] - 2026-12-16
+
+### Added
+
+- A Website section in Settings, with links to the official website, the user guide and the release notes.
+- A Sponsor entry in the Settings sidebar, marked Coming soon. It is disabled for now and does not open a payment page.
+
+### Changed
+
+- The scan results popup is redesigned: the toolbar and filters stay in view at the top while you scroll the results, and the action bar stays in view at the bottom, so filtering, selecting and downloading never need a scroll back. The results grid gets more room, and the download count is shown in the popup.
+- Scanning filters out small and interface images more reliably, so logos, icons and other page furniture are less likely to crowd the results grid.
+- The scan animation is polished, so progress while a page is being scanned reads more clearly.
+
+### Fixed
+
+- Download history thumbnails display correctly again in the popup and in Settings. Previews are stored in IndexedDB with the history record. When a preview request is refused for an image on the same site as the page it came from, it is retried once with that site's cookies; images from other sites never receive cookies.
+- The Select Area and Scan shortcuts now show a clear message on restricted pages where the browser blocks ImgFetch, instead of appearing to do nothing.
+- Open Original is more reliable, opening the original image in a new tab in more cases.
+- The last Welcome step now says "Four quick choices", which is how many controls it shows. It said five before. The wording is corrected in every language.
+
+### Security
+
+- A deep security pass over the download, fetch and messaging paths. SVG files are cleaned before saving, and if cleaning fails the download stops instead of saving the raw file. Links and images inside an SVG are checked too, so a saved SVG cannot quietly point at a private network address.
+- Every redirect is checked before it is followed, not after. A redirect to a private address or to an address with embedded credentials is refused before the request is made, and cookies are dropped when a redirect crosses to another site. The smarter candidate URLs ImgFetch finds for an image go through the same private-network check as the original address.
+- The extension pages run under a tighter content security policy, broadcast messages from content scripts are no longer trusted as extension messages, popup thumbnails refuse private hosts, and internal ids are generated with the browser's cryptographic random source. Importing settings now shows what will change before anything is applied.
+- These fixes come with their own regression tests (`tests/test-deep-security.mjs`, 25 checks), and the static security checker now runs 46 checks.
+
+### Performance
+
+- The store package is smaller. The 512 px icon and the canonical hero artwork no longer ship in the zip (the icon stays in the repository for store listings, and the hero art is already inlined in the popup), locale files ship without their translator notes, and the shipped icons are recompressed without changing a pixel.
+- The popup opens lighter: the history code loads the first time History is opened instead of on every popup open, and the English locale file is fetched once instead of twice.
+- Large result grids build fewer tiles up front and keep appending as you scroll, the scanner walks the page once instead of repeatedly, and the offscreen document now closes itself after 30 seconds idle instead of lingering until the next job.
 
 ## [1.3.0] - 2026-12-13
 
@@ -267,6 +300,9 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 - The release check script runs every test and writes the test report from real output, with no hand-typed counts.
 - All 5 icon sizes are regenerated from the single SVG master, and every silent catch carries a one-line reason.
 
+Copyright (C) 2026 Stillware. ImgFetch is distributed under the GNU General Public License v3 or later; see [LICENSE](LICENSE).
+
+[1.4.0]: https://github.com/stillware/ImgFetch/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/stillware/ImgFetch/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/stillware/ImgFetch/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/stillware/ImgFetch/compare/v1.1.1...v1.2.0

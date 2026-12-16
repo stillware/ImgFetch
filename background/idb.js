@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,7 +26,12 @@
  */
 
 const DB_NAME = 'imgfetch';
-const DB_VERSION = 1;
+// v2 adds 'historyThumbs' (1.4.0): one small thumbnail per history
+// record, keyed by record id, with a byAt index for retention
+// pruning. Thumbnails used to ride inside the chrome.storage.local
+// history list as base64 data URLs, so every history write rewrote
+// megabytes of previews; IndexedDB keeps them out of that list.
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -38,6 +43,10 @@ function openDb() {
       const db = req.result;
       if (!db.objectStoreNames.contains('captures')) {
         db.createObjectStore('captures', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('historyThumbs')) {
+        const thumbs = db.createObjectStore('historyThumbs', { keyPath: 'id' });
+        thumbs.createIndex('byAt', 'at', { unique: false });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -104,5 +113,9 @@ export const idb = {
    */
   keys(storeName) {
     return tx(storeName, 'readonly', (store) => promisify(store.getAllKeys()));
+  },
+  /** Remove every record in a store (Clear history). */
+  clear(storeName) {
+    return tx(storeName, 'readwrite', (store) => promisify(store.clear()));
   },
 };

@@ -2,8 +2,10 @@
 
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
+
+## Install
 
 ### Install in Chrome
 
@@ -20,7 +22,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.  
-*Note: The current live listing serves version **1.3.0**.*
+*Note: The current live listing serves version **1.4.0**.*
 
 There is no sign-in and no account. Everything runs on your device. See [Permissions](permissions.md) for what each permission is for.
 
@@ -35,7 +37,7 @@ The Home button returns to the dashboard and clears the current selection. It ne
 
 On first install ImgFetch opens a four-step Welcome page: "Welcome to ImgFetch", "Right-click any image", "Scan pages & capture screens", and "Make it yours".
 Step 2 describes the right-click menu: download an image as shown, in best quality (Smart Download), or as the original, and convert it to PNG, JPG, WebP, AVIF, GIF, SVG or BMP.
-Step 4 offers four choices: open the editor after screenshots, what happens when downloads finish, a subfolder to save into, and asking for a file name before single downloads, plus an "Open full settings" link. The step says "Five quick choices" on screen, but only four controls are shown.
+Step 4 offers four choices: open the editor after screenshots, what happens when downloads finish, a subfolder to save into, and asking for a file name before single downloads, plus an "Open full settings" link.
 
 ## Save a single image
 
@@ -67,7 +69,9 @@ Downloads go to the browser Downloads folder, organized by your Folders settings
 
 The results open with three summary cards. Images found counts every image you could see or save, Ready to save counts the images shown in the grid, and Small or duplicate counts the ones dropped as too small or as duplicates, so the three cards always add up. Interface assets, such as logos and icons, are hidden by design and never counted in the cards; the note under the cards says how many were hidden.
 
-Scanning only works on normal http and https pages. The browser blocks extensions on internal pages, store pages, and the PDF viewer.
+The toolbar and filters stay in view at the top of the results while you scroll, and the action bar stays in view at the bottom, with more room for the results grid and the download count shown. Small and interface images, such as logos and icons, are filtered out more reliably.
+
+Scanning only works on normal http and https pages. The browser blocks extensions on internal pages, store pages, and the PDF viewer. The Scan and Select Area shortcuts show a clear message on those restricted pages instead of appearing to do nothing.
 
 ## Quality and formats
 
@@ -206,6 +210,7 @@ Discard closes the editor without saving. If the exported image is too large for
 
 Click the clock icon in the popup to open History. Entries are grouped by day, and you can clear the history at any time.
 Finished downloads in the queue can also be revealed in the file manager. History holds at most 200 records.
+Each record can keep a small preview image, stored in IndexedDB on your device. For a direct web download the preview is made by requesting the image once more after the download; if the site refuses that request and the image came from the same site as the page, ImgFetch retries once with that site's cookies. Images from other sites never receive cookies, and turning thumbnails off stops these requests.
 Turn history off, or change how long it is kept, under Settings, Download History. The default retention is 30 days.
 
 ## Settings
@@ -246,7 +251,7 @@ The table lists every option, its section, and its default value.
 
 The Shortcuts section shows your current key bindings with a link to the browser shortcut settings.
 Backup and Reset can export and import settings as JSON and can reset everything, after asking first.
-About shows the version and the permissions in plain language. Privacy explains what is stored and what is never collected; see also [Privacy](../PRIVACY.md).
+About shows the version and the permissions in plain language. Privacy explains what is stored and what is never collected; see also [Privacy](../PRIVACY.md). The Website section links to the official website, the user guide and the release notes. The Sponsor entry in the sidebar is marked Coming soon and is disabled; it does not open a payment page yet.
 
 ## Languages
 
@@ -299,3 +304,5 @@ Editor shortcuts:
 | Capture parts disappear | Stored captures expire after 1 hour and at most 60 records are kept. | Save or copy parts soon after capture. |
 | Downloads land in an unexpected folder or name | Folder mode, subfolder, or file name settings differ from what you expect. | Check Settings, Folders and File Names. Every save lands inside the Downloads folder. |
 | ImgFetch does nothing on one site | The site is set to Paused in Site Preferences. | Re-enable it in Settings, Site Preferences. |
+
+Copyright (C) 2026 Stillware.

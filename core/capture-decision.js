@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,9 +26,16 @@
  * (chrome://, edge://, the web stores) tab.url is often empty/undefined
  * without the tabs permission, and the old code treated an empty URL as
  * "not a web page" and silently captured a DIFFERENT tab. Here an empty
- * URL changes nothing: injection is attempted, its failure is the
- * fallback signal, and the visible capture always targets the real
- * active tab of the current window.
+ * URL changes nothing: injection is attempted and its failure is the
+ * signal that the requested mode cannot run on this page.
+ *
+ * 1.4.0: a failed injection must NOT silently substitute a visible-area
+ * capture for the area/element/full capture the user asked for (the
+ * notice was a popup toast, invisible when the request came from a
+ * keyboard shortcut, so it looked like the shortcut captured the whole
+ * window). Callers pass { allowVisibleFallback: false } and get a
+ * 'refuse' step with a clear error instead. The fallback steps remain
+ * only for callers that explicitly opt in; the worker never does.
  */
 
 export const CAPTURE_MODES = ['visible', 'area', 'element', 'full'];
@@ -45,6 +52,9 @@ export function modeNeedsInjection(mode) {
  * @param {string} requested 'visible' | 'area' | 'element' | 'full'
  * @param {{injection: ('ok'|'failed'|null), visible: ('ok'|'failed'|null)}} outcomes
  *   null = not attempted yet.
+ * @param {{allowVisibleFallback?: boolean}} [options] pass false to
+ *   refuse instead of substituting a visible capture when injection
+ *   fails (the worker always does; see the header note).
  * @returns one of:
  *   { step: 'inject' }            try script injection into the active tab
  *   { step: 'capture-visible' }   capture the visible area of the active tab
@@ -55,7 +65,7 @@ export function modeNeedsInjection(mode) {
  *                                 failed; the worker shows the notice
  *   { step: 'refuse', errorKey }  nothing capturable; the worker shows the error
  */
-export function decideCaptureStep(requested, outcomes) {
+export function decideCaptureStep(requested, outcomes, options) {
   const mode = CAPTURE_MODES.includes(requested) ? requested : 'visible';
   const inj = outcomes ? outcomes.injection : null;
   const vis = outcomes ? outcomes.visible : null;
@@ -69,8 +79,16 @@ export function decideCaptureStep(requested, outcomes) {
   if (inj !== 'ok' && inj !== 'failed') return { step: 'inject' };
   if (inj === 'ok') return { step: 'proceed', mode };
 
-  // Injection failed: restricted page (or an empty URL on one). Fall back
-  // to a visible-area capture of the SAME active tab, never another tab.
+  // Injection failed: restricted page (or an empty URL on one). Unless
+  // the caller explicitly opted into the legacy fallback, refuse with a
+  // clear error: capturing the visible area instead of the requested
+  // area/element/full page is a different action than the user asked
+  // for, and must never happen silently (1.4.0).
+  if (!options || options.allowVisibleFallback !== true) {
+    return { step: 'refuse', errorKey: 'cap_captureRefused', noticeVars: { mode } };
+  }
+  // Legacy opt-in fallback: visible area of the SAME active tab, never
+  // another tab.
   if (vis === 'ok') {
     return {
       step: 'fallback-done',

@@ -2,7 +2,7 @@
 
 ImgFetch is free and open source software under the GNU GPL v3 or later. The license covers the source code. It does not grant any right to use the project's name or logo.
 
-"ImgFetch", the ImgFetch logo and the extension icons (together, the ImgFetch brand) identify the official project and its official releases. They belong to the ImgFetch Developer.
+"ImgFetch", the ImgFetch logo and the extension icons (together, the ImgFetch brand) identify the official project and its official releases. They belong to Stillware.
 
 ## You may
 
@@ -24,3 +24,5 @@ If you publish a fork, give it a clearly different name, its own logo and icons,
 - Chrome Web Store: not published yet. It will be listed here when it is.
 
 Anything else using the ImgFetch name is not official. To report one, open an issue on GitHub.
+
+Copyright (C) 2026 Stillware.

@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -325,19 +325,24 @@
   // Production keeps it off: only console.debug, never console.log.
   const SCAN_DEBUG = false;
 
-  const UI_CLASS_RE = /(^|[-_])(icon|icons|sprite|sprites|logo|badge|badges|favicon|emoji|avatar)([-_]|$)/i;
+  const UI_CLASS_RE = /(^|[-_])(icon|icons|sprite|sprites|logo|badge|badges|favicon|emoji|avatar|glyph|chevron|caret|spinner|loader|placeholder|toolbar|breadcrumb|pagination|profile)([-_]|$)/i;
   const UI_URL_RE = /(^|[/_?#.-])(icon|icons|sprite|sprites|logo|emoji|badge|badges|avatar|favicon)([/_?#.-]|$)/i;
   const TRACKING_URL_RE = /(^|[/_?#.-])(pixel|beacon|tracking|spacer|blank|1x1|clear\.gif|dot\.gif)([/_?#.-]|$)/i;
   const CONTENT_URL_RE = /(^|[/_?#.-])(photo|photos|image|images|img|media|upload|uploads|content|picture|pictures|full|large|original|hero|banner)([/_?#.-]|$)/i;
-  const UI_CONTAINER_SEL = 'header,nav,footer,[role="banner"],[role="navigation"],[role="contentinfo"],[role="search"]';
+  const UI_CONTAINER_SEL = 'header,nav,footer,[role="banner"],[role="navigation"],[role="contentinfo"],[role="search"],[role="toolbar"],[role="menu"],[role="menubar"],[role="tablist"],[role="tree"],[role="listbox"]';
   const CONTENT_CONTAINER_SEL = 'main,article,figure,[role="main"]';
 
   function uiClassHit(el) {
     // Tested separately: a trailing join space would break the $ anchor
-    // (class="avatar" must match).
+    // (class="avatar" must match). CamelCase names (avatarImage,
+    // siteLogo, iconButton) are split first so their interface token
+    // is seen too; they used to slip past the [-_] boundaries (1.4.0).
+    const splitCamel = (v) => String(v || '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2');
     try {
-      const cls = el.getAttribute('class') || '';
-      const id = el.getAttribute('id') || '';
+      const cls = splitCamel(el.getAttribute('class'));
+      const id = splitCamel(el.getAttribute('id'));
       return UI_CLASS_RE.test(cls) || UI_CLASS_RE.test(id);
     } catch {
       return false;
@@ -436,18 +441,111 @@
     if (CONTENT_URL_RE.test(url)) add(1, 'content-url');
     if (UI_URL_RE.test(url)) add(-2, 'ui-url');
 
+    // --- 1.4.0 interface signals the score used to miss ---
+    // Decorative by the page's own declaration: aria-hidden, or a
+    // presentation/none role. Small ones are interface chrome; a large
+    // aria-hidden image can be a carousel duplicate of real content,
+    // so it is only penalised, not excluded.
+    if (c.el) {
+      try {
+        const role = String(c.el.getAttribute('role') || '').toLowerCase();
+        const decorative = role === 'presentation' || role === 'none'
+          || !!c.el.closest('[aria-hidden="true"]');
+        if (decorative) add(longest <= 96 ? -6 : -2, 'decorative');
+        // A small image inside a link/tab/menu item with no meaningful
+        // alt text is a control glyph, not content. A linked product
+        // thumbnail describes itself in alt and is untouched, as is
+        // anything over 64px.
+        if (longest > 0 && longest <= 64 && !(c.alt && c.alt.trim().length > 2)
+          && c.el.closest('a,[role="link"],[role="tab"],[role="menuitem"],[role="option"]')) {
+          add(-3, 'small-in-control');
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    // Small CSS backgrounds are sprites/icons/textures, not content
+    // photos (a genuine hero background is far larger than 64px).
+    if (c.kind === 'background' && longest > 0 && longest <= 64) add(-4, 'small-background');
+    // Tiny in BOTH natural and rendered size: emoji, glyphs, spacers.
+    // A genuine small photo usually has a larger natural size behind
+    // its thumbnail, and that case is untouched.
+    if (nLongest > 0 && nLongest < 48 && longest > 0 && longest < 64) add(-3, 'tiny-natural');
+    // Thin strips (dividers, rules, banner slivers), never panoramas:
+    // those are tall enough in absolute terms.
+    if (rw > 0 && rh > 0 && Math.min(rw, rh) <= 20 && longest <= 800
+      && Math.max(rw, rh) / Math.min(rw, rh) >= 10) {
+      add(-10, 'thin-strip');
+    }
+
     // --- repetition: the same asset stamped across the page is UI chrome ---
-    const occ = occurrences.get(url.toLowerCase()) || 1;
+    // scanPage passes the count it already keyed during collection
+    // (occurrenceCount); direct callers may still pass the map, whose
+    // lookup lowercases the URL (a large copy for data: URLs).
+    const occ = (typeof c.occurrenceCount === 'number'
+      ? c.occurrenceCount
+      : occurrences.get(url.toLowerCase())) || 1;
     if (occ >= 6) add(-4, `repeated-x${occ}`);
     else if (occ >= 3) add(-2, `repeated-x${occ}`);
 
-    return { score: s, keep: s >= 0, reasons };
+    // Keep threshold: a small image (<=64px rendered) needs a clearly
+    // positive score, not merely a non-negative one. Boundary cases
+    // like a 40px comment avatar inside <main> (score 0) are interface
+    // assets; a genuine small photo with real content signals scores
+    // 2+ and stays. opts.keepSmall (the user explicitly asking for
+    // small images) restores the plain threshold; hard excludes above
+    // (tracking pixels, hidden, favicons, form buttons) still apply.
+    const keepSmall = !!(c.keepSmall || (arguments[2] && arguments[2].keepSmall));
+    const keep = s >= 0 && (keepSmall || longest <= 0 || longest > 64 || s >= 2);
+    return { score: s, keep, reasons };
+  }
+
+  /**
+   * M1: probing is an extension-initiated request, so a candidate on
+   * a private-network host is never probed unless the page itself is
+   * on that same host. Compact local copy of the core/urls.js rule
+   * (content scripts cannot import); the worker re-checks every
+   * returned candidate with the canonical guard regardless.
+   */
+  function isPrivateProbeUrl(url) {
+    let u;
+    try {
+      u = new URL(url, location.href);
+    } catch {
+      return true;
+    }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    if (u.username || u.password) return true;
+    const h = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (h === location.hostname.toLowerCase()) return false;
+    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')
+      || h.endsWith('.internal') || h.endsWith('.lan')
+      || h.endsWith('.home.arpa')) return true;
+    const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(h);
+    if (v4) {
+      const a = Number(v4[1]);
+      const b = Number(v4[2]);
+      return a === 10 || a === 127 || a === 0
+        || (a === 172 && b >= 16 && b <= 31)
+        || (a === 192 && b === 168)
+        || (a === 169 && b === 254)
+        || (a === 100 && b >= 64 && b <= 127);
+    }
+    if (h.startsWith('[')) {
+      const inner = h.slice(1, -1);
+      return inner === '::1' || inner === '::'
+        || /^f[cd][0-9a-f]{2}:/.test(inner)
+        || /^fe[89ab][0-9a-f]:/.test(inner)
+        || /^::ffff:(?:10|127|0|192\.168|169\.254)\./.test(inner);
+    }
+    return !h.includes('.');
   }
 
   /** Load a URL as an image to measure it. Never throws. */
   const lastProbeByHost = new Map();
   const PROBE_HOST_GAP_MS = 150; // M4: per-host throttle, don't hammer one server
   function probe(url, timeoutMs) {
+    if (isPrivateProbeUrl(url)) return Promise.resolve(null); // M1
     return new Promise((resolve) => {
       let done = false;
       const finish = (result) => {
@@ -676,6 +774,7 @@
     const opts = options || {};
     const includeBackgrounds = opts.includeBackgrounds !== false;
     const minLongest = Number(opts.minLongest) || 0;
+    const keepSmall = !!opts.keepSmall;
     const images = [];
     const seen = new Set();
     const raw = []; // phase 1: unscored candidates { record, el, kind, naturalW, naturalH }
@@ -688,7 +787,14 @@
     let droppedByRelevance = 0;
     let deduped = 0;
 
+    // Perf: progress at most every 100 ms. Chunk emits on a large page
+    // otherwise fire dozens of runtime messages, each repainting the
+    // popup progress bar; SCAN_DONE still follows the final chunk.
+    let lastEmitAt = 0;
     const emit = (done, total) => {
+      const now = Date.now();
+      if (now - lastEmitAt < 100) return;
+      lastEmitAt = now;
       try {
         chrome.runtime.sendMessage({ type: 'SCAN_PROGRESS', done, total });
       } catch {
@@ -698,9 +804,19 @@
 
     // Phase 1: collect every candidate with its element for scoring.
     // Exact-URL dedup happens here (src+srcset+lazy of one element).
+    // Repetition counts EVERY sighting, including exact duplicates:
+    // counting only the deduped raw list made every count 1 and the
+    // repetition penalty in relevanceOf unreachable (1.4.0).
+    const occurrenceCounts = new Map();
     const collectRaw = (record, el, kind, naturalW, naturalH, fromLazy) => {
-      const key = (record.src || '').toLowerCase();
+      // Perf: lowercasing a data: URL copies up to 500 KB per candidate
+      // (and base64 is case-sensitive, so folding could merge distinct
+      // images). data: URLs dedupe on the exact string; http(s) URLs
+      // keep the case-insensitive key.
+      const srcKey = record.src || '';
+      const key = srcKey.startsWith('data:') ? srcKey : srcKey.toLowerCase();
       if (!key) return;
+      occurrenceCounts.set(key, (occurrenceCounts.get(key) || 0) + 1);
       if (seen.has(key)) {
         // D5: exact-URL duplicates were dropped silently, so the results
         // summary could never report them. Count each one here; the
@@ -742,8 +858,16 @@
     }
     const pageTitle = document.title || '';
 
+    // Perf: one deep traversal for the whole scan. Each queryAllDeep
+    // call re-walks the full DOM (plus a querySelectorAll('*') shadow
+    // host sweep), and the scan used seven of them. Partitions of the
+    // single list keep the same relative order per category; the scan
+    // also sees one consistent DOM snapshot across its phases.
+    const allEls = queryAllDeep('*');
+    const elsByTag = (tag) => allEls.filter((el) => el.tagName === tag);
+
     // 1) <img> elements (including open shadow DOM)
-    const imgs = queryAllDeep('img');
+    const imgs = elsByTag('IMG');
     for (let i = 0; i < imgs.length; i += 100) {
       for (const el of imgs.slice(i, i + 100)) {
         try {
@@ -803,7 +927,7 @@
 
     // 1b) <video> posters, GIF-heavy sites (Giphy, Tenor) serve animated
     // cards as <video>; the poster is the downloadable still/GIF preview.
-    const videos = queryAllDeep('video');
+    const videos = elsByTag('VIDEO');
     for (const el of videos) {
       try {
         const poster = absUrl(el.getAttribute('poster'));
@@ -829,7 +953,7 @@
 
     // 2) CSS background images (chunked, capped for very large pages)
     if (includeBackgrounds) {
-      const all = queryAllDeep('*');
+      const all = allEls;
       const total = Math.min(all.length, 20000);
       const bgUrlRe = /url\(\s*(['"]?)(.*?)\1\s*\)/g;
       for (let i = 0; i < total; i += 400) {
@@ -838,12 +962,18 @@
           if (el instanceof HTMLImageElement) continue;
           let bg = '';
           try {
-            if (!isVisible(el)) continue;
             bg = getComputedStyle(el).backgroundImage || '';
           } catch {
             continue;
           }
           if (!bg || bg === 'none' || bg.indexOf('url(') === -1) continue;
+          // Perf: the rect (layout) read happens only for elements that
+          // actually carry a background image, not for every element.
+          try {
+            if (!isVisible(el)) continue;
+          } catch {
+            continue;
+          }
           let m;
           bgUrlRe.lastIndex = 0;
           const pushBg = (raw, isPseudo) => {
@@ -931,7 +1061,7 @@
     }
 
     // 3b) <input type="image">, a graphical submit button (UI chrome).
-    for (const el of queryAllDeep('input[type="image"]')) {
+    for (const el of elsByTag('INPUT').filter((n) => (n.getAttribute('type') || '').toLowerCase() === 'image')) {
       try {
         const url = absUrl(el.getAttribute('src'));
         if (!url) continue;
@@ -956,10 +1086,20 @@
 
     // 3c) Inline <svg>: serialize to a data URL so it can be saved/converted.
     // Tiny ones are UI icons, relevance scoring drops them, large artwork stays.
-    for (const el of queryAllDeep('svg')) {
+    for (const el of allEls.filter((n) => n.tagName === 'svg')) {
       try {
         const r = el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) continue;
+        // Perf: relevanceOf always drops inline SVG at <=48 px longest
+        // (size band at most +1, tiny-inline-svg -6, content container
+        // +2, content-url +1: best case -2, below the keep threshold
+        // even with keepSmall), so skip serializing + encoding what
+        // can be hundreds of icon SVGs just to drop them. They count
+        // as relevance drops, as they did after scoring.
+        if (Math.max(r.width, r.height) <= 48) {
+          droppedByRelevance += 1;
+          continue;
+        }
         const markup = new XMLSerializer().serializeToString(el);
         if (!markup || markup.length > 2_000_000) continue;
         collectRaw({
@@ -981,9 +1121,16 @@
     }
 
     // 3d) <canvas>: snapshot (tainted canvases throw and are skipped).
-    for (const el of queryAllDeep('canvas')) {
+    for (const el of elsByTag('CANVAS')) {
       try {
         if (el.width < 2 || el.height < 2 || el.width > 4096 || el.height > 4096) continue;
+        // Perf: relevanceOf always drops a canvas under 24 px longest
+        // unless keepSmall (size band -3, best-case bonuses +3, keep
+        // needs >=2 at <=64 px), so skip the PNG encode for those.
+        if (!keepSmall && Math.max(el.width, el.height) < 24) {
+          droppedByRelevance += 1;
+          continue;
+        }
         const url = el.toDataURL('image/png');
         if (!url || url.length < 100 || url.length > 10_000_000) continue;
         collectRaw({
@@ -1005,7 +1152,7 @@
     }
 
     // 3e) <object>/<embed> with image-ish data.
-    for (const el of queryAllDeep('object,embed')) {
+    for (const el of allEls.filter((n) => n.tagName === 'OBJECT' || n.tagName === 'EMBED')) {
       try {
         const raw = el.getAttribute('data') || el.getAttribute('src') || '';
         const url = absUrl(raw);
@@ -1030,10 +1177,9 @@
     }
 
     // Phase 2: relevance scoring. The same asset stamped across the page
-    // (nav icons, logos) is UI chrome, count occurrences first so the
-    // repetition signal sees the whole page.
-    const occurrences = new Map();
-    for (const c of raw) occurrences.set(c.key, (occurrences.get(c.key) || 0) + 1);
+    // (nav icons, logos) is UI chrome; occurrenceCounts was built during
+    // collection, before exact-URL dedup, so it sees the whole page.
+    const occurrences = occurrenceCounts;
     for (const c of raw) {
       const r = relevanceOf(
         {
@@ -1047,6 +1193,8 @@
           alt: c.record.alt || '',
           format: c.record.format || '',
           fromLazy: c.fromLazy,
+          keepSmall,
+          occurrenceCount: occurrences.get(c.key) || 1,
         },
         occurrences,
       );

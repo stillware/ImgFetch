@@ -30,12 +30,12 @@
 <a href="https://github.com/stillware/ImgFetch/issues">Issues</a>
 </p>
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
-**Version 1.3.0**, released on GitHub Releases on 2026-12-13 (tag `v1.3.0`). **Version 1.2.1**, released on GitHub Releases on 2026-12-04 (tag `v1.2.1`). **Version 1.1.1**, released on GitHub Releases on 2026-10-25 (tag `v1.1.1`). Version 1.1.0 was released on 2026-10-22 and version 1.0.0 on 2026-10-12.
+**Version 1.4.0** (2026-12-16) is the current release, on [GitHub Releases][Releases] and Microsoft Edge Add-ons. Earlier versions are under [Release history](#release-history).
 
-![ImgFetch popup showing scan results over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png)
+![The redesigned ImgFetch 1.4.0 scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.4.0)
 
 ## Contents
 
@@ -54,16 +54,15 @@ Last verified: 2026-12-13
 - [Release history](#release-history)
 - [FAQ](#faq)
 - [License](#license)
-- [About](#about)
 
 ## Install
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.3.0 is live.                                                                                                     |
+| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.4.0 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
-| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.3.0, ZIP download for Chrome                                                                                                |
+| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.4.0, ZIP download for Chrome                                                                                                |
 
 ### Install in Chrome
 
@@ -80,7 +79,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.
-*Note: The current live listing serves version **1.3.0**.*
+*Note: The current live listing serves version **1.4.0**.*
 
 ### For developers
 
@@ -88,14 +87,13 @@ You can also clone the repository with `git clone https://github.com/stillware/I
 
 ## Features
 
-ImgFetch is a free, open-source image downloader and screenshot extension for Google Chrome and Microsoft Edge.
-It finds the real sources behind a page image, checks that each source loads, and saves the best valid one.
+ImgFetch finds the real sources behind a page image, checks that each source loads, and saves the best valid one.
 It never upscales an image and never claims quality it has not verified.
 
 ### Scan and download
 
 - Right-click Smart Download saves the best validated source. It never upscales and never invents a better source.
-- Scan Page for Images finds all images across a whole page for preview, filtering and bulk image download.
+- Scan Page for Images finds all images across a whole page for preview, filtering and bulk image download. The scan results popup keeps its toolbar and filters and its action bar in view while you scroll, gives the results grid more room, and shows the download count. Small and interface images are filtered out more reliably, so the grid stays focused on the page's real images.
 - Download a selection one by one, or pack it into a single ZIP file.
 - Save Image As keeps the original format, or converts to PNG, JPG, WebP, AVIF, GIF, SVG or BMP (for example WebP to PNG or JPG) where the browser supports the format. Quality settings apply per format, and PNG at full quality is lossless.
 
@@ -124,7 +122,7 @@ It never upscales an image and never claims quality it has not verified.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/readme/scan-select-download.png" alt="Scan results with some images selected and the download bar visible" width="400">Download selected images, one by one or as a ZIP.</td>
+<td width="50%"><img src="assets/readme/scan-select-download.png?v=1.4.0" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="400">Download selected images, one by one or as a ZIP.</td>
 <td width="50%"><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" width="400">Choose the format and quality for every save.</td>
 </tr>
 <tr>
@@ -137,7 +135,7 @@ It never upscales an image and never claims quality it has not verified.
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" width="400">21 locales covering 19 languages.</td>
-<td width="50%"><img src="assets/readme/rtl-arabic.png" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
+<td width="50%"><img src="assets/readme/rtl-arabic.png?v=1.4.0" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" width="400">No accounts. No tracking. No remote code.</td>
@@ -184,13 +182,9 @@ Undo does exactly what the Undo button does, including the crop step in the same
 
 ## Privacy and permissions
 
-**Privacy at a glance:** no accounts, no analytics, no telemetry and no tracking. No remote code: the extension runs only the code shipped in the package. Your data stays on your device and is never sent anywhere. The full policy is in [PRIVACY.md](PRIVACY.md), and [docs/permissions.md](docs/permissions.md) explains each permission.
+No accounts, no analytics, no telemetry, no tracking, and no remote code: the extension runs only the code shipped in the package. The full policy is in [PRIVACY.md](PRIVACY.md), and [docs/permissions.md](docs/permissions.md) explains each permission and what it is for.
 
-- No accounts: ImgFetch has no sign up, no sign in and no user profiles.
-- No tracking: there is no analytics, no telemetry, no advertising and no data collection of any kind.
-- No remote code: the extension runs only the code shipped in the package and loads no scripts from the network.
-- Permissions are used only for the feature they support, such as downloads for saving files, scripting for scanning pages and clipboardWrite for the Copy actions; [docs/permissions.md](docs/permissions.md) lists each one.
-- Your data stays on your device: settings, download history and captures are stored locally in your browser and are never sent anywhere by ImgFetch. Each history record also keeps a small preview image, the source link and the download id, all made and stored locally; Clear history removes them. For a direct web download the preview is made by requesting the image once more after download, only to build the small local thumbnail; nothing leaves the device, and turning thumbnails off in Settings, Download history stops those requests.
+Settings, download history and captures are stored locally in your browser. Each history record keeps a small preview image in IndexedDB, plus the source link and the download id; Clear history removes all of it. For a direct web download, the preview is made by requesting the image once more after the download finishes. If that request is refused for an image on the same site as the page it came from, it is retried once with that site's cookies, the way the page itself loaded it. An image from a different site never gets cookies. Turning thumbnails off in Settings, Download history stops these requests.
 
 ## Supported browsers and languages
 
@@ -323,18 +317,6 @@ Solid arrows are messages and calls. Dotted arrows are direct reads.
 
 Screenshots follow the same pattern. The picker returns the area or element you chose, the worker captures the page and stores the result in IndexedDB, and the screenshot pages (Capture, Parts overview, Editor) read it from there through `capture-io.js`.
 
-### What the colors mean
-
-| Color | Layer | Folders |
-| --- | --- | --- |
-| Indigo | What you see and click | `popup/`, `options/` |
-| Blue | Runs inside the web page | `content/` |
-| Violet (hexagon) | Decides and routes | `background/service-worker.js` |
-| Purple | Pure logic, tested without a browser | `core/` |
-| Cyan | Heavy work off the worker | `offscreen/` |
-| Green | Screenshot result pages | `pages/`, `shared/` |
-| Amber | Browser services and storage | Downloads API, browser storage, IndexedDB |
-
 ### Design rules
 
 1. **Pure core, thin edges.** Decision logic lives in `core/` with no `chrome.*` calls, so Node unit tests run it directly.
@@ -346,41 +328,26 @@ For the full component list, message protocol and sequence diagrams, see [docs/a
 
 ## Documentation
 
-Root documents:
-
-- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, test and submit changes.
-- [SECURITY.md](SECURITY.md): how to report a vulnerability.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the standard expected in project spaces.
-- [PRIVACY.md](PRIVACY.md): the full privacy policy.
-- [TERMS.md](TERMS.md): terms of use.
-
-Guides and references in `docs/`:
-
 | Document | What it covers |
 | --- | --- |
-| [User guide](docs/user-guide.md) | Task based guide for every feature. |
-| [Architecture](docs/architecture.md) | Components, messages, storage and design. |
-| [Security model](docs/security-model.md) | Threat model and mitigations. |
-| [Build](docs/build.md) | How to build, check and package the extension. |
-| [Contributing](CONTRIBUTING.md) | How to set up, test and submit changes. |
+| [User guide](docs/user-guide.md) | Task based guide for every feature |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [PRIVACY.md](PRIVACY.md) | The full privacy policy |
+| [docs/permissions.md](docs/permissions.md) | Every permission, why it exists, and what happens without it |
+| [docs/limitations.md](docs/limitations.md) | Known limits, reasons and workarounds |
+| [Architecture](docs/architecture.md) | Components, messages, storage and design |
+| [docs/project-structure.md](docs/project-structure.md) | Annotated file tree and naming rules |
+| [Build](docs/build.md) | How to build, check and package the extension |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to set up, test and submit changes |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+| [docs/translating.md](docs/translating.md) | How translations are organized and how to add one |
+| [TERMS.md](TERMS.md) and [TRADEMARK.md](TRADEMARK.md) | Terms of use, and the rules for the ImgFetch name and logo |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | The standard expected in project spaces |
 
-More in `docs/`:
+[docs/README.md](docs/README.md) indexes the rest, including performance notes, the glossary, architecture decision records and historical build records.
 
-- [docs/README.md](docs/README.md): the documentation index with reading paths.
-- [docs/project-structure.md](docs/project-structure.md): annotated file tree and naming rules.
-- [docs/permissions.md](docs/permissions.md): every permission, why it exists and what happens without it.
-- [docs/limitations.md](docs/limitations.md): known limits, reasons and workarounds.
-- [docs/performance.md](docs/performance.md): measured performance and design notes.
-- [docs/translating.md](docs/translating.md): how translations are organized and how to add one.
-- [docs/glossary.md](docs/glossary.md): short definitions of terms used in the code and docs.
-- [docs/decisions/README.md](docs/decisions/README.md): index of architecture decision records.
-- [docs/history/README.md](docs/history/README.md): index of historical build records.
-
-The code is split by role: `background/` holds the service worker, `content/` holds the page scanner and overlay, `core/` holds pure logic modules, `offscreen/` holds the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` hold the user interface.
-Shared interface code lives in `shared/`, and tests in `tests/`.
-The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) lives at the repository root because Pages serves the root; it is not part of the extension and is excluded from the store zips.
-The full annotated tree is in [docs/project-structure.md](docs/project-structure.md).
+The code is split by role: `background/` holds the service worker, `content/` the page scanner and overlay, `core/` pure logic modules, `offscreen/` the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` the user interface. Shared interface code lives in `shared/`, tests in `tests/`.
+The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) sits at the repository root because Pages serves the root. It is not part of the extension and is excluded from the store zips. The page is plain static HTML, CSS and JavaScript with no build step and no remote fonts or scripts (Inter is embedded in the stylesheet), a light and dark theme that follows the system setting until the visitor chooses one, and motion that rests under `prefers-reduced-motion`.
 
 ## Contributing
 
@@ -398,16 +365,19 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.3.0, 2026-12-13:** the current release. One flat right-click menu with Save Image As as the only submenu, a new Original format entry, clearer menu labels, and site preferences moved into Settings. See [CHANGELOG.md](CHANGELOG.md).
-- **1.2.1, 2026-12-04:** the previous release. Popup scan summary, full page capture and conversion fixes. See [CHANGELOG.md](CHANGELOG.md).
-- **1.2.0, 2026-11-29:** the previous release. Complete UI redesign. See [CHANGELOG.md](CHANGELOG.md).
-- **1.1.1, 2026-10-25:** the previous release. Link fixes and a short README inside the ZIP. See [CHANGELOG.md](CHANGELOG.md).
-- **1.1.0, 2026-10-22:** the previous release. See [CHANGELOG.md](CHANGELOG.md) for what changed and [GitHub Releases][Releases] for the downloads.
-- **1.0.0, 2026-10-12:** the first public release.
+- **1.4.0, 2026-12-16:** current release. Redesigned scan results popup with a sticky toolbar and filters, a sticky action bar, more room for the results grid and a visible download count; history thumbnails fixed; clearer shortcut messages on restricted pages; more reliable Open Original; better filtering of small and interface images; a polished scan animation; a Website section in Settings; and a Sponsor entry marked Coming soon.
+- **1.3.0, 2026-12-13:** one flat right-click menu with Save Image As as the only submenu, a new Original format entry, clearer menu labels, and site preferences moved into Settings.
+- **1.2.1, 2026-12-04:** popup scan summary, full page capture and conversion fixes.
+- **1.2.0, 2026-11-29:** complete UI redesign.
+- **1.1.1, 2026-10-25:** link fixes and a short README inside the ZIP.
+- **1.1.0, 2026-10-22:** see the changelog for what changed.
+- **1.0.0, 2026-10-12:** first public release.
+
+Full notes for every version are in [CHANGELOG.md](CHANGELOG.md); downloads are on [GitHub Releases][Releases].
 
 ## FAQ
 
-**1. Is ImgFetch free?** 
+**1. Is ImgFetch free?**
 
 Yes. ImgFetch is free software under the GNU General Public License v3 or later, with no paid tier and no accounts.
 
@@ -418,7 +388,7 @@ The only network requests are the ones needed to fetch images you chose to save.
 
 **3. Why is the Chrome Web Store listing coming soon?**
 
-The Chrome Web Store listing is not live yet; until it is, install 1.3.0 from GitHub Releases as described under [Install](#install).
+The Chrome Web Store listing is not live yet; until it is, install 1.4.0 from GitHub Releases as described under [Install](#install).
 
 **4. Why is AVIF sometimes unavailable?**
 
@@ -454,15 +424,7 @@ The GPL covers the source code. It does not grant the right to use the ImgFetch 
 
 Official sources: this repository, its [GitHub Releases][Releases] and the [Microsoft Edge Add-ons][Edge Add-ons] listing. A copy that uses the ImgFetch name from anywhere else is not official.
 
-## About
-
-ImgFetch is free and open source software with no accounts, no tracking and all processing on your device. Copyright (C) 2026 ImgFetch Developer.
-
-<!--------------------------------------------------------------------------->
-
-<!--------------------------------- Stores ---------------------------------->
-
-<!--------------------------------- Project --------------------------------->
+Copyright (C) 2026 Stillware.
 
 [Badge Release]: https://img.shields.io/github/v/release/stillware/ImgFetch
 [Badge License]: https://img.shields.io/badge/License-GPLv3-blue.svg

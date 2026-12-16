@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
  * the Phase 5 visual report; this suite guards the regressions that a
  * static check can catch: glow removal, caret and focus rules,
  * inline hero art, the fixed-height welcome stage, the shortcuts
- * grid, reserved selected-total space, sentence-case sidebar labels,
+ * grid, collapsing selected-total line, sentence-case sidebar labels,
  * editor scrollbar gutter, and dropdown open/choose/keyboard/sync.
  *
  * Run: node tests/test-phase5-visual.mjs
@@ -91,7 +91,7 @@ has(optionsHtml, 'line-height: 1.5; padding: 0 2px;', 'A6 search input keeps ful
 // A1: popup document never scrolls and main shows no scrollbar chrome.
 has(popupHtml, 'html, body { width: 400px; height: 560px; overflow: hidden; }', 'A1 popup html/body are fixed 400x560 with overflow hidden');
 has(popupHtml, 'scrollbar-width: none;', 'A1 popup main shows no scrollbar chrome');
-has(popupHtml, '.grid-wrap { margin: 4px 0; }', 'A1 grid no longer offsets for a scrollbar that is gone');
+has(popupHtml, '#grid { grid-template-columns: repeat(4, 1fr); padding: 8px 16px 12px; }', 'A1 grid uses padding only, no scrollbar offset margin (1.4.0 results pane)');
 
 // A2: hero art is pure inline vector, no raster img, no object-fit cover.
 lacks(popupHtml, 'hero-g1.svg', 'A2 popup has no hero raster img reference (g1)');
@@ -135,10 +135,13 @@ has(optionsJs, 'UI.destroyDropdowns(list);', 'A7 site list tears down dropdowns 
 has(popupJs, 'UI.syncDropdown(orient);', 'A7 popup syncs the orientation dropdown after a programmatic reset');
 has(optionsJs, 'UI.syncDropdown(select);', 'A7 options syncs the nav dropdown after a programmatic reset');
 
-// A8: selected-total reserves its space; editor reserves the gutter;
-// sidebar labels are sentence case in the affected locales.
-has(popupHtml, '.res-selected-size { font-size: 12.5px; color: var(--muted); padding: 10px 2px 0; font-variant-numeric: tabular-nums; height: 29px;', 'A8 selected-total line has a fixed height');
-lacks(popupHtml, '.res-selected-size[hidden]', 'A8 selected-total line has no hidden rule');
+// A8: selected-total sits in the scrolling notes line and collapses
+// when empty (1.4.0: no reserved fixed height, the sticky toolbar and
+// grid below it never move); editor reserves the gutter; sidebar
+// labels are sentence case in the affected locales.
+has(popupHtml, '#resultCount, #resSelectedSize { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }', 'A8 selected-total is a block line in the notes area');
+has(popupHtml, '#resSelectedSize:empty { display: none; }', 'A8 selected-total line collapses when empty');
+lacks(popupHtml, '#resSelectedSize[hidden]', 'A8 selected-total line has no hidden rule');
 lacks(popupJs, 'el.hidden = true', 'A8 popup.js never hides the selected-total line');
 lacks(popupJs, 'el.hidden = false', 'A8 popup.js never unhides the selected-total line');
 has(annotateHtml, 'html { scrollbar-gutter: stable; }', 'A8 editor reserves the scrollbar gutter');

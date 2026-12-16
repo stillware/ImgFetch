@@ -155,6 +155,18 @@
     "message": "Bilder suchen…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filter",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Bildgröße",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Ausrichtung & Sortierung",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Größenfilter",
     "description": "Accessibility label of the size filter chips."
@@ -231,9 +243,21 @@
     "message": "Keine auswählen",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Keine",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Umkehren",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} ausgewählt",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} ausgewählt",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Gefundene Bilder",
@@ -299,6 +323,10 @@
     "message": "Alle {count} Bilder anzeigen",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Alle {count} anzeigen",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Auswahl als ZIP herunterladen",
     "description": "Button: pack the selection into one zip file."
@@ -326,6 +354,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Klein oder doppelt",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Icons ausgeblendet",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Keine Bilder auf dieser Seite gefunden.",
@@ -382,6 +414,14 @@
   "results_assetsHidden_other": {
     "message": "{count} Interface-Elemente ausgeblendet",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "{count} weitere nicht angezeigt",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "{count} weitere nicht angezeigt",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} durch Filter ausgeblendet",
@@ -834,6 +874,74 @@
   "options_secPrivacy": {
     "message": "Datenschutz",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponsern",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Demnächst",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponsern - Demnächst",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Webseite",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Anleitungen, Neuigkeiten und Hilfe zu ImgFetch, auf der offiziellen Website.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch im Web",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Die offizielle Website enthält die vollständige Anleitung, Rundgänge durch die Funktionen, Versionshinweise zu jeder Version und Antworten auf häufige Fragen. Dort lernen Sie am besten, was ImgFetch kann, und sehen, was neu ist.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Besuchen",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Website öffnen",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Öffnet in einem neuen Tab. Es wird nichts von der Erweiterung gesendet; es ist nur ein Link.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Website öffnen",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Anleitung",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Schritt-für-Schritt-Hilfe zum Scannen, zu Smart Download, Screenshots und Einstellungen.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Anleitung lesen",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Neuigkeiten",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Versionshinweise und Änderungen der neuesten Version.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Versionshinweise",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch-Einstellungen",
@@ -1920,7 +2028,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Fünf schnelle Entscheidungen, alles andere hat schon sinnvolle Standards. Du kannst sie jederzeit in den Einstellungen ändern.",
+    "message": "Vier schnelle Entscheidungen, alles andere hat schon sinnvolle Standards. Du kannst sie jederzeit in den Einstellungen ändern.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

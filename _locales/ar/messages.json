@@ -171,6 +171,18 @@
     "message": "ابحث في الصور…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "عوامل التصفية",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "حجم الصورة",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "الاتجاه والفرز",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "فلتر الحجم",
     "description": "Accessibility label of the size filter chips."
@@ -247,9 +259,37 @@
     "message": "إلغاء التحديد",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "لا شيء",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "عكس",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_zero": {
+    "message": "{count} صورة محددة",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} صورة محددة",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_two": {
+    "message": "{count} صورتان محددتان",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_few": {
+    "message": "{count} صور محددة",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_many": {
+    "message": "{count} صورة محددة",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} صورة محددة",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "الصور المعثور عليها",
@@ -347,6 +387,10 @@
     "message": "عرض {count} صورة",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "عرض الكل ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "تنزيل المحدد كملف ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -374,6 +418,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "صغيرة أو مكررة",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "الأيقونات المخفية",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "لم يتم العثور على صور في هذه الصفحة.",
@@ -498,6 +546,30 @@
   "results_hiddenByFilters_zero": {
     "message": "عدد المخفية بالفلاتر: {count}",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_zero": {
+    "message": "لم يتم عرض {count} صورة أخرى",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_one": {
+    "message": "لم يتم عرض {count} صورة أخرى",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_two": {
+    "message": "لم يتم عرض {count} صورتين أخريين",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_few": {
+    "message": "لم يتم عرض {count} صور أخرى",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_many": {
+    "message": "لم يتم عرض {count} صورة أخرى",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "لم يتم عرض {count} صورة أخرى",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} صورة مخفية بالفلاتر",
@@ -1026,6 +1098,74 @@
   "options_secPrivacy": {
     "message": "الخصوصية",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "الرعاية",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "قريبًا",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "الرعاية - قريبًا",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "الموقع الإلكتروني",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "أدلة وتحديثات ودعم ImgFetch على الموقع الرسمي.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch على الويب",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "يحتوي الموقع الرسمي على دليل المستخدم الكامل وشروحات للميزات وملاحظات إصدار كل نسخة وإجابات عن الأسئلة الشائعة. إنه أفضل مكان لمعرفة ما يمكن أن يفعله ImgFetch ورؤية الجديد.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "زيارة",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "فتح الموقع الإلكتروني",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "يفتح في علامة تبويب جديدة. لا يتم إرسال أي شيء من الإضافة؛ إنه مجرد رابط.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "فتح الموقع",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "دليل المستخدم",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "مساعدة خطوة بخطوة للمسح وSmart Download ولقطات الشاشة والإعدادات.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "قراءة الدليل",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "ما الجديد",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "ملاحظات الإصدار والتغييرات في أحدث نسخة.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "ملاحظات الإصدار",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "إعدادات ImgFetch",
@@ -2112,7 +2252,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "خمسة خيارات سريعة، وكل شيء آخر له قيمة افتراضية معقولة. يمكنك تغييرها متى شئت في الإعدادات.",
+    "message": "أربعة خيارات سريعة، وكل شيء آخر له قيمة افتراضية معقولة. يمكنك تغييرها متى شئت في الإعدادات.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

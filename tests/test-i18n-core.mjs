@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -170,6 +170,28 @@ await initI18n();
 eq(getLocale(), 'en', 'initI18n without chrome resolves en');
 eq(t('popup_home'), 'popup_home', 't() without messages returns the key');
 eq(t('nope', { count: 2 }), 'nope', 't() with vars but no messages returns the key');
+
+// ---- perf: English init fetches messages.json once, not twice ----------
+// resolveAndLoad loads the resolved locale and the English fallback in
+// parallel; when both are 'en' the in-flight dedupe must share one
+// fetch+parse (it used to fetch the same ~96 KB file twice per open).
+{
+  let fetches = 0;
+  globalThis.chrome = {
+    runtime: { getURL: (p) => p },
+    storage: { local: { get: async () => ({ settings: { language: 'en' } }) } },
+  };
+  globalThis.fetch = async () => {
+    fetches += 1;
+    return { ok: true, json: async () => enJson };
+  };
+  const fresh = await import('../shared/i18n.js?perf-dedupe=1');
+  await fresh.initI18n();
+  eq(fetches, 1, 'en init fetches messages.json exactly once');
+  eq(fresh.t('appName'), 'ImgFetch', 'deduped init still resolves messages');
+  delete globalThis.chrome;
+  delete globalThis.fetch;
+}
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

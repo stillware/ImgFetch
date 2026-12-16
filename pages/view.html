@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+ImgFetch - smart image downloader
+Copyright (C) 2026 Stillware
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark light">
+  <title data-i18n="preview_openOriginal">Open original</title>
+  <script src="../shared/theme-init.js"></script>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <style>
+    body { margin: 0; padding: 20px; display: grid; place-items: center; min-height: calc(100vh - 40px); }
+    figure { margin: 0; max-width: 100%; text-align: center; }
+    figure img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 8px; background: var(--surface-2); }
+    figcaption { margin-top: 12px; font-size: 13px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <figure>
+    <img id="shot" data-i18n-attr="alt:preview_imagePreview" alt="Image preview" referrerpolicy="no-referrer">
+    <figcaption class="muted">
+      <span id="status" data-i18n="ui_loading">Loading…</span>
+      <a id="directLink" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="info_directLink">Direct link</a>
+    </figcaption>
+  </figure>
+  <script type="module" src="view.js"></script>
+</body>
+</html>

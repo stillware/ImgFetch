@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -37,6 +37,11 @@ let __t = null;
   } catch { /* English defaults remain */ }
 })();
 
+/* L2: the URL guard lives in core/urls.js (classic script here, so it
+ * loads by dynamic import). Validation fails closed until it arrives:
+ * no preview load and no download message with an unvetted URL. */
+const urlsReady = import('../core/urls.js').catch(() => null);
+
 /** Translate a key; falls back to the given English when i18n is unavailable. */
 function tr(key, english, vars) {
   if (__t) {
@@ -47,28 +52,27 @@ function tr(key, english, vars) {
 
 const q = new URLSearchParams(location.search);
 
-/**
- * Allow only schemes that can be image sources. Anything else (for
- * example javascript:) becomes '' so it can never reach preview.src
- * or the download message. blob: and data: are real image sources
- * (page blob URLs, inline images) and stay allowed.
- */
-function toSafeImageUrl(raw) {
-  if (!raw) return '';
-  try {
-    const u = new URL(raw, location.href);
-    const allowed = new Set(['http:', 'https:', 'blob:', 'data:']);
-    return allowed.has(u.protocol) ? u.href : '';
-  } catch {
-    return '';
-  }
-}
-
-const srcUrl = toSafeImageUrl(q.get('src'));
 const format = q.get('format') || 'as-is';
 const mode = q.get('mode') || 'smart';
 const pageUrl = q.get('pageUrl') || '';
 const tabId = q.get('tabId') || '';
+let srcUrl = '';
+
+/**
+ * L2: normalizeUrl (scheme allowlist, embedded credentials rejected,
+ * data: size cap) plus the private-network rule with the same-host
+ * page exception. Anything else becomes '' so it can never reach
+ * preview.src or the download message. blob: and data:image/ are
+ * real image sources and stay allowed.
+ */
+async function toSafeImageUrl(raw) {
+  const urls = await urlsReady;
+  if (!urls || !raw) return '';
+  const normalized = urls.normalizeUrl(raw, pageUrl || undefined);
+  if (!normalized) return '';
+  if (urls.isPrivateNetworkFetchBlocked(normalized, pageUrl)) return '';
+  return normalized;
+}
 
 const $ = (id) => document.getElementById(id);
 UI.applyTheme('system');
@@ -83,8 +87,11 @@ let userEdited = false;
 $('filename').addEventListener('input', () => { userEdited = true; });
 
 async function init() {
-  const safeSrcUrl = toSafeImageUrl(srcUrl);
-  if (safeSrcUrl) $('preview').src = safeSrcUrl;
+  srcUrl = await toSafeImageUrl(q.get('src'));
+  if (srcUrl) {
+    $('preview').referrerPolicy = 'no-referrer'; // before src
+    $('preview').src = srcUrl;
+  }
   try {
     const { settings } = await UI.send('GET_SETTINGS');
     UI.applyTheme(settings.theme);
@@ -110,7 +117,11 @@ $('btnSave').addEventListener('click', async () => {
   const customName = $('filename').value.trim();
   $('btnSave').disabled = true;
   try {
-    await UI.send('DOWNLOAD_IMAGE', { srcUrl, mode, format, customName, pageUrl, tabId });
+    // Re-vet at click time; a URL that never validated sends nothing.
+    const safeSrcUrl = srcUrl || await toSafeImageUrl(q.get('src'));
+    if (safeSrcUrl) {
+      await UI.send('DOWNLOAD_IMAGE', { srcUrl: safeSrcUrl, mode, format, customName, pageUrl, tabId });
+    }
   } finally {
     window.close();
   }

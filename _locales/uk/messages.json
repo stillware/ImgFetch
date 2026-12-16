@@ -163,6 +163,18 @@
     "message": "Пошук зображень…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Фільтри",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Розмір зображення",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Орієнтація та сортування",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Фільтр розміру",
     "description": "Accessibility label of the size filter chips."
@@ -239,9 +251,29 @@
     "message": "Зняти вибір",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Жодної",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Інвертувати",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} вибрано",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_few": {
+    "message": "{count} вибрано",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_many": {
+    "message": "{count} вибрано",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} вибрано",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Знайдені зображення",
@@ -323,6 +355,10 @@
     "message": "Показати {count} зображення",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Показати всі ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Завантажити вибране як ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -350,6 +386,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Малі або дубльовані",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Приховані значки",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "На цій сторінці зображень не знайдено.",
@@ -438,6 +478,22 @@
   "results_assetsHidden_other": {
     "message": "приховано {count} елементи інтерфейсу",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "ще {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_few": {
+    "message": "ще {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_many": {
+    "message": "ще {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "ще {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} приховано фільтрами",
@@ -930,6 +986,74 @@
   "options_secPrivacy": {
     "message": "Конфіденційність",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Спонсор",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Незабаром",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Спонсор - Незабаром",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Вебсайт",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Посібники, оновлення та підтримка ImgFetch на офіційному сайті.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch в інтернеті",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "На офіційному сайті є повний посібник користувача, огляди функцій, примітки до кожної версії та відповіді на поширені запитання. Це найкраще місце, щоб дізнатися, що вміє ImgFetch, і побачити, що нового.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Відвідати",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Відкрити сайт",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Відкривається в новій вкладці. Розширення нічого не надсилає; це просто посилання.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Відкрити сайт",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Посібник користувача",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Покрокова допомога зі сканування, Smart Download, знімків екрана та налаштувань.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Читати посібник",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Що нового",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Примітки до випуску та зміни в останній версії.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Примітки до випуску",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Налаштування ImgFetch",
@@ -2016,7 +2140,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "П’ять швидких виборів, усе інше вже має розумні значення. Їх можна змінювати будь-коли в Налаштуваннях.",
+    "message": "Чотири швидкі вибори, усе інше вже має розумні значення. Їх можна змінювати будь-коли в Налаштуваннях.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

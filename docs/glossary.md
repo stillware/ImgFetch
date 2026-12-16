@@ -2,8 +2,8 @@
 
 Short definitions of the terms used in the ImgFetch code, tests and docs.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 | Term | Meaning |
 | --- | --- |

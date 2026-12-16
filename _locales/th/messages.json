@@ -151,6 +151,18 @@
     "message": "ค้นหารูปภาพ…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "ตัวกรอง",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "ขนาดรูปภาพ",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "ทิศทางและการเรียง",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "ตัวกรองขนาด",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "ยกเลิกการเลือก",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "ไม่มี",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "กลับด้าน",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "เลือกแล้ว {count} รายการ",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "รูปภาพที่พบ",
@@ -287,6 +307,10 @@
     "message": "ดูภาพทั้งหมด {count} ภาพ",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "ดูทั้งหมด ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "ดาวน์โหลดที่เลือกเป็น ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "เล็กหรือซ้ำ",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "ไอคอนที่ซ่อนอยู่",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "ไม่พบรูปภาพในหน้านี้",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "ซ่อนองค์ประกอบ UI {count} รายการแล้ว",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "อีก {count} รายการไม่แสดง",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} รายการถูกซ่อนโดยตัวกรอง",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "ความเป็นส่วนตัว",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "สนับสนุน",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "เร็ว ๆ นี้",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "สนับสนุน - เร็ว ๆ นี้",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "เว็บไซต์",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "คู่มือ การอัปเดต และการสนับสนุน ImgFetch บนเว็บไซต์ทางการ",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch บนเว็บ",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "เว็บไซต์ทางการมีคู่มือผู้ใช้ฉบับสมบูรณ์ การแนะนำฟีเจอร์ บันทึกการเผยแพร่สำหรับทุกเวอร์ชัน และคำตอบสำหรับคำถามที่พบบ่อย เป็นสถานที่ที่ดีที่สุดในการเรียนรู้ว่า ImgFetch ทำอะไรได้บ้างและดูสิ่งใหม่ ๆ",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "เยี่ยมชม",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "เปิดเว็บไซต์",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "เปิดในแท็บใหม่ ไม่มีการส่งอะไรจากส่วนขยาย เป็นเพียงลิงก์เท่านั้น",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "เปิดเว็บไซต์",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "คู่มือผู้ใช้",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "ความช่วยเหลือทีละขั้นตอนสำหรับการสแกน Smart Download ภาพหน้าจอ และการตั้งค่า",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "อ่านคู่มือ",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "มีอะไรใหม่",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "บันทึกการเผยแพร่และการเปลี่ยนแปลงในเวอร์ชันล่าสุด",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "บันทึกการเผยแพร่",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "การตั้งค่า ImgFetch",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "ห้าตัวเลือกด่วน ที่เหลือมีค่าเริ่มต้นที่เหมาะสมแล้ว คุณสามารถเปลี่ยนได้ทุกเมื่อในการตั้งค่า",
+    "message": "สี่ตัวเลือกด่วน ที่เหลือมีค่าเริ่มต้นที่เหมาะสมแล้ว คุณสามารถเปลี่ยนได้ทุกเมื่อในการตั้งค่า",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

@@ -1,7 +1,7 @@
 # ImgFetch manual frame-time check (G5)
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 Why this document exists: the worst-frame target is 20 ms, but it cannot
 be proven under Xvfb. The virtual display renders in software, so the

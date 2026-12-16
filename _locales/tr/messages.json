@@ -151,6 +151,18 @@
     "message": "Görüntü ara…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filtreler",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Görüntü boyutu",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Yön ve sıralama",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Boyut filtresi",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "Hiçbirini seçme",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Hiçbiri",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Ters çevir",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "{count} seçildi",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Bulunan görüntüler",
@@ -287,6 +307,10 @@
     "message": "Tüm {count} görseli göster",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Tümünü göster ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Seçileni ZIP olarak indir",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Küçük veya yinelenen",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Gizlenen simgeler",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Bu sayfada görüntü bulunamadı.",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "{count} arayüz öğesi gizlendi",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "{count} tanesi daha gösterilmedi",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} filtrelerce gizlendi",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "Gizlilik",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponsor ol",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Yakında",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponsor ol - Yakında",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Web sitesi",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Resmi web sitesinde ImgFetch için kılavuzlar, güncellemeler ve destek.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "Web'de ImgFetch",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Resmi web sitesinde eksiksiz kullanıcı kılavuzu, özellik tanıtımları, her sürüm için sürüm notları ve sık sorulan soruların yanıtları var. ImgFetch'in neler yapabildiğini öğrenmek ve yenilikleri görmek için en iyi yer burası.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Ziyaret et",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Web sitesini aç",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Yeni bir sekmede açılır. Uzantıdan hiçbir şey gönderilmez; bu yalnızca bir bağlantıdır.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Web sitesini aç",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Kullanıcı kılavuzu",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Tarama, Smart Download, ekran görüntüleri ve ayarlar için adım adım yardım.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Kılavuzu oku",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Yenilikler",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "En son sürümdeki sürüm notları ve değişiklikler.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Sürüm notları",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch Ayarları",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Beş hızlı seçim, geri kalan her şeyin zaten mantıklı bir varsayılanı var. Bunları Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.",
+    "message": "Dört hızlı seçim, geri kalan her şeyin zaten mantıklı bir varsayılanı var. Bunları Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

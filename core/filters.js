@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -66,6 +66,9 @@ export function orientationOf(img) {
   if (ratio < 0.87) return 'portrait';
   return 'square';
 }
+
+/** Tile/chip labels per format group: WebP keeps its mixed case. */
+export const FORMAT_LABELS = { png: 'PNG', jpg: 'JPG', webp: 'WebP', gif: 'GIF', avif: 'AVIF' };
 
 export function formatGroup(format) {
   const f = String(format || '').toLowerCase();

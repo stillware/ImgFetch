@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ImgFetch - smart image downloader
-Copyright (C) 2026 ImgFetch Developer
+Copyright (C) 2026 Stillware
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -136,11 +136,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     .hero-stack-svg { display: block; width: 162px; height: 90px; overflow: visible; }
     .hero h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45; margin: 0 2px; }
     .pane-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin: 14px 2px 0; }
-    /* Results title only: the shared .pane-title box (27.5px at 1.25) sits
-       12px low and 4px short of the reference, so the title gets the
-       reference line-height (1.45) and a 2px top margin; the toolbar gains
-       8px on top so the chips and the grid stay where they were. */
-    #resTitle { margin-top: 2px; line-height: 1.45; }
     .hero p { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 2px; }
     .pane-sub { color: var(--muted); font-size: 13px; margin: 2px 2px 0; line-height: 1.45; }
     #btnScan { margin-top: 0; min-height: 44px; border-radius: var(--r2); font-size: 14px; }
@@ -185,66 +180,171 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     .scan-found-row b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
     #scanProgressWrap { height: 6px; margin-top: 10px; }
     #btnScanCancel { margin-top: 10px; min-height: 44px; border-radius: var(--r2); font-size: 14px; }
-    /* Results: summary cards from real scan numbers, 4-column grid. */
-    .res-summary { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; margin-top: 14px; }
-    .res-stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .res-stat b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .res-stat span { font-size: 11.5px; color: var(--muted); }
-    .res-stat-big { background: linear-gradient(180deg, rgba(34, 211, 160, 0.1), rgba(34, 211, 160, 0.03)); border-color: rgba(34, 211, 160, 0.25); }
-    .res-stat-big b { color: var(--ok); }
-    /* Phase 5 A8: the line reserves its space permanently (fixed
-       height), so the chips and the grid never move when the line
-       appears or disappears; the text swaps in and out instead. */
-    .res-selected-size { font-size: 12.5px; color: var(--muted); padding: 10px 2px 0; font-variant-numeric: tabular-nums; height: 29px; overflow: hidden; white-space: nowrap; }
-    .res-assets-note { font-size: 12.5px; color: var(--muted); padding: 8px 2px 0; font-variant-numeric: tabular-nums; }
-    .res-assets-note:empty { display: none; }
-    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; margin-bottom: 8px; }
-    .toolbar .row { flex-wrap: wrap; }
-    /* Below-grid controls: orientation/sort, select all/none/invert,
-       quality, best-quality checkbox, ZIP, Scan again. They stay fully
-       working here; the first paint keeps the mockup's title, cards,
-       chips, grid and Download / View all instead (see .footerbar). */
-    .res-more { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-    .res-more .row { flex-wrap: wrap; }
-    #grid { grid-template-columns: repeat(4, 1fr); }
-    /* Phase 5 A1: the old -5px margins compensated for a 10px
-       scrollbar that no longer exists; they also forced a horizontal
-       scrollbar. The grid is the reference 368px (4 x 86px thumbs +
-       3 x 8px gaps) with no offset. */
-    .grid-wrap { margin: 4px 0; }
-    /* Sticky footer: Download + View all only, the mockup's two buttons.
-       The rest of the old footer (quality, best-quality checkbox, ZIP,
-       Scan again) lives in .res-more below the grid, so this bar stays
-       short and never covers the filter chips on first paint. */
-    .footerbar {
-      position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: 10px 16px 2px;
-      border-top: 1px solid var(--border); margin-top: 10px; margin-inline: -16px;
-      display: flex; flex-direction: column; gap: 8px;
+    /* Scanning sweep (1.4.0): a soft cyan band with a bright leading
+       edge travels the viewfinder once per --duration-scan (1.6 s),
+       easing in and out, then resets above the card while faded out.
+       Transform and opacity only. The shared reduced-motion block
+       stops .scan-line entirely, and the resting opacity below is 0,
+       so reduced motion shows no parked band. Corner brackets breathe
+       on the same clock; they return to their base opacity when the
+       shared block collapses the animation. Home is untouched: both
+       rules are scoped to the scanning pane. */
+    #paneScanning .scan-line {
+      top: 0; height: 58px; opacity: 0; box-shadow: none;
+      background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.07) 45%, rgba(34, 211, 238, 0.26) 82%, rgba(34, 211, 238, 0.95) 98%, transparent 100%);
+      animation: popup-scan-sweep var(--duration-scan) var(--ease-in-out) infinite;
     }
-    /* Fade above the sticky bar: grid content fades out over 20px, then
-       the solid bar background sits behind the buttons, so no cut
-       thumbnail or border ever shows through behind them. */
-    .footerbar::before {
-      content: ""; position: absolute; inset-inline: 0; bottom: 100%; height: 20px;
-      background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none;
+    @keyframes popup-scan-sweep {
+      0% { transform: translateY(-58px); opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translateY(168px); opacity: 0; }
     }
-    /* Solid block under the sticky bar: main's 16px bottom padding leaves
-       a strip below the bar where grid content shows through while
-       scrolling. This paints that strip with the bar background without
-       moving the bar or its buttons. The bar breaks out of main's side
-       padding, so the strip runs at the viewport edges (inset-inline 0)
-       and no grid sliver shows at the left or right edge. */
-    .footerbar::after {
-      content: ""; position: absolute; inset-inline: 0; top: 100%; height: 16px;
-      background: var(--bg); pointer-events: none;
+    #paneScanning .vf-corner { animation: popup-scan-corner var(--duration-scan) var(--ease-in-out) infinite; }
+    @keyframes popup-scan-corner { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    /* Results (1.4.0 redesign): the pane is a flex column. Only
+       .res-scroll scrolls: the title, stats and notes scroll away,
+       the compact toolbar sticks to its top, and the compact action
+       bar stays pinned below the scroll area. Bars are kept short on
+       purpose so three full grid rows stay visible once the stats
+       have scrolled away (measured in the render check). The class
+       is toggled by applyRoute in popup.js; home, scanning, queue
+       and history keep the original main padding and scrolling. */
+    main.is-results { padding: 0; overflow: hidden; }
+    #paneResults { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    #paneResults[hidden] { display: none; }
+    .res-scroll {
+      flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto;
+      overscroll-behavior: contain; scrollbar-width: none;
     }
-    .footerbar .btn-block { min-height: 44px; border-radius: var(--r2); font-size: 14px; }
-    #btnDownload { min-height: 44px; }
-    #btnViewAll { min-height: 40px; }
-    /* Item 1: .btn sets display inline-flex, which beats the UA
-       [hidden] rule, so a hidden View all still paints as an empty
-       rounded outline box below the Download button. */
+    .res-scroll::-webkit-scrollbar { width: 0; height: 0; }
+    .res-head { padding: 8px 16px 6px; }
+    .res-title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    #resTitle { font-size: 13px; font-weight: 700; flex: none; }
+    #resSub { font-size: 12px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .res-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 7px; }
+    /* Stat boxes: one accent tint per box (cyan found, violet ready,
+       amber icons hidden, the pre-1.4.0 coloured style) over the navy
+       surface. Padding and type sizes are unchanged, so the boxes keep
+       exactly their previous height and the grid keeps its room; the
+       colour comes from gradients, borders and the 2 px top bar. */
+    .res-stat { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px 7px; text-align: center; min-width: 0; }
+    .res-stat::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; }
+    .res-stat b { display: block; font-size: 18px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .res-stat span { display: block; font-size: 10.5px; line-height: 1.25; font-weight: 600; color: var(--muted); }
+    .res-stat-found { background: linear-gradient(165deg, rgba(34, 211, 238, 0.16), rgba(34, 211, 238, 0.03) 62%), var(--surface); border-color: rgba(34, 211, 238, 0.34); }
+    .res-stat-found::before { background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.85), transparent); }
+    .res-stat-found b { color: var(--cyan); }
+    .res-stat-icons { background: linear-gradient(165deg, rgba(240, 180, 85, 0.15), rgba(240, 180, 85, 0.03) 62%), var(--surface); border-color: rgba(240, 180, 85, 0.32); }
+    .res-stat-icons::before { background: linear-gradient(90deg, transparent, rgba(240, 180, 85, 0.8), transparent); }
+    .res-stat-icons b { color: var(--warn); }
+    .res-stat-big { background: linear-gradient(165deg, rgba(139, 127, 247, 0.34), rgba(106, 92, 242, 0.12) 58%, rgba(34, 211, 160, 0.1)), var(--surface); border-color: var(--accent2); box-shadow: 0 0 0 1px rgba(139, 127, 247, 0.25), 0 6px 18px rgba(106, 92, 242, 0.28); }
+    .res-stat-big::before { background: linear-gradient(90deg, transparent, var(--accent2), rgba(34, 211, 160, 0.85), transparent); }
+    .res-stat-big b { color: var(--accentText); font-weight: 800; }
+    .res-stat-big span { color: var(--accentText); }
+    .res-notes { margin-top: 5px; font-size: 11px; line-height: 1.35; color: var(--faint); font-variant-numeric: tabular-nums; }
+    #resultCount, #resSelectedSize { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #resSelectedSize:empty { display: none; }
+    .res-toolbar {
+      position: sticky; top: 0; z-index: 6; background: var(--bg);
+      padding: 6px 16px 5px; border-bottom: 1px solid var(--line);
+    }
+    .res-search-row { display: flex; align-items: center; gap: 8px; }
+    .res-search { position: relative; flex: 1; min-width: 0; }
+    .res-search .icon {
+      position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: var(--faint); pointer-events: none;
+    }
+    #search { height: 32px; padding: 5px 10px; padding-inline-start: 30px; border-radius: 10px; font-size: 13px; }
+    #btnFilters {
+      height: 32px; flex: none; display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 11px; border: 1px solid var(--line2); border-radius: 10px;
+      background: var(--surface); color: var(--text); font: 600 12.5px var(--font); cursor: pointer;
+      transition: background-color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out);
+    }
+    #btnFilters:hover { background: var(--hover); }
+    #btnFilters:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+    #btnFilters[aria-expanded="true"] { border-color: var(--accent2); background: var(--accent-soft); }
+    #btnFilters .icon { width: 15px; height: 15px; color: var(--muted); }
+    .filters-badge {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+    }
+    .filters-badge[hidden] { display: none; }
+    .res-chips {
+      display: flex; gap: 6px; margin-top: 6px; padding-bottom: 1px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .res-chips::-webkit-scrollbar { width: 0; height: 0; }
+    .res-toolbar .chip, .res-filters .chip { min-height: 26px; padding: 3px 11px; font-size: 12px; flex: none; }
+    .res-toolbar .chip[aria-pressed="true"], .res-filters .chip[aria-pressed="true"] {
+      background: var(--accent); border-color: transparent; color: #fff;
+    }
+    .res-sel-row { display: flex; align-items: center; gap: 10px; margin-top: 5px; min-height: 18px; font-size: 12.5px; }
+    #resSelectedCount { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .res-sel-btn {
+      border: 0; background: none; padding: 1px 0; color: var(--muted);
+      font: 600 12.5px var(--font); cursor: pointer; white-space: nowrap; border-radius: 4px;
+    }
+    .res-sel-btn:hover { color: var(--text); }
+    .res-sel-btn:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+    #btnViewAll {
+      margin-inline-start: auto; color: var(--accentText); min-width: 0;
+      display: inline-flex; align-items: center; gap: 1px;
+    }
     #btnViewAll[hidden] { display: none; }
+    #btnViewAll .icon { width: 14px; height: 14px; flex: none; }
+    [dir="rtl"] #btnViewAll .icon { transform: scaleX(-1); }
+    #btnViewAllLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Filters panel: an overlay card under the sticky toolbar, so
+       opening it never shrinks the grid. It lives inside the toolbar
+       in the DOM (right after the search row) for a logical tab
+       order, and is positioned against the toolbar box. */
+    .res-filters {
+      position: absolute; top: calc(100% + 6px); inset-inline: 12px; z-index: 7;
+      background: var(--surface); border: 1px solid var(--line2); border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32); padding: 11px 12px 12px;
+      animation: popup-filters-in var(--duration-fast) var(--ease-smooth-out);
+    }
+    @keyframes popup-filters-in {
+      from { opacity: 0; transform: translateY(calc(var(--motion-distance-text) * -1)); }
+    }
+    .res-filters-label {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--faint); margin: 0 0 7px;
+    }
+    .res-filters-label.mt { margin-top: 11px; }
+    .res-size-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .res-filter-selects { display: flex; gap: 8px; }
+    .res-filter-selects .if-dropdown { flex: 1; min-width: 0; }
+    .res-filter-selects select { width: 100%; height: 30px; padding: 4px 26px 4px 9px; font-size: 12.5px; border-radius: 10px; }
+    .res-filters .if-dropdown-btn, .res-actionbar .if-dropdown-btn {
+      min-height: 30px; padding: 4px 9px; font-size: 12.5px; border-radius: 10px;
+    }
+    .res-best { display: flex; gap: 9px; align-items: flex-start; margin-top: 12px; cursor: pointer; font-size: 12.5px; line-height: 1.35; }
+    .res-best input { margin-top: 1px; flex: none; }
+    .res-best small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+    #grid { grid-template-columns: repeat(4, 1fr); padding: 8px 16px 12px; }
+    #paneResults .thumb .tick { width: 19px; height: 19px; border-radius: 50%; }
+    .res-actionbar {
+      flex: none; background: var(--bg); border-top: 1px solid var(--line);
+      padding: 6px 16px 8px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .res-mode-row { display: flex; align-items: center; gap: 8px; }
+    .res-mode-row .segmented { flex: 1; min-width: 0; padding: 2px; border-radius: 10px; }
+    .res-mode-row .segmented button {
+      flex: 1; min-width: 0; min-height: 24px; padding: 3px 4px; font-size: 11.5px; letter-spacing: -0.01em;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .res-mode-row .if-dropdown { flex: none; width: 134px; }
+    #dlFormat { width: 134px; height: 30px; padding: 4px 26px 4px 9px; font-size: 12.5px; border-radius: 10px; }
+    .res-btn-row { display: flex; gap: 8px; }
+    #btnRescan { width: 36px; height: 36px; flex: none; padding: 0; border-radius: 11px; }
+    #btnRescan .icon { width: 17px; height: 17px; }
+    #btnZip { flex: 1; height: 36px; border-radius: 11px; font-size: 13px; padding: 0 8px; }
+    #btnDownload { flex: 1.6; height: 36px; border-radius: 11px; font-size: 13.5px; padding: 0 10px; min-width: 0; }
+    #btnDownloadLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .q-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .q-item:last-child { border-bottom: 0; }
     .q-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -457,54 +557,78 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     </section>
 
     <section class="pane-anim" id="paneResults" hidden>
-      <div class="spread">
-        <div>
-          <div class="pane-title" id="resTitle" data-i18n="popup_resultsTitle">Results</div>
-          <div class="pane-sub" id="resSub"></div>
+      <div class="res-scroll" id="resScroll">
+        <div class="res-head">
+          <div class="res-title-row">
+            <div id="resTitle" data-i18n="popup_resultsTitle">Results</div>
+            <div id="resSub"></div>
+          </div>
+          <div id="resSummary" class="res-summary"></div>
+          <div class="res-notes">
+            <span id="resultCount"></span>
+            <span id="resSelectedSize"></span>
+          </div>
         </div>
+        <div class="res-toolbar">
+          <div class="res-search-row">
+            <div class="res-search">
+              <svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#search"></use></svg>
+              <input type="text" id="search" data-i18n-attr="placeholder:popup_searchPlaceholder;aria-label:popup_searchPlaceholder" placeholder="Search images…" aria-label="Search images">
+            </div>
+            <button id="btnFilters" type="button" aria-expanded="false" aria-controls="filtersPanel">
+              <svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#sliders-horizontal"></use></svg>
+              <span data-i18n="popup_filters">Filters</span>
+              <span id="filtersBadge" class="filters-badge" hidden></span>
+            </button>
+          </div>
+          <div id="filtersPanel" class="res-filters" hidden>
+            <div class="res-filters-label" data-i18n="popup_imageSizeLabel">Image size</div>
+            <div class="res-size-chips" role="group" data-i18n-attr="aria-label:popup_sizeFilterAria" aria-label="Size filter">
+              <button class="chip" data-size="any" aria-pressed="true" data-i18n="popup_sizeAny">Any size</button>
+              <button class="chip" data-size="small" aria-pressed="false" data-i18n="popup_sizeSmall">&lt; 400px</button>
+              <button class="chip" data-size="medium" aria-pressed="false" data-i18n="popup_sizeMedium">400px+</button>
+              <button class="chip" data-size="large" aria-pressed="false" data-i18n="popup_sizeLarge">1200px+</button>
+            </div>
+            <div class="res-filters-label mt" data-i18n="popup_orientSortLabel">Orientation &amp; sort</div>
+            <div class="res-filter-selects">
+              <select id="filterOrient" class="inline" data-i18n-attr="aria-label:popup_orientFilterAria" aria-label="Orientation filter">
+                <option value="" data-i18n="popup_orientAny">Any orientation</option>
+                <option value="landscape" data-i18n="popup_orientLandscape">Landscape</option>
+                <option value="portrait" data-i18n="popup_orientPortrait">Portrait</option>
+                <option value="square" data-i18n="popup_orientSquare">Square</option>
+              </select>
+              <select id="sortMode" class="inline" data-i18n-attr="aria-label:popup_sortAria" aria-label="Sort images">
+                <option value="order" data-i18n="popup_sortOrder">Page order</option>
+                <option value="largest" data-i18n="popup_sortLargest">Largest first</option>
+                <option value="smallest" data-i18n="popup_sortSmallest">Smallest first</option>
+              </select>
+            </div>
+            <label class="res-best">
+              <input type="checkbox" id="bulkBest">
+              <span>
+                <span data-i18n="popup_bulkBest">Try best quality for bulk download</span>
+                <small data-i18n="popup_bulkBestTitle">Probe each image for a higher-quality source before downloading. Slower, can trigger rate limits on some sites.</small>
+              </span>
+            </label>
+          </div>
+          <div class="row res-chips" id="formatChips" role="group" data-i18n-attr="aria-label:popup_formatFilterAria" aria-label="Format filter"></div>
+          <div class="res-sel-row">
+            <span id="resSelectedCount" role="status" aria-live="polite"></span>
+            <button id="selAll" class="res-sel-btn" data-i18n="popup_filterAll" data-i18n-attr="aria-label:popup_selAll;title:popup_selAll" aria-label="Select all" title="Select all">All</button>
+            <button id="selNone" class="res-sel-btn" data-i18n="popup_selNoneShort" data-i18n-attr="aria-label:popup_selNone;title:popup_selNone" aria-label="Select none" title="Select none">None</button>
+            <button id="selInvert" class="res-sel-btn" data-i18n="popup_selInvert" data-i18n-attr="aria-label:popup_selInvert" aria-label="Invert">Invert</button>
+            <button id="btnViewAll" class="res-sel-btn"><span id="btnViewAllLabel"></span><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#chevron-right"></use></svg></button>
+          </div>
+        </div>
+        <div id="grid" class="grid" role="group" data-i18n-attr="aria-label:popup_gridAria" aria-label="Found images"></div>
       </div>
-      <div id="resSummary" class="res-summary"></div>
-      <div id="resAssetsNote" class="res-assets-note"></div>
-      <div id="resSelectedSize" class="res-selected-size"></div>
-      <div class="toolbar">
-        <div class="row" id="formatChips" role="group" data-i18n-attr="aria-label:popup_formatFilterAria" aria-label="Format filter"></div>
-      </div>
-      <div id="grid" class="grid grid-wrap" role="group" data-i18n-attr="aria-label:popup_gridAria" aria-label="Found images"></div>
-      <div class="res-more">
-        <div class="row">
-          <input type="text" id="search" data-i18n-attr="placeholder:popup_searchPlaceholder;aria-label:popup_searchPlaceholder" placeholder="Search images…" aria-label="Search images" style="flex:1;">
-        </div>
-        <div class="row" role="group" data-i18n-attr="aria-label:popup_sizeFilterAria" aria-label="Size filter">
-          <button class="chip" data-size="any" aria-pressed="true" data-i18n="popup_sizeAny">Any size</button>
-          <button class="chip" data-size="small" aria-pressed="false" data-i18n="popup_sizeSmall">&lt; 400px</button>
-          <button class="chip" data-size="medium" aria-pressed="false" data-i18n="popup_sizeMedium">400px+</button>
-          <button class="chip" data-size="large" aria-pressed="false" data-i18n="popup_sizeLarge">1200px+</button>
-        </div>
-        <div class="row">
-          <select id="filterOrient" class="inline" data-i18n-attr="aria-label:popup_orientFilterAria" aria-label="Orientation filter">
-            <option value="" data-i18n="popup_orientAny">Any orientation</option>
-            <option value="landscape" data-i18n="popup_orientLandscape">Landscape</option>
-            <option value="portrait" data-i18n="popup_orientPortrait">Portrait</option>
-            <option value="square" data-i18n="popup_orientSquare">Square</option>
-          </select>
-          <select id="sortMode" class="inline" data-i18n-attr="aria-label:popup_sortAria" aria-label="Sort images">
-            <option value="order" data-i18n="popup_sortOrder">Page order</option>
-            <option value="largest" data-i18n="popup_sortLargest">Largest first</option>
-            <option value="smallest" data-i18n="popup_sortSmallest">Smallest first</option>
-          </select>
-        </div>
-        <div class="row small">
-          <button id="selAll" class="btn btn-sm btn-ghost" data-i18n="popup_selAll">Select all</button>
-          <button id="selNone" class="btn btn-sm btn-ghost" data-i18n="popup_selNone">Select none</button>
-          <button id="selInvert" class="btn btn-sm btn-ghost" data-i18n="popup_selInvert">Invert</button>
-          <span class="muted" id="resultCount" style="margin-inline-start:auto;"></span>
-        </div>
-        <div class="row">
+      <div class="res-actionbar">
+        <div class="res-mode-row">
           <div class="segmented" role="group" data-i18n-attr="aria-label:popup_qualityAria" aria-label="Download quality">
             <button id="qSmart" aria-pressed="true" data-i18n="popup_qualitySmart">Smart Download</button>
             <button id="qNormal" aria-pressed="false" data-i18n="popup_qualityNormal">As shown</button>
           </div>
-          <select id="dlFormat" class="inline" data-i18n-attr="aria-label:popup_dlFormatAria" aria-label="Download format" style="margin-inline-start:auto;">
+          <select id="dlFormat" class="inline" data-i18n-attr="aria-label:popup_dlFormatAria" aria-label="Download format">
             <option value="as-is" data-i18n="popup_formatOriginal">Original format</option>
             <option value="png">PNG</option>
             <option value="jpg">JPG</option>
@@ -512,18 +636,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
             <option value="avif">AVIF</option>
           </select>
         </div>
-        <div class="row">
-          <label class="small" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" id="bulkBest">
-            <span data-i18n="popup_bulkBest" title="Probe each image for a higher-quality source before downloading. Slower, can trigger rate limits on some sites.">Try best quality for bulk download</span>
-          </label>
+        <div class="res-btn-row">
+          <button id="btnRescan" class="btn btn-ghost" data-i18n-attr="title:popup_rescan;aria-label:popup_rescan" title="Scan again" aria-label="Scan again"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#rotate-ccw"></use></svg></button>
+          <button id="btnZip" class="btn btn-ghost" data-i18n-attr="title:popup_downloadZipTitle;aria-label:popup_downloadZip" title="Pack the selected images into one .zip file, exactly as shown on the page (no Smart quality upgrade inside ZIPs)" aria-label="Download selected as ZIP">ZIP</button>
+          <button id="btnDownload" class="btn btn-primary"><svg class="icon icon-16" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#download"></use></svg><span id="btnDownloadLabel" data-i18n="popup_download">Download selected</span></button>
         </div>
-        <button id="btnZip" class="btn btn-ghost btn-block" data-i18n-attr="title:popup_downloadZipTitle" title="Pack the selected images into one .zip file, exactly as shown on the page (no Smart quality upgrade inside ZIPs)" data-i18n="popup_downloadZip">Download selected as ZIP</button>
-        <button id="btnRescan" class="btn btn-ghost btn-block" data-i18n="popup_rescan">Scan again</button>
-      </div>
-      <div class="footerbar">
-        <button id="btnDownload" class="btn btn-primary btn-block"><svg class="icon icon-16" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#download"></use></svg><span id="btnDownloadLabel" data-i18n="popup_download">Download selected</span></button>
-        <button id="btnViewAll" class="btn btn-ghost btn-block"><span id="btnViewAllLabel"></span></button>
       </div>
     </section>
 

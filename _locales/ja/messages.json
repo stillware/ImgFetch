@@ -151,6 +151,18 @@
     "message": "画像を検索…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "フィルター",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "画像サイズ",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "向きと並び替え",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "サイズフィルター",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "選択を解除",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "なし",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "反転",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "{count} 件選択中",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "見つかった画像",
@@ -287,6 +307,10 @@
     "message": "{count}枚の画像をすべて表示",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "すべて表示 ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "選択を ZIP でダウンロード",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "小さいか重複",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "非表示のアイコン",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "このページには画像が見つかりませんでした。",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "{count} 件の UI 要素を非表示にしました",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "他に {count} 件は表示されていません",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} 件がフィルターで非表示",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "プライバシー",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "スポンサー",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "近日公開",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "スポンサー - 近日公開",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "ウェブサイト",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "公式ウェブサイトにある ImgFetch のガイド、更新情報、サポート。",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ウェブ上の ImgFetch",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "公式ウェブサイトには、完全なユーザーガイド、機能の紹介、各バージョンのリリースノート、よくある質問への回答があります。ImgFetch でできることを学び、新着情報を確認するのに最適な場所です。",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "訪問",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "ウェブサイトを開く",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "新しいタブで開きます。拡張機能から何も送信されません。単なるリンクです。",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "ウェブサイトを開く",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "ユーザーガイド",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "スキャン、Smart Download、スクリーンショット、設定に関する段階的なヘルプ。",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "ガイドを読む",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "新着情報",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "最新バージョンのリリースノートと変更点。",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "リリースノート",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch 設定",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "5 つのクイック選択肢があり、他はすべて適切なデフォルトが設定されています。これらはいつでも「設定」で変更できます。",
+    "message": "4 つのクイック選択肢があり、他はすべて適切なデフォルトが設定されています。これらはいつでも「設定」で変更できます。",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

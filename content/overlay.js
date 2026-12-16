@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,6 +25,18 @@
  */
 (() => {
   'use strict';
+
+  // L5: re-injection must not reset the selecting state below, or a
+  // second overlay could start while the first is still active.
+  if (window.__imgfetch && window.__imgfetch.selectArea
+    && window.__imgfetch.selectElement && window.__imgfetch.pickElement) {
+    return;
+  }
+  // L5: selecting state lives in this closure, never in a
+  // page-writable DOM attribute: a page could set
+  // data-imgfetch-selecting itself to block every picker, or remove
+  // it mid-selection to start a second one.
+  let selecting = false;
 
   /* REC-1 (Phase 6 item 6): the picker UI lives in a CLOSED shadow root.
      Page CSS and page JS cannot restyle, hide or read the selection box,
@@ -90,11 +102,11 @@
   /* B: optional localized hints ({ select, capture, inspect }); English defaults when omitted. */
   function selectArea(hints) {
     return new Promise((resolve) => {
-      if (document.documentElement.hasAttribute('data-imgfetch-selecting')) {
+      if (selecting) {
         resolve(null);
         return;
       }
-      document.documentElement.setAttribute('data-imgfetch-selecting', '1');
+      selecting = true;
 
       const hintText = (hints && hints.select) || 'Drag to select: arrows move, Shift+arrows resize, Enter confirms, Esc cancels';
       const { host, overlay, box, size } = createOverlay(hintText, 'area');
@@ -106,7 +118,7 @@
 
       let onKeyArea = null; // L5: assigned below; removed in cleanup.
       const cleanup = () => {
-        document.documentElement.removeAttribute('data-imgfetch-selecting');
+        selecting = false;
         host.remove();
         window.removeEventListener('keydown', onKey, true);
         if (onKeyArea) window.removeEventListener('keydown', onKeyArea, true);
@@ -121,6 +133,7 @@
       };
 
       const onKey = (e) => {
+        if (!e.isTrusted) return; // L5: page-synthesized keys never drive the picker
         if (e.key === 'Escape') {
           e.stopPropagation();
           finish(null);
@@ -192,6 +205,7 @@
       overlay.tabIndex = -1;
       overlay.focus();
       onKeyArea = (e) => {
+        if (!e.isTrusted) return; // L5
         const k = e.key;
         if (k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Enter') return;
         e.preventDefault();
@@ -238,18 +252,18 @@
    */
   function selectElement(hints) {
     return new Promise((resolve) => {
-      if (document.documentElement.hasAttribute('data-imgfetch-selecting')) {
+      if (selecting) {
         resolve(null);
         return;
       }
-      document.documentElement.setAttribute('data-imgfetch-selecting', '1');
+      selecting = true;
 
       const hintText = (hints && hints.capture) || 'Click an element to capture it, Esc to cancel';
       const { host, overlay, box } = createOverlay(hintText, 'element');
 
       let finished = false;
       const cleanup = () => {
-        document.documentElement.removeAttribute('data-imgfetch-selecting');
+        selecting = false;
         host.remove();
         window.removeEventListener('keydown', onKey, true);
       };
@@ -262,6 +276,7 @@
         requestAnimationFrame(() => requestAnimationFrame(() => resolve(rect)));
       };
       const onKey = (e) => {
+        if (!e.isTrusted) return; // L5
         if (e.key === 'Escape') finish(null);
       };
       window.addEventListener('keydown', onKey, true);
@@ -419,18 +434,18 @@
    */
   function pickElement(hints) {
     return new Promise((resolve) => {
-      if (document.documentElement.hasAttribute('data-imgfetch-selecting')) {
+      if (selecting) {
         resolve(null);
         return;
       }
-      document.documentElement.setAttribute('data-imgfetch-selecting', '1');
+      selecting = true;
 
       const hintText = (hints && hints.inspect) || 'Click an element to inspect its image, Esc to cancel';
       const { host, overlay, box } = createOverlay(hintText, 'element');
 
       let finished = false;
       const cleanup = () => {
-        document.documentElement.removeAttribute('data-imgfetch-selecting');
+        selecting = false;
         host.remove();
         window.removeEventListener('keydown', onKey, true);
       };
@@ -441,6 +456,7 @@
         resolve(value);
       };
       const onKey = (e) => {
+        if (!e.isTrusted) return; // L5: page-synthesized keys never drive the picker
         if (e.key === 'Escape') {
           e.stopPropagation();
           finish(null);

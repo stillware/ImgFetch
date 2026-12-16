@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,17 +26,17 @@ import {
   matchesQuery,
   sortImages,
   sizeChipForPreset,
+  FORMAT_LABELS,
 } from '../core/filters.js';
-import { groupByDay } from '../core/history.js';
 import { summarizeScan } from '../core/scan-state.js';
-import {
-  buildHistoryRow,
-  historyCountLabel,
-  wireClearHistory,
-  updateHistoryRowThumb,
-  HISTORY_FORMAT_LABELS as FORMAT_LABELS,
-} from '../shared/history-ui.js';
+// Perf: shared/history-ui.js + core/history.js (and their transitive
+// svg/filenames/data-url helpers, ~95 KB of JS) are only needed in the
+// History view, so they load lazily on first open (loadHistoryUi below)
+// instead of being parsed on every popup open. FORMAT_LABELS moved to
+// core/filters.js because the results grid needs it immediately.
 import { initI18n, t, applyI18n, onLanguageChange } from '../shared/i18n.js';
+import { normalizeUrl, isPrivateNetworkFetchBlocked } from '../core/urls.js';
+import { isTrustedBroadcastSender } from '../core/validation.js';
 
 const UI = window.ImgFetchUI;
 
@@ -91,8 +91,20 @@ const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAA
  */
 function setThumbSource(imgEl, img, full) {
   const src = img.src || '';
+  // L1: referrerPolicy must be set BEFORE src, or the first load
+  // already sent the extension page as referrer. Private-network
+  // thumbnail URLs are blocked (a scan result must not make the
+  // popup probe the LAN) unless the scanned page is on that same
+  // host; credential URLs and odd schemes never load either.
+  imgEl.referrerPolicy = 'no-referrer';
   if (!src.startsWith('blob:')) {
-    imgEl.src = src;
+    const pageUrl = (state.scan && state.scan.url) || '';
+    const normalized = normalizeUrl(src, pageUrl || undefined);
+    if (!normalized || isPrivateNetworkFetchBlocked(normalized, pageUrl)) {
+      imgEl.src = BLANK_IMG;
+      return;
+    }
+    imgEl.src = normalized;
     return;
   }
   imgEl.dataset.blobSrc = src;
@@ -171,23 +183,10 @@ async function resolveOneBlob({ key, src, full, tabId }) {
 
 document.addEventListener('DOMContentLoaded', init);
 
-/**
- * Localize tooltips that live as plain title attributes in the HTML and
- * therefore are not covered by data-i18n-attr.
- */
-function applyDynamicTitles() {
-  const bulkBest = document.querySelector('#bulkBest');
-  const bulkBestTip = bulkBest && bulkBest.closest('label')
-    ? bulkBest.closest('label').querySelector('span')
-    : null;
-  if (bulkBestTip) bulkBestTip.title = t('popup_bulkBestTitle');
-}
-
 async function init() {
   await i18nReady;
   applyI18n();
-  applyDynamicTitles();
-  onLanguageChange(() => { applyI18n(); applyDynamicTitles(); renderCaptureProgress(); refreshResultsChrome(); if (UI.refreshDropdowns) UI.refreshDropdowns(document); });
+  onLanguageChange(() => { applyI18n(); renderCaptureProgress(); refreshResultsChrome(); if (UI.refreshDropdowns) UI.refreshDropdowns(document); });
   try {
     const { settings } = await UI.send('GET_SETTINGS');
     state.settings = settings;
@@ -218,7 +217,8 @@ async function init() {
   wireHome();
   wireResults();
   wireQueue();
-  wireHistory();
+  // History wiring is deferred to the first History open (wireHistory
+  // runs from loadHistory once the lazy history modules arrive).
   // Phase 5 A7: one shared custom dropdown per native select.
   if (UI.initDropdowns) UI.initDropdowns(document);
 
@@ -268,10 +268,13 @@ async function init() {
 }
 
 function onRuntimeMessage(msg, sender) {
-  // F4: the popup only acts on broadcasts from our own extension (the
-  // service worker). A foreign sender must never drive popup state.
-  if (!sender || sender.id !== chrome.runtime.id) return;
+  // F4/L4: the popup only acts on broadcasts from our own extension
+  // (the service worker). sender.id alone also passes content
+  // scripts, so the sender KIND is checked per message type:
+  // SCAN_PROGRESS may come from the content scanner, everything else
+  // (QUEUE_UPDATE, NOTICE, HISTORY_THUMB, ...) must be extension.
   if (!msg || typeof msg.type !== 'string') return;
+  if (!isTrustedBroadcastSender(sender, chrome.runtime.id, msg.type)) return;
   switch (msg.type) {
     case 'SCAN_PROGRESS': {
       // H2: this broadcast arrives directly from the content script, so
@@ -323,9 +326,9 @@ function onRuntimeMessage(msg, sender) {
     case 'HISTORY_THUMB': {
       // B1 backfill: a thumbnail arrived after the row was painted.
       // Update that row's tile in place, without re-rendering the list.
-      if (msg.id && msg.thumb && state.view === 'history') {
+      if (msg.id && msg.thumb && state.view === 'history' && historyUi) {
         const row = document.querySelector(`[data-record-id="${CSS.escape(String(msg.id))}"]`);
-        if (row) updateHistoryRowThumb(row, msg.thumb);
+        if (row) historyUi.updateHistoryRowThumb(row, msg.thumb);
       }
       break;
     }
@@ -412,6 +415,10 @@ function applyRoute(route, direction) {
   state.pane = route.pane;
   $('viewHome').hidden = route.view !== 'home';
   $('viewHistory').hidden = route.view !== 'history';
+  // 1.4.0 results layout: main drops its padding/scrolling only while
+  // the results pane is shown (see main.is-results in popup.html).
+  $('viewHome').classList.toggle('is-results', route.view === 'home' && route.pane === 'results');
+  if (!(route.view === 'home' && route.pane === 'results')) setFiltersOpen(false);
   $('navHome').setAttribute('aria-pressed', String(route.view === 'home'));
   $('navHistory').setAttribute('aria-pressed', String(route.view === 'history'));
   let shown = null;
@@ -463,6 +470,7 @@ function goBack() {
  * the stored scan, and any running downloads are never touched.
  */
 function goHome() {
+  setFiltersOpen(false);
   state.selected.clear();
   state.filters.query = '';
   const search = $('search');
@@ -481,10 +489,9 @@ function onEnterRoute(route) {
     return;
   }
   if (route.pane === 'results') {
-    /* Phase 6 item 1: entering results must settle View all from the
-       scan state even on a path that never reaches updateFooter
-       (Back to a results route). Without a scan the button stays
-       hidden instead of painting its empty outline box. */
+    /* Entering results must settle View all from the scan state even
+       on a path that never reaches updateFooter (Back to a results
+       route). Without a scan the button stays hidden. */
     $('btnViewAll').hidden = !state.scan || !state.scan.images || !state.scan.images.length;
     if (state.scan) refreshVisible();
   }
@@ -762,6 +769,7 @@ function updateScanProgress(done, total) {
 /* ------------------------------------------------------------------ */
 
 function wireResults() {
+  wireGridDelegation();
   document.querySelectorAll('[data-size]').forEach((chip) => {
     chip.addEventListener('click', () => setSizeFilter(chip.getAttribute('data-size')));
   });
@@ -800,6 +808,56 @@ function wireResults() {
   $('qNormal').addEventListener('click', () => setQuality('normal'));
   $('btnDownload').addEventListener('click', downloadSelected);
   $('btnZip').addEventListener('click', downloadZip);
+  $('btnFilters').addEventListener('click', () => {
+    setFiltersOpen($('filtersPanel').hidden);
+  });
+  $('bulkBest').addEventListener('change', updateFiltersBadge);
+  // Close the filters overlay on an outside press or Escape. The
+  // custom dropdown lists live on document.body, so a press inside
+  // one of them must not close the panel under it.
+  document.addEventListener('mousedown', (e) => {
+    const panel = $('filtersPanel');
+    if (!panel || panel.hidden) return;
+    if (panel.contains(e.target) || $('btnFilters').contains(e.target)) return;
+    if (e.target.closest && e.target.closest('.if-dropdown-list')) return;
+    setFiltersOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const panel = $('filtersPanel');
+    if (panel && !panel.hidden) {
+      setFiltersOpen(false);
+      $('btnFilters').focus();
+    }
+  });
+  updateFiltersBadge();
+}
+
+/** Open or close the filters overlay; the toggle mirrors the state. */
+function setFiltersOpen(open) {
+  const panel = $('filtersPanel');
+  const btn = $('btnFilters');
+  if (!panel || !btn) return;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', String(!!open));
+}
+
+/**
+ * Active-filter count on the Filters toggle: the filters that live
+ * inside the panel (size, orientation, sort, best quality). Search
+ * and format stay visible in the toolbar, so they are not counted.
+ */
+function updateFiltersBadge() {
+  const badge = $('filtersBadge');
+  if (!badge) return;
+  const bulkBest = $('bulkBest');
+  let n = 0;
+  if (state.filters.size !== 'any') n += 1;
+  if (state.filters.orientations.length) n += 1;
+  if (state.filters.sort !== 'order') n += 1;
+  if (bulkBest && bulkBest.checked) n += 1;
+  badge.textContent = n ? String(n) : '';
+  badge.hidden = n === 0;
 }
 
 function setQuality(q) {
@@ -844,36 +902,31 @@ function showScan(scan, selectAll) {
 }
 
 /**
- * Summary cards from real scan numbers only. summarizeScan() in
- * core/scan-state.js does the arithmetic: only images the user could
- * ever see or save are counted, so found = kept + deduped + dropped by
- * size, ready = kept, small or duplicate = dropped by size + deduped,
- * and the three cards always add up (found = ready + small or
- * duplicate). Interface assets the scanner hid by relevance are counted
- * in no card; the quiet note under the cards says how many were hidden,
- * and the footer says so too.
+ * Summary cards from real scan numbers only (1.4.0: found, ready,
+ * icons hidden, with ready highlighted). summarizeScan() in
+ * core/scan-state.js does the arithmetic: found = kept + deduped +
+ * dropped by size, ready = kept, and icons hidden is the interface
+ * assets the scanner hid by relevance. Small-or-duplicate is still
+ * reported in the notes line under the cards (resultCount carries
+ * the duplicate count, and found minus ready is the small-or-
+ * duplicate total), so no scan number is lost in the redesign.
  */
 function renderResSummary() {
   const box = $('resSummary');
   if (!box || !state.scan) return;
   const s = summarizeScan(state.scan);
   const cards = [
-    { value: s.found, label: t('popup_resultsFoundLabel'), big: true },
-    { value: s.ready, label: t('popup_resultsReadyLabel'), big: false },
-    { value: s.smallOrDuplicate, label: t('popup_resultsSmallDupLabel'), big: false },
+    { value: s.found, label: t('popup_resultsFoundLabel'), kind: 'found' },
+    { value: s.ready, label: t('popup_resultsReadyLabel'), kind: 'ready' },
+    { value: s.interfaceAssets, label: t('popup_resultsIconsHiddenLabel'), kind: 'icons' },
   ];
   box.textContent = '';
   for (const c of cards) {
-    const card = UI.el('div', null, 'res-stat' + (c.big ? ' res-stat-big' : ''));
+    const card = UI.el('div', null,
+      `res-stat res-stat-${c.kind}` + (c.kind === 'ready' ? ' res-stat-big' : ''));
     card.append(UI.el('b', String(c.value)));
     card.append(UI.el('span', c.label));
     box.append(card);
-  }
-  const note = $('resAssetsNote');
-  if (note) {
-    note.textContent = s.interfaceAssets > 0
-      ? t('results_assetsHidden', { count: s.interfaceAssets })
-      : '';
   }
 }
 
@@ -946,7 +999,9 @@ function viewAll() {
   const sort = $('sortMode');
   if (sort) { sort.value = 'order'; if (UI.syncDropdown) UI.syncDropdown(sort); }
   setSizeFilter('any');
-  $('viewHome').scrollTop = 0;
+  setFiltersOpen(false);
+  const scroller = $('resScroll');
+  if (scroller) scroller.scrollTop = 0;
 }
 
 /** Re-apply localized results chrome after a language change. */
@@ -955,6 +1010,7 @@ function refreshResultsChrome() {
   $('resTitle').textContent = t('popup_resultsComplete');
   renderResSummary();
   renderFormatChips();
+  updateFiltersBadge();
   updateFooter();
 }
 
@@ -975,6 +1031,7 @@ function refreshVisible() {
     if (!ids.has(id)) state.selected.delete(id);
   }
   renderGrid();
+  updateFiltersBadge();
   updateFooter();
 }
 
@@ -983,7 +1040,10 @@ function refreshVisible() {
  * 3000 DOM nodes (and 3000 <img> loads) at once janks the popup. Render
  * the first page, then append more as the sentinel scrolls into view.
  */
-const GRID_PAGE = 120;
+// 60 tiles (20 rows) per page: the popup shows ~4 rows, the sentinel's
+// 400 px margin still appends well ahead of the scroll position, and
+// first render builds half the DOM / lazy image loads of the old 120.
+const GRID_PAGE = 60;
 let gridSentinelObserver = null;
 
 function renderGrid() {
@@ -1037,7 +1097,7 @@ function appendGridPage() {
         gridSentinelObserver = null;
         appendGridPage();
       }
-    }, { root: null, rootMargin: '400px' });
+    }, { root: $('resScroll'), rootMargin: '400px' });
     gridSentinelObserver.observe(sentinel);
   }
   maybeVirtualizeGrid();
@@ -1073,7 +1133,7 @@ function ensurePlaceholderObserver() {
       for (const e of entries) {
         if (e.isIntersecting) inflateGridPlaceholder(e.target);
       }
-    }, { root: null, rootMargin: '800px' });
+    }, { root: $('resScroll'), rootMargin: '800px' });
   }
 }
 
@@ -1164,10 +1224,10 @@ function makeThumbBtn(img) {
     btn.title = t('popup_thumbTitle', { name: img.filename || t('ui_fallbackName'), dims: UI.formatDims(img.width, img.height) });
     const thumb = document.createElement('img');
     thumb.loading = 'lazy';
+    thumb.decoding = 'async'; // decode off the main thread, no scroll jank
     thumb.alt = img.alt || img.filename || t('ui_fallbackName');
     // Thumbnails: never hand page HTML to the DOM as markup, src only.
-    setThumbSource(thumb, img, false);
-    thumb.referrerPolicy = 'no-referrer';
+    setThumbSource(thumb, img, false); // L1: sets referrerPolicy before src
     const tick = UI.el('span', null, 'tick');
     tick.setAttribute('aria-hidden', 'true');
     tick.append(UI.icon('check'));
@@ -1205,31 +1265,59 @@ function makeThumbBtn(img) {
     if (state.downloaded.has(img.id)) parts.push(makeDownloadedBadge());
     btn.append(...parts);
     wrap.append(btn, zoom);
-    btn.addEventListener('click', () => {
-      toggleSelect(img.id);
-    });
-    zoom.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openPreview(img);
-    });
-    btn.addEventListener('keydown', (e) => {
-      if (e.key === ' ') {
-        e.preventDefault();
-        toggleSelect(img.id);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        openPreview(img);
-      }
-    });
+    // Perf: no per-tile listeners (3 per tile, up to ~1080 at the
+    // virtualization cap). One delegated click + keydown pair on the
+    // grid handles every tile (wireGridDelegation in wireResults);
+    // the tile carries its image id, and makeThumbAt tags the index.
     btn.dataset.imgId = img.id;
     return wrap;
 }
 
-function toggleSelect(id) {
+function toggleSelect(id, btn) {
   if (state.selected.has(id)) state.selected.delete(id);
   else state.selected.add(id);
-  paintSelection();
+  // Perf: repaint only the toggled tile, not every rendered tile.
+  if (btn) btn.setAttribute('aria-checked', String(state.selected.has(id)));
+  else paintSelection();
   updateFooter();
+}
+
+/**
+ * Delegated grid events (see makeThumbBtn). D2 semantics unchanged:
+ * click/tap on a tile toggles selection (checkbox), the magnifier
+ * button opens the preview, Space toggles, Enter previews.
+ */
+function wireGridDelegation() {
+  const grid = $('grid');
+  const imgForTile = (btn) => {
+    const i = Number(btn.dataset.vindex);
+    const byIndex = Number.isInteger(i) ? state.visible[i] : null;
+    if (byIndex && byIndex.id === btn.dataset.imgId) return byIndex;
+    return state.visible.find((img) => img.id === btn.dataset.imgId) || null;
+  };
+  grid.addEventListener('click', (e) => {
+    const zoom = e.target.closest('.zoom-btn');
+    if (zoom) {
+      const btn = zoom.closest('.thumb-wrap')?.querySelector('.thumb');
+      const img = btn && imgForTile(btn);
+      if (img) openPreview(img);
+      return;
+    }
+    const btn = e.target.closest('.thumb');
+    if (btn) toggleSelect(btn.dataset.imgId, btn);
+  });
+  grid.addEventListener('keydown', (e) => {
+    const btn = e.target.closest('.thumb');
+    if (!btn || e.target.closest('.zoom-btn')) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      toggleSelect(btn.dataset.imgId, btn);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const img = imgForTile(btn);
+      if (img) openPreview(img);
+    }
+  });
 }
 
 function paintSelection() {
@@ -1276,12 +1364,12 @@ function knownImageBytes(img) {
 }
 
 /**
- * Selected total size, under the summary cards. Shown only when at
- * least one selected image has a known size; marked approximate when
- * some selected images have unknown sizes. Phase 5 A8: the line
- * reserves its space permanently (fixed height in popup.html), so it
- * is never hidden; the text swaps in and out instead, and the chips
- * and the grid never move.
+ * Selected total size, in the notes line under the summary cards.
+ * Shown only when at least one selected image has a known size;
+ * marked approximate when some selected images have unknown sizes.
+ * 1.4.0: the line sits in the scrolling head above the sticky
+ * toolbar, so it collapses when empty instead of reserving height;
+ * the toolbar and grid below it never move either way.
  */
 function paintSelectedSize() {
   const el = $('resSelectedSize');
@@ -1310,7 +1398,15 @@ function updateFooter() {
   const uiHidden = state.scan && state.scan.droppedByRelevance ? ` · ${t('results_assetsHidden', { count: state.scan.droppedByRelevance })}` : '';
   const hidden = total - state.visible.length;
   const hiddenTxt = hidden > 0 ? ` · ${t('results_hiddenByFilters', { count: hidden })}` : '';
-  $('resultCount').textContent = `${t('results_shownFound', { shown: state.visible.length, total })}${deduped}${uiHidden}${hiddenTxt}`;
+  const truncated = state.scan && Number(state.scan.truncated) > 0
+    ? ` · ${t('results_truncated', { count: Math.floor(Number(state.scan.truncated)) })}` : '';
+  const resultCount = $('resultCount');
+  resultCount.textContent = `${t('results_shownFound', { shown: state.visible.length, total })}${deduped}${uiHidden}${hiddenTxt}${truncated}`;
+  // The notes line ellipsises on narrow counts; the full text stays
+  // available as its tooltip.
+  resultCount.title = resultCount.textContent;
+  const selectedCount = $('resSelectedCount');
+  if (selectedCount) selectedCount.textContent = t('popup_selectedCount', { count: n });
   // The label span carries the text; the download icon beside it is static
   // markup, so localizing never wipes it. The count swaps with the 150 ms
   // text swap (G2) instead of jumping.
@@ -1318,14 +1414,14 @@ function updateFooter() {
   $('btnDownload').disabled = n === 0;
   $('btnZip').disabled = n === 0;
   if (state.scan) {
-    $('btnViewAllLabel').textContent = t('popup_viewAllImages', { count: total });
+    $('btnViewAllLabel').textContent = t('popup_viewAllCount', { count: total });
+    $('btnViewAll').title = t('popup_viewAllImages', { count: total });
+    $('btnViewAll').setAttribute('aria-label', t('popup_viewAllImages', { count: total }));
   }
-  /* Phase 6 item 1: View all has no label and no purpose until a scan
-     exists, so hide it instead of painting an empty rounded outline
-     box below the Download button. The label is only set when
-     state.scan exists, so a results pane shown without a scan used to
-     show that empty box. When filters hide every image the button
-     stays visible: its label is set and it clears the filters. */
+  /* View all has no label and no purpose until a scan exists, so
+     hide it instead of painting an empty control in the selection
+     row. When filters hide every image the button stays visible:
+     its label is set and it clears the filters. */
   $('btnViewAll').hidden = !state.scan || !state.scan.images || !state.scan.images.length;
   paintSelectedSize();
 }
@@ -1406,9 +1502,8 @@ function openPreview(img) {
 
   const preview = document.createElement('img');
   preview.className = 'preview';
-  setThumbSource(preview, img, true);
+  setThumbSource(preview, img, true); // L1: sets referrerPolicy before src
   preview.alt = img.alt || t('preview_imagePreview');
-  preview.referrerPolicy = 'no-referrer';
 
   const kv = document.createElement('dl');
   kv.className = 'kv';
@@ -1455,7 +1550,14 @@ function openPreview(img) {
   const openBtn = mkBtn(t('preview_openOriginal'), false, async () => {
     close();
     if (/^https?:\/\//i.test(img.src)) {
-      chrome.tabs.create({ url: img.src });
+      // The worker validates and opens the original (OPEN_ORIGINAL);
+      // the popup never opens a page-supplied URL directly.
+      const scan = state.scan || {};
+      try {
+        await UI.send('OPEN_ORIGINAL', { srcUrl: img.src, pageUrl: scan.url, tabId: scan.tabId });
+      } catch (err) {
+        UI.toast(err.message);
+      }
     } else {
       UI.toast(t('info_cannotOpenTab'));
     }
@@ -1616,8 +1718,27 @@ function renderQueue(snapshot) {
 /* History                                                             */
 /* ------------------------------------------------------------------ */
 
-function wireHistory() {
-  wireClearHistory($('btnClearHistory'), {
+let historyUi = null; // lazy shared/history-ui.js + core/history.js exports
+let historyUiPromise = null;
+let historyWired = false;
+
+function loadHistoryUi() {
+  if (!historyUiPromise) {
+    historyUiPromise = Promise.all([
+      import('../shared/history-ui.js'),
+      import('../core/history.js'),
+    ]).then(([ui, core]) => {
+      historyUi = { ...ui, groupByDay: core.groupByDay };
+      return historyUi;
+    });
+  }
+  return historyUiPromise;
+}
+
+function wireHistory(hui) {
+  if (historyWired) return;
+  historyWired = true;
+  hui.wireClearHistory($('btnClearHistory'), {
     t,
     toast: (msg) => UI.toast(msg),
     clear: () => UI.send('CLEAR_HISTORY'),
@@ -1633,7 +1754,9 @@ async function loadHistory() {
   const list = $('historyList');
   list.textContent = '';
   try {
-    const { records } = await UI.send('GET_HISTORY');
+    // Fetch records and the lazy history modules in parallel.
+    const [{ records }, hui] = await Promise.all([UI.send('GET_HISTORY'), loadHistoryUi()]);
+    wireHistory(hui);
     // Only the latest overlapping load may paint (see options loadOptHistory).
     if (seq !== historyLoadSeq) return;
     if (!records || !records.length) {
@@ -1648,12 +1771,12 @@ async function loadHistory() {
       return;
     }
     const frag = document.createDocumentFragment();
-    for (const group of groupByDay(records, t)) {
+    for (const group of hui.groupByDay(records, t)) {
       const head = UI.el('div', null, 'hist-day');
-      head.append(UI.el('span', group.label), UI.el('span', historyCountLabel(group.count, t), 'hist-count'));
+      head.append(UI.el('span', group.label), UI.el('span', hui.historyCountLabel(group.count, t), 'hist-count'));
       frag.append(head);
       for (const r of group.items) {
-        frag.append(historyRow(r));
+        frag.append(historyRow(r, hui));
       }
     }
     list.append(frag);
@@ -1668,13 +1791,18 @@ async function loadHistory() {
   }
 }
 
-/** One history row: the shared design from shared/history-ui.js. */
-function historyRow(r) {
-  return buildHistoryRow(r, {
+ /** One history row: the shared design from shared/history-ui.js. */
+function historyRow(r, hui) {
+  const showThumbnails = !state.settings || state.settings.historyShowThumbnails !== false;
+  const row = hui.buildHistoryRow(r, {
     t,
     formatSize: (rec) => UI.formatHistorySize(rec),
     showDownload: (dlId) => UI.send('SHOW_DOWNLOAD', { downloadId: String(dlId) }),
     toast: (msg) => UI.toast(msg),
-    showThumbnails: !state.settings || state.settings.historyShowThumbnails !== false,
+    showThumbnails,
   });
+  // The interim direct-image fallback for rows without a stored
+  // thumbnail lives in buildHistoryRow (shared/history-ui.js), so the
+  // popup and options history behave the same.
+  return row;
 }

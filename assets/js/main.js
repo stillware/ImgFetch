@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -55,6 +55,12 @@
       if (progressBar) { progressBar.style.transform = 'scaleX(' + progress + ')'; }
       if (toTop) { toTop.classList.toggle('is-visible', window.scrollY > 700); }
       if (header) { header.classList.toggle('is-scrolled', window.scrollY > 8); }
+      var footer = document.querySelector('.site-footer');
+      if (footer && !reduced) {
+        var r = footer.getBoundingClientRect();
+        var p = Math.min(Math.max((window.innerHeight - r.top) / Math.max(r.height, 1), 0), 1);
+        footer.style.setProperty('--footer-p', p.toFixed(3));
+      }
       ticking = false;
     });
   }
@@ -138,7 +144,7 @@
       themeToggle.setAttribute('aria-pressed', String(light));
       themeToggle.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
     }
-    if (themeMeta) { themeMeta.setAttribute('content', light ? '#f6f7fc' : '#0b0d18'); }
+    if (themeMeta) { themeMeta.setAttribute('content', light ? '#f7f5ef' : '#080a12'); }
   }
   if (themeToggle) {
     syncTheme();

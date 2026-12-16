@@ -2,8 +2,8 @@
 
 How to set up a development copy, run the checks, and submit a change.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-03
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 ## Before you start
 
@@ -129,6 +129,7 @@ PowerShell variants are translations of the bash commands and were not run in th
 - **GPL header on source files.** New source files start with the same GNU General Public License header block used by the existing files.
 - **Original code only.** Do not copy code from other projects unless its license is compatible with the GPL and the source is credited in the file.
 - **File naming standard.** Root project files are uppercase (`README.md`, `CONTRIBUTING.md`). Files under `docs/` are lowercase kebab-case (`docs/user-guide.md`). Source and test files are lowercase kebab-case. Locale folders use underscores (`pt_BR`, `zh_CN`).
+- **Asset metadata.** New PNG images carry Title, Author, Copyright, Description, Software and Creation Time text chunks, plus an XMP packet, so the details show in Windows Properties and similar tools. SVG files carry a copyright comment and `<title>` and `<desc>` elements. Third-party assets keep their own attribution instead of a Stillware claim: Lucide icons stay under the ISC License and the Inter typeface under the SIL Open Font License.
 - **No em dashes in documentation.** Use a comma, a period, a colon, or parentheses instead. The same rule applies to translations.
 - Do not bump the version number. Releases are prepared by the maintainers.
 - Do not add a permission to `manifest.json` without a documented reason in [docs/permissions.md](docs/permissions.md).
@@ -186,3 +187,5 @@ Translations live in `_locales/`. The full guide, covering key naming, placehold
 ## Documentation
 
 The index of every document, with its audience, is [docs/README.md](docs/README.md). Update the matching document in the same pull request whenever you change behavior.
+
+Copyright (C) 2026 Stillware. Contributions are distributed under the GNU General Public License v3 or later; see [LICENSE](LICENSE).

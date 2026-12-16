@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -101,12 +101,15 @@ export async function cropPngDataUrl(dataUrl, rect) {
     const canvas = new OffscreenCanvas(sw, sh);
     canvas.getContext('2d').drawImage(bitmap, 0, 0);
     const out = await canvas.convertToBlob({ type: 'image/png' });
-    const outUrl = await new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(String(fr.result));
-      fr.onerror = () => reject(new Error('encode-failed'));
-      fr.readAsDataURL(out);
-    });
+    // Chunked Blob to data URL: this module runs in the MV3 service
+    // worker, which has no FileReader.
+    const buf = new Uint8Array(await out.arrayBuffer());
+    let bin = '';
+    const CHUNK = 0x8000;
+    for (let i = 0; i < buf.length; i += CHUNK) {
+      bin += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+    }
+    const outUrl = `data:${out.type || 'image/png'};base64,${btoa(bin)}`;
     // Format fidelity: never return a mislabeled file.
     if (!outUrl.startsWith('data:image/png')) throw new Error('encode-unsupported');
     return { dataUrl: outUrl, width: sw, height: sh };

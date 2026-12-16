@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,8 +27,9 @@
  * here as a failure with the old expected score in the message.
  *
  * Findings this suite locks in (see the per-test comments):
- * - Avatars inside <main> sit exactly on the keep/drop boundary: a 40px
- *   avatar keeps at score 0, a 32px one drops at -2.
+ * - Avatars inside <main> sit on the small-image boundary: since 1.4.0
+ *   a small (<=64px) image needs a clearly positive score, so a 40px
+ *   avatar at score 0 drops, and a 32px one drops at -2.
  * - The repetition penalty (repeated-x3 / repeated-x6) is UNREACHABLE
  *   through scanPage: collectRaw dedups exact URLs first, so every
  *   value in the occurrences map is 1. The penalty still exists in
@@ -185,13 +186,14 @@ await check('A: 40px header avatar is dropped', cand({
 }), dashOcc, false, -5);
 
 // Comment-list avatar, 40px, class avatar, inside <main>: +1 size, -3 ui
-// class, +2 content container = 0, KEPT. This is the boundary case: the
-// same avatar one breakpoint smaller (32px) drops. See report.
-await check('A: 40px comment avatar inside <main> is kept at score 0 (boundary)', cand({
+// class, +2 content container = 0, DROPPED since 1.4.0: a small image
+// (<=64px) needs a clearly positive score (2+), not merely score 0.
+// The same avatar one breakpoint smaller (32px) drops at -2. See report.
+await check('A: 40px comment avatar inside <main> is dropped at score 0 (boundary)', cand({
   el: fakeEl({ rect: { w: 40, h: 40 }, contentContainer: true, cls: 'avatar' }),
   url: 'https://avatars.githubusercontent.com/u/456?v=4',
   rw: 40, rh: 40, nw: 80, nh: 80,
-}), dashOcc, true, 0);
+}), dashOcc, false, 0);
 
 // Same avatar at 32px: -1 size, -3 ui class, +2 content = -2, dropped.
 await check('A: 32px comment avatar inside <main> is dropped', cand({
@@ -383,12 +385,13 @@ await check('D: thumbnail inside <button> is kept', cand({
 }), prodOcc, true, 2);
 
 // 60px colour swatch inside a <button>, no alt: +1 size, +2 content,
-// -3 inside button = 0, kept exactly on the boundary.
-await check('D: 60px swatch in <button> with no alt is kept at score 0 (boundary)', cand({
+// -3 inside button = 0, DROPPED since 1.4.0: a small image (<=64px)
+// needs a clearly positive score (2+), not merely score 0.
+await check('D: 60px swatch in <button> with no alt is dropped at score 0 (boundary)', cand({
   el: fakeEl({ rect: { w: 60, h: 60 }, contentContainer: true, inButton: true }),
   url: 'https://shop.example.com/products/42/swatch-red.jpg',
   rw: 60, rh: 60, nw: 120, nh: 120,
-}), prodOcc, true, 0);
+}), prodOcc, false, 0);
 
 // What-if: the same thumbnail URL 6x would score +5 - 4 = +1, still kept,
 // so even if the repetition penalty were reachable it would not drop a

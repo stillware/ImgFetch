@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,8 @@
  * Settings page controller. Every change saves automatically (debounced).
  */
 import { parseSettingsImport, buildFilename, SETTINGS_IMPORT_MAX_CHARS } from '../core/filenames.js';
-import { stripUnknownSettings } from '../core/settings.js';
+import { stripUnknownSettings, normalizeSettings, summarizeSettingsImport } from '../core/settings.js';
+import { isTrustedBroadcastSender } from '../core/validation.js';
 import { initI18n, t, applyI18n, onLanguageChange, setLanguage, LOCALES, LOCALE_INFO } from '../shared/i18n.js';
 import { normalizeHost } from '../core/urls.js';
 import { hasHostPermission, requestHostPermission, HOST_PERMISSION_ORIGINS } from '../shared/offscreen-bridge.js';
@@ -35,6 +36,7 @@ const $ = (id) => document.getElementById(id);
 
 // Public repository URL. Used by the About section links.
 const GITHUB_REPO = 'https://github.com/stillware/ImgFetch';
+const WEBSITE_URL = 'https://stillware.github.io/ImgFetch/';
 
 let settings = null;
 let saveTimer = 0;
@@ -64,6 +66,24 @@ async function init() {
   $('optionsVersion').textContent = `${t('about_version')} ${chrome.runtime.getManifest().version}`;
   $('aboutLicenceLink').href = GITHUB_REPO + '/blob/main/LICENSE';
   $('aboutRepoLink').href = GITHUB_REPO;
+  const websiteLink = $('websiteLink');
+  if (websiteLink) {
+    websiteLink.href = WEBSITE_URL;
+    websiteLink.target = '_blank';
+    websiteLink.rel = 'noopener noreferrer';
+  }
+  const websiteGuideLink = $('websiteGuideLink');
+  if (websiteGuideLink) {
+    websiteGuideLink.href = GITHUB_REPO + '/blob/main/docs/user-guide.md';
+    websiteGuideLink.target = '_blank';
+    websiteGuideLink.rel = 'noopener noreferrer';
+  }
+  const websiteNotesLink = $('websiteNotesLink');
+  if (websiteNotesLink) {
+    websiteNotesLink.href = GITHUB_REPO + '/releases';
+    websiteNotesLink.target = '_blank';
+    websiteNotesLink.rel = 'noopener noreferrer';
+  }
   $('aboutRepoLink').textContent = GITHUB_REPO.replace('https://', '');
   // B: aboutPrivacyLink is created by paintAboutPrivacy() (wireAbout).
 }
@@ -510,8 +530,10 @@ function wireHistorySection() {
   // updates its row in place, without re-rendering the list.
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((msg, sender) => {
-      // H2: the worker is the only sender of HISTORY_THUMB broadcasts.
-      if (!sender || sender.id !== chrome.runtime.id) return;
+      // H2/L4: the worker is the only sender of HISTORY_THUMB
+      // broadcasts. sender.id alone also passes content scripts, so
+      // the sender kind must be extension too.
+      if (!isTrustedBroadcastSender(sender, chrome.runtime.id, msg && msg.type)) return;
       if (!msg || msg.type !== 'HISTORY_THUMB' || !msg.id || !msg.thumb) return;
       const row = document.querySelector(`[data-record-id="${CSS.escape(String(msg.id))}"]`);
       if (row) updateHistoryRowThumb(row, msg.thumb);
@@ -604,7 +626,24 @@ function wireBackup() {
       const imported = stripUnknownSettings(
         data.settings && typeof data.settings === 'object' ? data.settings : data,
       );
-      const res = await UI.send('SAVE_SETTINGS', { settings: imported });
+      // L7: an import replaces every setting (unspecified keys reset
+      // to defaults) and can carry per-site overrides, so it never
+      // applies silently. Summarize the effective changes against
+      // the current settings and require explicit confirmation.
+      const changes = summarizeSettingsImport(settings, imported);
+      const shown = changes.slice(0, 20);
+      const summary = changes.length
+        ? shown.join('\n') + (changes.length > shown.length
+          ? `\n+${changes.length - shown.length} ...` : '')
+        : '0';
+      const ok = await UI.confirmDialog({
+        title: t('bk_import'),
+        message: `${t('bk_importHint')}\n${summary}`,
+        confirmLabel: t('bk_import'),
+        danger: false,
+      });
+      if (!ok) return;
+      const res = await UI.send('SAVE_SETTINGS', { settings: normalizeSettings(imported) });
       settings = res.settings;
       paintAll();
       UI.toast(t('bk_imported'));
@@ -944,6 +983,19 @@ function applySettingsSearchFilter(jump) {
     }
     if (hit) matches.push(entry.id);
   }
+  // The disabled Sponsor entry has no section to match; filter it by
+  // its own label so a search never strands it (or its group label).
+  const sponsorBtn = document.querySelector('.side-nav button.side-sponsor');
+  let sponsorHit = false;
+  if (sponsorBtn) {
+    sponsorHit = !q || normSearchText(sponsorBtn.textContent).includes(q);
+    if (UI.setVisibleAnimated) {
+      if (sponsorHit && sponsorBtn.style.display === 'none') void UI.setVisibleAnimated(sponsorBtn, true);
+      else if (!sponsorHit && sponsorBtn.style.display !== 'none') void UI.setVisibleAnimated(sponsorBtn, false);
+    } else {
+      sponsorBtn.style.display = sponsorHit ? '' : 'none';
+    }
+  }
   // A group label shows only while at least one of its items matches.
   document.querySelectorAll('.side-nav .side-group').forEach((g) => {
     let next = g.nextElementSibling;
@@ -961,7 +1013,7 @@ function applySettingsSearchFilter(jump) {
   });
   // G2: the "no results" state fades in over 250 ms.
   if (empty) {
-    const show = q !== '' && matches.length === 0;
+    const show = q !== '' && matches.length === 0 && !sponsorHit;
     if (show && empty.hidden) { empty.hidden = false; if (UI.fadeIn) UI.fadeIn(empty); }
     else if (!show) empty.hidden = true;
   }
@@ -1025,6 +1077,7 @@ const SECTION_IDS = [
   'folders',
   'history',
   'backup',
+  'website',
   'about',
   'privacy',
 ];
@@ -1050,7 +1103,7 @@ function showSection(id) {
   }
   sectionShownOnce = true;
   currentSectionId = id;
-  document.querySelectorAll('.side-nav button').forEach((b) => {
+  document.querySelectorAll('.side-nav button[data-section]').forEach((b) => {
     b.setAttribute('aria-current', String(b.dataset.section === id));
   });
   // The browser tab title follows the open section, so the tab never says
@@ -1071,7 +1124,7 @@ function showSection(id) {
 }
 
 function wireSidebar() {
-  document.querySelectorAll('.side-nav button').forEach((b) => {
+  document.querySelectorAll('.side-nav button[data-section]').forEach((b) => {
     b.addEventListener('click', () => showSection(b.dataset.section));
   });
   $('navSelect').addEventListener('change', (e) => showSection(e.target.value));

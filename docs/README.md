@@ -2,8 +2,8 @@
 
 Index of every ImgFetch document, with reading paths for users, contributors and reviewers.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-10
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 ## Start here
 
@@ -41,6 +41,7 @@ For a security reviewer:
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant and how conduct reports are handled | contributor, user |
 | [PRIVACY.md](../PRIVACY.md) | Full privacy policy: data handled, storage and permissions | user, reviewer |
 | [TERMS.md](../TERMS.md) | Terms of use for the extension | user, reviewer |
+| [TRADEMARK.md](../TRADEMARK.md) | Rules for the ImgFetch name, logo and icons | user, contributor |
 | [docs/README.md](README.md) | This index, with a purpose and audience for every document | user, contributor, reviewer |
 | [user-guide.md](user-guide.md) | Task based guide to downloads, scanning, screenshots, the editor and settings | user |
 | [architecture.md](architecture.md) | Component design, message protocol, storage, security boundaries and error handling | contributor, reviewer |
@@ -59,4 +60,6 @@ For a security reviewer:
 | [decisions/README.md](decisions/README.md) | Index of architecture decision records and their status | contributor, reviewer |
 | [history/README.md](history/README.md) | Index of historical build and audit records from earlier work | contributor, reviewer |
 
-Individual decision records are listed in [decisions/README.md](decisions/README.md), and individual historical records are listed in [history/README.md](history/README.md). Those two indexes are the single place that names each record, so this index stays short and no document is listed twice.
+Decision records are listed in [decisions/README.md](decisions/README.md) and historical records in [history/README.md](history/README.md).
+
+Copyright (C) 2026 Stillware.

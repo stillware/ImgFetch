@@ -163,6 +163,18 @@
     "message": "Поиск изображений…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Фильтры",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Размер изображения",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Ориентация и сортировка",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Фильтр размера",
     "description": "Accessibility label of the size filter chips."
@@ -239,9 +251,29 @@
     "message": "Снять выбор",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Ни одной",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Инвертировать",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} выбрано",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_few": {
+    "message": "{count} выбраны",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_many": {
+    "message": "{count} выбрано",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} выбрано",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Найденные изображения",
@@ -323,6 +355,10 @@
     "message": "Показать {count} изображения",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Показать все ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Скачать выбранное как ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -350,6 +386,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Маленькие или дубликаты",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Скрытые значки",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "На этой странице изображений не найдено.",
@@ -438,6 +478,22 @@
   "results_assetsHidden_other": {
     "message": "скрыто {count} элемента интерфейса",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "ещё {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_few": {
+    "message": "ещё {count} не показаны",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_many": {
+    "message": "ещё {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "ещё {count} не показано",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} скрыто фильтрами",
@@ -930,6 +986,74 @@
   "options_secPrivacy": {
     "message": "Конфиденциальность",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Спонсор",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Скоро",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Спонсор - Скоро",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Веб-сайт",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Руководства, обновления и поддержка ImgFetch на официальном сайте.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch в интернете",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "На официальном сайте есть полное руководство пользователя, обзоры функций, примечания к каждой версии и ответы на частые вопросы. Это лучшее место, чтобы узнать, что умеет ImgFetch, и посмотреть, что нового.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Посетить",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Открыть сайт",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Открывается в новой вкладке. Расширение ничего не отправляет; это просто ссылка.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Открыть сайт",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Руководство пользователя",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Пошаговая помощь по сканированию, Smart Download, снимкам экрана и настройкам.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Читать руководство",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Что нового",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Примечания к выпуску и изменения в последней версии.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Примечания к выпуску",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Настройки ImgFetch",
@@ -2016,7 +2140,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Пять быстрых выборов, всё остальное уже имеет разумные значения. Их можно менять в любой момент в Настройках.",
+    "message": "Четыре быстрых выбора, всё остальное уже имеет разумные значения. Их можно менять в любой момент в Настройках.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -159,9 +159,22 @@ const state = {
 };
 
 const messageCache = new Map(); // code -> dict | null
+const messageInflight = new Map(); // code -> Promise<dict | null>
 
-async function loadMessages(code) {
-  if (messageCache.has(code)) return messageCache.get(code);
+function loadMessages(code) {
+  if (messageCache.has(code)) return Promise.resolve(messageCache.get(code));
+  // Perf: concurrent callers for the same code share one fetch+parse.
+  // resolveAndLoad asks for the resolved code and 'en' together, which
+  // is the same file twice whenever the resolved locale is English.
+  if (messageInflight.has(code)) return messageInflight.get(code);
+  const pending = loadMessagesOnce(code).finally(() => {
+    messageInflight.delete(code);
+  });
+  messageInflight.set(code, pending);
+  return pending;
+}
+
+async function loadMessagesOnce(code) {
   let dict = null;
   try {
     if (

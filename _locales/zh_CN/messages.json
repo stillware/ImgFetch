@@ -151,6 +151,18 @@
     "message": "搜索图片…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "筛选",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "图片大小",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "方向与排序",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "尺寸筛选",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "取消全选",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "无",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "反选",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "已选 {count} 张",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "找到的图片",
@@ -287,6 +307,10 @@
     "message": "查看全部 {count} 张图片",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "查看全部 {count} 张",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "将所选下载为 ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "过小或重复",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "已隐藏的图标",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "此页面未找到图片。",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "已隐藏 {count} 个界面元素",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "另有 {count} 张未显示",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} 张被筛选器隐藏",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "隐私",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "赞助",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "即将推出",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "赞助 - 即将推出",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "网站",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "官方网站上的 ImgFetch 指南、更新与支持。",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch 官方网站",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "官方网站提供完整的用户指南、功能介绍、每个版本的发行说明以及常见问题解答。这是了解 ImgFetch 功能和查看最新动态的最佳去处。",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "访问",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "打开网站",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "将在新标签页中打开。扩展不会发送任何内容；这只是一个链接。",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "打开网站",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "用户指南",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "有关扫描、Smart Download、截图和设置的分步帮助。",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "阅读指南",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "最新动态",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "最新版本的发行说明和变更。",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "发行说明",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch 设置",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "五个快速选项，其他一切都有合理的默认值。您可以随时在“设置”中更改它们。",
+    "message": "四个快速选项，其他一切都有合理的默认值。您可以随时在“设置”中更改它们。",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

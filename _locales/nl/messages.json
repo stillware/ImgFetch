@@ -155,6 +155,18 @@
     "message": "Afbeeldingen zoeken…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filter",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Afbeeldingsgrootte",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Oriëntatie en sortering",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Groottefilter",
     "description": "Accessibility label of the size filter chips."
@@ -231,9 +243,21 @@
     "message": "Niets selecteren",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Geen",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Omkeren",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} geselecteerd",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} geselecteerd",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Gevonden afbeeldingen",
@@ -299,6 +323,10 @@
     "message": "Alle {count} afbeeldingen bekijken",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Alles weergeven ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Selectie downloaden als ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -326,6 +354,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Klein of dubbel",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Verborgen pictogrammen",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Geen afbeeldingen gevonden op deze pagina.",
@@ -382,6 +414,14 @@
   "results_assetsHidden_other": {
     "message": "{count} interfaceonderdelen verborgen",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "nog {count} niet weergegeven",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "nog {count} niet weergegeven",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} verborgen door filters",
@@ -834,6 +874,74 @@
   "options_secPrivacy": {
     "message": "Privacy",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponsoren",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Binnenkort",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponsoren - Binnenkort",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Web",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Handleidingen, updates en ondersteuning voor ImgFetch, op de officiële website.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch op het web",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "De officiële website heeft de volledige gebruikershandleiding, rondleidingen door de functies, release-opmerkingen voor elke versie en antwoorden op veelgestelde vragen. Het is de beste plek om te leren wat ImgFetch kan en te zien wat er nieuw is.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Bezoeken",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "De website openen",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Opent in een nieuw tabblad. Er wordt niets vanuit de extensie verzonden; het is alleen een link.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Website openen",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Gebruikershandleiding",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Stapsgewijze hulp voor scannen, Smart Download, schermafbeeldingen en instellingen.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Handleiding lezen",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Nieuw",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Release-opmerkingen en wijzigingen in de nieuwste versie.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Release-opmerkingen",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch-instellingen",
@@ -1920,7 +2028,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Vijf snelle keuzes, al het andere heeft al een verstandige standaard. Je kunt ze altijd wijzigen bij Instellingen.",
+    "message": "Vier snelle keuzes, al het andere heeft al een verstandige standaard. Je kunt ze altijd wijzigen bij Instellingen.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

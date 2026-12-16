@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,8 @@
  * Also pins the repository URL to exactly
  * https://github.com/stillware/ImgFetch (owner lowercase, repo name capital
  * I and F) and allows only the derived suffixes /blob/main/PRIVACY.md,
- * /blob/main/LICENSE, /issues and /releases.
+ * /blob/main/LICENSE, /blob/main/docs/user-guide.md, /issues and
+ * /releases.
  *
  * Run: node tests/test-links.mjs
  */
@@ -57,6 +58,7 @@ const ALLOWED_SUFFIXES = new Set([
   '',
   '/blob/main/PRIVACY.md',
   '/blob/main/LICENSE',
+  '/blob/main/docs/user-guide.md',
   '/issues',
   '/releases',
 ]);

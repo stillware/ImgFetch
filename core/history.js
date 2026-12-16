@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
  */
 
 import { dataUrlToBlob } from './data-url.js';
-import { isPrivateNetworkFetchBlocked, isPrivateNetworkUrl, isRedirectBlocked, sanitizePageHost } from './urls.js';
+import { isPrivateNetworkFetchBlocked, isPrivateNetworkUrl, isRedirectBlocked, sanitizePageHost, pageUrlFromHost, fetchGuardedRedirects } from './urls.js';
 import { stripBidiControls } from './filenames.js';
 import { svgDimensions } from './svg.js';
 
@@ -40,14 +40,23 @@ export const HIST_THUMB_MAX_BYTES = 12_288;
 export const HIST_THUMB_MIN_QUALITY = 0.6;
 /** Total thumbnail budget across all records: 3 MB, oldest thumbs dropped first. */
 export const HIST_THUMB_MAX_TOTAL_BYTES = 3_145_728;
-/** Longest source URL kept on a history record. */
-export const HIST_URL_MAX_LENGTH = 2048;
+/** Longest source URL kept on a history record. Signed CDN and
+ * Google Docs image URLs can run well past 2 KB; dropping the URL
+ * dropped backfill, Copy and the popup fallback with it, so the cap
+ * is 4 KB (200 records worst case is still bounded by MAX_RECORDS). */
+export const HIST_URL_MAX_LENGTH = 4096;
 /** Largest in-memory image accepted as a thumbnail source. */
 export const HIST_THUMB_SOURCE_MAX_BYTES = 25_000_000;
 /** One extra request per direct download, at most: 10 s to answer. */
 export const HIST_THUMB_FETCH_TIMEOUT_MS = 10_000;
 /** Backfill cap: at most 12 thumbnails per history view open. */
 export const HIST_THUMB_BACKFILL_MAX = 12;
+/** First backfill retry delay after a failed thumbnail fetch. */
+export const HIST_THUMB_RETRY_BASE_MS = 3_600_000;
+/** Longest backfill retry delay (exponential backoff cap). */
+export const HIST_THUMB_RETRY_MAX_MS = 86_400_000;
+/** Thumbnail edge lengths tried, largest first, until one fits the byte cap. */
+export const HIST_THUMB_SIZES = [HIST_THUMB_SIZE, 96, 80];
 /** Encoder qualities tried in order when a thumbnail is over the cap. */
 const HIST_THUMB_QUALITIES = [0.85, 0.75, 0.65, HIST_THUMB_MIN_QUALITY];
 /**
@@ -88,10 +97,32 @@ export function createSerialQueue() {
 }
 
 /**
+ * Whether a record whose thumbnail fetch already failed is due another
+ * attempt. Failures back off exponentially (1 h, 2 h, 4 h, ... capped
+ * at 24 h): an expired signed URL or a login-walled host must not be
+ * re-fetched on every history open, and (the bug this fixes) the same
+ * 12 failing newest records must not block older records from ever
+ * being tried. A record that never failed is always due.
+ */
+export function thumbBackfillDue(record, now = Date.now()) {
+  const failAt = Number(record && record.thumbFailAt) || 0;
+  if (!failAt) return true;
+  const count = Math.max(1, Math.min(10, Number(record.thumbFailCount) || 1));
+  const delay = Math.min(HIST_THUMB_RETRY_MAX_MS, HIST_THUMB_RETRY_BASE_MS * 2 ** (count - 1));
+  return now - failAt >= delay;
+}
+
+/**
  * Backfill targets for one history view open: records that have a
- * source URL and no thumbnail yet, newest first, at most `max`
- * (default HIST_THUMB_BACKFILL_MAX). Records without a URL are skipped.
- * Input order is newest first, so the filter keeps that order.
+ * source URL and no usable thumbnail yet, at most `max` (default
+ * HIST_THUMB_BACKFILL_MAX). Never-tried records come first (newest
+ * first, the input order), then records whose retry delay has elapsed
+ * (longest-waiting first), so one batch of permanently failing URLs
+ * can never starve the rest of the 30-day history. Records without a
+ * URL are skipped, and so are records still inside their retry delay.
+ * A stored thumbnail that sanitizeHistoryThumb rejects (wrong type or
+ * over the byte cap, e.g. written by an older build) does not count:
+ * the UI drops it, so the record is a backfill target again.
  * Phase 6 (F-P6-15): records whose source URL is a private-network
  * address are never backfill targets. The download-time thumbnail
  * attempt already covers same-host private images; letting every
@@ -100,15 +131,46 @@ export function createSerialQueue() {
  * a private URL (for example a tampered record). Public URLs are
  * unaffected, and a record with no thumbnail keeps its icon tile.
  */
-export function selectBackfillTargets(records, max = HIST_THUMB_BACKFILL_MAX) {
+export function selectBackfillTargets(records, max = HIST_THUMB_BACKFILL_MAX, now = Date.now()) {
   const list = Array.isArray(records) ? records : [];
-  const out = [];
+  const fresh = [];
+  const retry = [];
   for (const r of list) {
-    if (out.length >= max) break;
-    if (r && typeof r.url === 'string' && r.url && !r.thumb
-      && !isPrivateNetworkUrl(r.url)) out.push(r);
+    if (!r || typeof r.url !== 'string' || !r.url) continue;
+    if (sanitizeHistoryThumb(r.thumb)) continue;
+    if (isPrivateNetworkUrl(r.url)) continue;
+    if (!Number(r.thumbFailAt)) fresh.push(r);
+    else if (thumbBackfillDue(r, now)) retry.push(r);
   }
-  return out;
+  retry.sort((a, b) => (Number(a.thumbFailAt) || 0) - (Number(b.thumbFailAt) || 0));
+  return [...fresh, ...retry].slice(0, Math.max(0, max));
+}
+
+/**
+ * Whether a failed no-credentials thumbnail fetch may be retried once
+ * with the image host's cookies. Only when the image lives on the
+ * same site as the page it was downloaded from (same host, or one is
+ * a subdomain of the other): that is the login-walled case (a
+ * docs.google.com image on a docs.google.com page) where the page
+ * itself loaded the image with cookies and the download itself was
+ * made with them, while a no-credentials request gets a login page
+ * or a 403. Cross-site image hosts never receive cookies from the
+ * thumbnail fetch. A referrer cannot be spoofed instead: Chromium
+ * replaces a cross-origin fetch referrer with the extension origin
+ * (verified in a browser probe), which hotlink protection would
+ * reject anyway, so no referrer is sent on either attempt.
+ */
+export function thumbCredentialRetryAllowed(url, pageHost) {
+  const page = sanitizePageHost(pageHost);
+  if (!page || !page.includes('.')) return false;
+  let host = '';
+  try {
+    host = new URL(String(url)).hostname.toLowerCase().replace(/\.$/, '');
+  } catch {
+    return false;
+  }
+  if (!host || !host.includes('.')) return false;
+  return host === page || host.endsWith(`.${page}`) || page.endsWith(`.${host}`);
 }
 
 /**
@@ -149,7 +211,10 @@ export function decideOpenFile({ exists, permissionHeld, permissionAvailable, op
  * injected `fetcher` (the real fetch in the worker and in pages, a stub
  * in tests). One attempt only, never retried: a timeout (default 10 s),
  * a size cap (default HIST_THUMB_SOURCE_MAX_BYTES, 25 MB), credentials
- * omitted, no referrer, non-OK responses rejected. The Content-Length
+ * omitted and no referrer unless the caller explicitly passes
+ * options.credentials ('omit' or 'include'; see
+ * thumbCredentialRetryAllowed for the one caller that may), non-OK
+ * responses rejected. The Content-Length
  * header is checked before the body is read, and the decoded size is
  * checked again after it. Returns { bytes, mime, finalUrl } on success
  * and throws on any failure. Callers treat every throw as a silent
@@ -219,11 +284,14 @@ export async function fetchImageBytes(fetcher, url, options = {}) {
   const timer = setTimeout(() => { if (ctl) ctl.abort(); }, timeoutMs);
   let res;
   try {
-    res = await fetcher(url, {
-      credentials: 'omit',
+    // M2: manual redirects, each hop vetted before it is requested.
+    // A credentialed retry keeps cookies only on the original origin;
+    // fetchGuardedRedirects downgrades them on a cross-origin hop.
+    res = await fetchGuardedRedirects(fetcher, url, {
+      credentials: options.credentials === 'include' ? 'include' : 'omit',
       referrerPolicy: 'no-referrer',
       signal: ctl ? ctl.signal : undefined,
-    });
+    }, options.pageUrl || '');
   } catch (err) {
     clearTimeout(timer);
     if (ctl && ctl.signal.aborted) throw new Error('timeout');
@@ -409,6 +477,14 @@ function safeNumber(v) {
   }
 }
 
+/** Validated thumbnail-failure fields, or {} when there is no failure. */
+function thumbFailFields(record) {
+  const at = safeNumber(record && record.thumbFailAt);
+  if (!(at > 0)) return {};
+  const count = Math.max(1, Math.min(10, Math.round(safeNumber(record.thumbFailCount) || 1)));
+  return { thumbFailAt: Math.round(at), thumbFailCount: count };
+}
+
 export function addRecord(records, record) {
   const list = Array.isArray(records) ? [...records] : [];
   const cleanText = (v, max) => stripBidiControls(safeText(v))
@@ -435,6 +511,7 @@ export function addRecord(records, record) {
   if (url !== undefined) entry.url = url;
   const dlId = sanitizeHistoryDlId(record.dlId);
   if (dlId !== undefined) entry.dlId = dlId;
+  Object.assign(entry, thumbFailFields(record));
   list.unshift(entry);
   return enforceThumbBudget(list.slice(0, MAX_RECORDS));
 }
@@ -477,12 +554,13 @@ export function sanitizeHistoryRecord(record) {
   if (url !== undefined) entry.url = url;
   const dlId = sanitizeHistoryDlId(record.dlId);
   if (dlId !== undefined) entry.dlId = dlId;
+  Object.assign(entry, thumbFailFields(record));
   return entry;
 }
 
 /** Drop records older than retentionDays. */
-export function pruneRecords(records, retentionDays = 30) {
-  const cutoff = Date.now() - Math.max(1, retentionDays) * 86_400_000;
+export function pruneRecords(records, retentionDays = 30, now = Date.now()) {
+  const cutoff = now - Math.max(1, retentionDays) * 86_400_000;
   return enforceThumbBudget((records || []).filter((r) => (r.at || 0) >= cutoff).slice(0, MAX_RECORDS));
 }
 
@@ -734,14 +812,16 @@ export function imageDimensions(bytes) {
   return null;
 }
 
-/** Blob to data URL, for the encoded thumbnail (FileReader runs in workers). */
-function thumbBlobToDataUrl(blob) {
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(String(fr.result));
-    fr.onerror = () => reject(new Error('encode-failed'));
-    fr.readAsDataURL(blob);
-  });
+/** Chunked Blob to data URL (MV3 service workers have no FileReader). */
+async function thumbBlobToDataUrl(blob) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < buf.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+  }
+  const type = blob.type || 'image/png';
+  return `data:${type};base64,${btoa(bin)}`;
 }
 
 /**
@@ -749,8 +829,10 @@ function thumbBlobToDataUrl(blob) {
  * already in memory as a data URL. WebP at quality 0.85 when the
  * encoder supports it, else JPEG at 0.85 on a white backing (JPEG has
  * no alpha); quality steps down to 0.6 only when the result is over
- * the 12 KB cap, and the thumbnail is dropped when it still does not
- * fit. Large sources are downscaled stepwise (480 px, then 120 px)
+ * the 12 KB cap; a detailed image that still does not fit at 120 px
+ * steps down to 96 px, then 80 px (still 2x the 40 px tile) instead
+ * of being dropped, and only then gives up. Large sources are
+ * downscaled stepwise (480 px, then 120 px)
  * with high-quality resampling, so the result stays sharp. Throws on
  * any failure; callers must catch it and continue without a thumbnail.
  * Never fetches anything: the source must be a data URL already held
@@ -811,40 +893,98 @@ export async function makeHistoryThumb(source) {
         small = await g.createImageBitmap(blob, sx, sy, side, side);
       }
     }
-    const canvas = new g.OffscreenCanvas(HIST_THUMB_SIZE, HIST_THUMB_SIZE);
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(small, 0, 0, HIST_THUMB_SIZE, HIST_THUMB_SIZE);
-    let probe = null;
-    try {
-      probe = await canvas.convertToBlob({ type: 'image/webp', quality: HIST_THUMB_QUALITIES[0] });
-    } catch {
-      probe = null;
-    }
-    if (probe && probe.type === 'image/webp' && probe.size > 0) {
-      for (let qi = 0; qi < HIST_THUMB_QUALITIES.length; qi += 1) {
-        const quality = HIST_THUMB_QUALITIES[qi];
-        const out = qi === 0 ? probe : await canvas.convertToBlob({ type: 'image/webp', quality });
-        if (!out || out.type !== 'image/webp' || out.size === 0) continue;
+    for (const size of HIST_THUMB_SIZES) {
+      const canvas = new g.OffscreenCanvas(size, size);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(small, 0, 0, size, size);
+      let probe = null;
+      try {
+        probe = await canvas.convertToBlob({ type: 'image/webp', quality: HIST_THUMB_QUALITIES[0] });
+      } catch {
+        probe = null;
+      }
+      if (probe && probe.type === 'image/webp' && probe.size > 0) {
+        for (let qi = 0; qi < HIST_THUMB_QUALITIES.length; qi += 1) {
+          const quality = HIST_THUMB_QUALITIES[qi];
+          const out = qi === 0 ? probe : await canvas.convertToBlob({ type: 'image/webp', quality });
+          if (!out || out.type !== 'image/webp' || out.size === 0) continue;
+          const url = await thumbBlobToDataUrl(out);
+          if (thumbByteSize(url) <= HIST_THUMB_MAX_BYTES) return url;
+        }
+        continue; // over the cap at every quality: try the next size down
+      }
+      const flat = new g.OffscreenCanvas(size, size);
+      const flatCtx = flat.getContext('2d');
+      flatCtx.fillStyle = '#ffffff';
+      flatCtx.fillRect(0, 0, size, size);
+      flatCtx.drawImage(canvas, 0, 0);
+      for (const quality of HIST_THUMB_QUALITIES) {
+        const out = await flat.convertToBlob({ type: 'image/jpeg', quality });
+        if (!out || out.type !== 'image/jpeg' || out.size === 0) continue;
         const url = await thumbBlobToDataUrl(out);
         if (thumbByteSize(url) <= HIST_THUMB_MAX_BYTES) return url;
       }
-      return null;
-    }
-    const flat = new g.OffscreenCanvas(HIST_THUMB_SIZE, HIST_THUMB_SIZE);
-    const flatCtx = flat.getContext('2d');
-    flatCtx.fillStyle = '#ffffff';
-    flatCtx.fillRect(0, 0, HIST_THUMB_SIZE, HIST_THUMB_SIZE);
-    flatCtx.drawImage(canvas, 0, 0);
-    for (const quality of HIST_THUMB_QUALITIES) {
-      const out = await flat.convertToBlob({ type: 'image/jpeg', quality });
-      if (!out || out.type !== 'image/jpeg' || out.size === 0) continue;
-      const url = await thumbBlobToDataUrl(out);
-      if (thumbByteSize(url) <= HIST_THUMB_MAX_BYTES) return url;
     }
     return null;
   } finally {
     if (small) small.close();
   }
+}
+
+/**
+ * Fetch and build the thumbnail for one history record: the whole
+ * download-time and backfill policy in one testable place. Attempt 1
+ * is the long-standing request (no cookies, no referrer). Only when
+ * that fails with an HTTP error or a non-image body (a login page)
+ * AND the image is on the same site as the page it came from
+ * (thumbCredentialRetryAllowed) is there one retry with that site's
+ * cookies, exactly as the page and the download itself loaded it;
+ * cross-site hosts never get a credentialed request, and timeouts or
+ * oversized bodies are never retried. The private-network and
+ * redirect guards in fetchImageBytes apply to both attempts.
+ * Returns { thumb, attempted }: attempted is false when no request
+ * was allowed at all (setting off, no http(s) URL), so the caller
+ * does not record a failure for a fetch that never happened. Never
+ * throws: every failure is { thumb: null, attempted: true } and the
+ * row keeps its icon tile.
+ * deps: { fetcher, makeThumb, settings, timeoutMs? } injected so Node
+ * tests can simulate old records without a browser.
+ */
+export async function fetchThumbForRecord(record, deps = {}) {
+  const { fetcher, makeThumb, settings } = deps;
+  if (!thumbFetchAllowed(settings, record)) return { thumb: null, attempted: false };
+  const pageUrl = pageUrlFromHost(record.pageHost);
+  if (isPrivateNetworkFetchBlocked(record.url, pageUrl)) return { thumb: null, attempted: false };
+  const timeoutMs = Number(deps.timeoutMs) || HIST_THUMB_FETCH_TIMEOUT_MS;
+  const attempts = [{ credentials: 'omit' }];
+  if (thumbCredentialRetryAllowed(record.url, record.pageHost)) {
+    attempts.push({ credentials: 'include' });
+  }
+  for (let i = 0; i < attempts.length; i += 1) {
+    let fetched;
+    try {
+      fetched = await fetchImageBytes(fetcher, record.url, {
+        timeoutMs,
+        maxBytes: HIST_THUMB_SOURCE_MAX_BYTES,
+        pageUrl,
+        credentials: attempts[i].credentials,
+      });
+    } catch (err) {
+      const code = String((err && err.message) || '');
+      const retryable = code === 'fetch-failed' || code === 'not-image';
+      if (!retryable || i === attempts.length - 1) return { thumb: null, attempted: true };
+      continue;
+    }
+    if (isRedirectBlocked(fetched.finalUrl, pageUrl)) return { thumb: null, attempted: true };
+    if (!String(fetched.mime || '').startsWith('image/')) return { thumb: null, attempted: true };
+    try {
+      const thumb = await makeThumb(bytesToDataUrl(fetched.bytes, fetched.mime));
+      return { thumb: sanitizeHistoryThumb(thumb) || null, attempted: true };
+    } catch {
+      return { thumb: null, attempted: true };
+    }
+  }
+  return { thumb: null, attempted: true };
 }

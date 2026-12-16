@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,9 +20,11 @@
  * FIX 3: the capture-mode decision logic never consults tab.url. The
  * worker feeds it outcomes discovered with try/catch (injection ok/failed,
  * visible capture ok/failed); the empty-URL case (chrome:// with no tabs
- * permission) is just "injection failed", which must fall back to a
- * visible capture of the SAME active tab, never a different tab, and
- * never a silent failure.
+ * permission) is just "injection failed". Since 1.4.0 that must REFUSE
+ * with a clear error, never silently substitute a visible capture for
+ * the area/element/full capture the user asked for, never capture a
+ * different tab, and never fail silently. The legacy visible fallback
+ * remains only for callers that explicitly opt in; the worker never does.
  */
 import { decideCaptureStep, modeNeedsInjection, CAPTURE_MODES } from '../core/capture-decision.js';
 
@@ -62,14 +64,19 @@ for (const mode of ['area', 'element', 'full']) {
   check(`${mode}: injection ok proceeds`, d1.step === 'proceed' && d1.mode === mode, JSON.stringify(d1));
 }
 
-// --- injection modes: restricted page falls back to visible, same tab ---
+// --- injection modes: restricted page refuses (1.4.0), no silent
+// visible-area substitute for the requested mode ---
 for (const mode of ['area', 'element', 'full']) {
   const d = decideCaptureStep(mode, { injection: 'failed', visible: null });
-  check(`${mode}: injection failure goes to visible capture`, d.step === 'capture-visible', JSON.stringify(d));
+  check(
+    `${mode}: injection failure refuses, naming the requested mode`,
+    d.step === 'refuse' && d.errorKey === 'cap_captureRefused' && d.noticeVars && d.noticeVars.mode === mode,
+    JSON.stringify(d),
+  );
   const d2 = decideCaptureStep(mode, { injection: 'failed', visible: 'ok' });
   check(
-    `${mode}: fallback done with a notice, naming the requested mode`,
-    d2.step === 'fallback-done' && d2.noticeKey === 'cap_restrictedFallback' && d2.noticeVars && d2.noticeVars.mode === mode,
+    `${mode}: even a possible visible capture is not substituted`,
+    d2.step === 'refuse' && d2.errorKey === 'cap_captureRefused' && d2.noticeVars && d2.noticeVars.mode === mode,
     JSON.stringify(d2),
   );
   const d3 = decideCaptureStep(mode, { injection: 'failed', visible: 'failed' });
@@ -85,9 +92,10 @@ for (const mode of ['area', 'element', 'full']) {
 // decision function takes no URL at all; prove the table is URL-free.
 {
   // Simulate chrome://newtab: injection failed, visible capture allowed.
+  // 1.4.0: refuse rather than substitute a visible capture.
   const d = decideCaptureStep('full', { injection: 'failed', visible: 'ok' });
-  check('empty URL + injection failed + visible ok -> visible fallback, not another tab',
-    d.step === 'fallback-done');
+  check('empty URL + injection failed + visible ok -> refuse, no substitute, not another tab',
+    d.step === 'refuse' && d.errorKey === 'cap_captureRefused');
   // Simulate the Chrome Web Store: injection failed AND visible refused.
   const d2 = decideCaptureStep('full', { injection: 'failed', visible: 'failed' });
   check('empty URL + both failed -> refuse with a clear error, never silent',
@@ -100,6 +108,20 @@ for (const mode of ['area', 'element', 'full']) {
     decideCaptureStep('full', { injection: 'failed', visible: 'failed' }),
   ]);
   check('no decision step references a tab or URL', !/tabId|tab\.|url/i.test(seen), seen.slice(0, 120));
+}
+
+// --- legacy visible fallback only on explicit opt-in (worker never does) ---
+{
+  const d = decideCaptureStep('area', { injection: 'failed', visible: null }, { allowVisibleFallback: true });
+  check('opt-in fallback: injection failure goes to visible capture', d.step === 'capture-visible', JSON.stringify(d));
+  const d2 = decideCaptureStep('area', { injection: 'failed', visible: 'ok' }, { allowVisibleFallback: true });
+  check(
+    'opt-in fallback: done with a notice, naming the requested mode',
+    d2.step === 'fallback-done' && d2.noticeKey === 'cap_restrictedFallback' && d2.noticeVars && d2.noticeVars.mode === 'area',
+    JSON.stringify(d2),
+  );
+  const d3 = decideCaptureStep('area', { injection: 'failed', visible: null }, { allowVisibleFallback: false });
+  check('explicit no-fallback refuses', d3.step === 'refuse' && d3.errorKey === 'cap_captureRefused', JSON.stringify(d3));
 }
 
 // --- unknown mode degrades to visible, never throws ---

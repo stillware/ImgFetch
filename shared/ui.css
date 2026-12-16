@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -706,7 +706,7 @@ input.switch:disabled { opacity: 0.5; cursor: not-allowed; }
   padding: 18px; max-width: 340px; width: 100%; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
 }
 .confirm-title { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.confirm-message { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.confirm-message { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
 .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
 /* ---------- toast ---------- */

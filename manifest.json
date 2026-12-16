@@ -15,35 +15,35 @@
   },
   "commands": {
     "imgfetch-capture-area": {
-      "description": "Capture a selected area with ImgFetch",
+      "description": "__MSG_kb_captureArea__",
       "suggested_key": {
         "default": "Ctrl+Shift+X"
       }
     },
     "imgfetch-scan-page": {
-      "description": "Scan this page for images with ImgFetch",
+      "description": "__MSG_kb_scanPage__",
       "suggested_key": {
         "default": "Ctrl+Shift+S"
       }
     },
     "imgfetch-scan-page-alt": {
-      "description": "Scan this page for images with ImgFetch (alternative, bind your own key in Settings)"
+      "description": "__MSG_kb_scanPageAlt__"
     },
     "imgfetch-select-element": {
-      "description": "Pick a page element and show its image details with ImgFetch",
+      "description": "__MSG_kb_selectElement__",
       "suggested_key": {
         "default": "Alt+Shift+E"
       }
     },
     "imgfetch-capture-element": {
-      "description": "Capture a page element with ImgFetch (click the element)",
+      "description": "__MSG_kb_captureElement__",
       "suggested_key": {
         "default": "Ctrl+Shift+E"
       }
     }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'; frame-src 'none'; connect-src 'self' http: https: data: blob:; img-src 'self' http: https: data: blob:"
   },
   "description": "__MSG_appDescription__",
   "default_locale": "en",
@@ -75,5 +75,5 @@
     "clipboardWrite"
   ],
   "short_name": "ImgFetch",
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

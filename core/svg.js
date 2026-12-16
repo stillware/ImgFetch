@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,6 +28,7 @@
  * document, unit-testable with a stub DOM, used by offscreen.js with the
  * real DOMParser. No dependencies.
  */
+import { isPrivateNetworkUrl } from './urls.js';
 
 /** Elements that can never carry script: kept (attributes still filtered). */
 const ALLOWED_ELEMENTS = new Set([
@@ -220,53 +221,56 @@ function normalizeUrlValue(v) {
   return String(v == null ? '' : v).replace(/[^ -~]+/g, '').trim();
 }
 
-/** Decode a base64 data-URL payload for sniffing, '' when not decodable. */
-function tryBase64Decode(text) {
-  try {
-    if (typeof atob !== 'function') return '';
-    return atob(String(text).replace(/\s+/g, ''));
-  } catch {
-    return '';
-  }
-}
-
 /**
- * True for URL values that cannot navigate to script or exfiltrate:
- * same-document fragments, http(s) images, and data: images. A
- * data:image/svg+xml payload that itself carries a script is rejected.
+ * M3: true for URL values that cannot navigate to script, reach a
+ * private network, or smuggle a nested active document:
+ * - same-document fragments;
+ * - http(s) URLs on public hosts only (no embedded credentials, no
+ *   loopback/RFC-1918/link-local/CGNAT/internal names: a saved SVG
+ *   opened as a document must not probe the reader's LAN);
+ * - data:image URLs for raster subtypes only. data:image/svg+xml is
+ *   rejected outright, clean or not: the old sniff only looked for
+ *   <script>/javascript:, so an onload handler, a foreignObject, or
+ *   an href-retargeting <animate> inside the nested payload passed.
+ *   Rejecting the subtype is the fail-closed rule; a nested SVG image
+ *   is rare and losing it beats an active-content bypass.
+ * On an <a> element (options.element === 'a') only a fragment or a
+ * public https: URL survives: a link is navigation, so http:, data:
+ * and every other scheme are refused there even when an <image>
+ * could use them.
  */
-export function isSafeSvgUrl(value) {
+export function isSafeSvgUrl(value, options = {}) {
   const v = normalizeUrlValue(value);
   if (!v) return false;
   if (v[0] === '#') return true;
-  if (/^https?:\/\//i.test(v)) return true;
-  if (/^data:image\//i.test(v)) {
-    const comma = v.indexOf(',');
-    const meta = comma === -1 ? '' : v.slice(0, comma);
-    const payload = comma === -1 ? '' : v.slice(comma + 1);
-    const candidates = [payload];
+  const element = String((options && options.element) || '').toLowerCase();
+  if (/^https?:\/\//i.test(v)) {
+    if (element === 'a' && !/^https:\/\//i.test(v)) return false;
+    let u;
     try {
-      candidates.push(decodeURIComponent(payload));
+      u = new URL(v);
     } catch {
-      /* keep the raw payload for the sniff */
+      return false;
     }
-    // A base64-encoded SVG can hide "<script>" from the raw sniff above;
-    // decode it and sniff the bytes too.
-    if (/;base64/i.test(meta)) {
-      const decoded = tryBase64Decode(candidates[candidates.length - 1]);
-      if (decoded) candidates.push(decoded);
-    }
-    if (candidates.some((t) => /<script[\s>]/i.test(t) || /javascript:/i.test(t))) return false;
-    return true;
+    if (u.username || u.password) return false;
+    return !isPrivateNetworkUrl(v);
   }
-  return false;
+  if (element === 'a') return false;
+  const m = /^data:image\/([a-z0-9.+-]+)[;,]/i.exec(v);
+  if (!m) return false;
+  const subtype = m[1].toLowerCase();
+  if (subtype === 'svg+xml' || subtype === 'svg') return false;
+  return ['png', 'jpeg', 'jpg', 'gif', 'webp', 'avif', 'bmp', 'x-icon',
+    'vnd.microsoft.icon', 'tiff'].includes(subtype);
 }
 
 /** Neutralize dangerous CSS: drop @import, allow url() only to #fragment or data:image. */
 function sanitizeCssUrls(css) {
   return String(css).replace(/url\(\s*([^)]*?)\s*\)/gi, (m, inner) => {
     const v = normalizeUrlValue(String(inner).replace(/^['"]|['"]$/g, ''));
-    if (/^#/.test(v) || /^data:image\//i.test(v)) return m; // keep as written
+    // M3: same rule as href/src, so url(data:image/svg+xml,...) in a
+    // style cannot smuggle the nested payload the attribute check bans.
+    if (/^#/.test(v) || (/^data:/i.test(v) && isSafeSvgUrl(v))) return m;
     return 'none';
   });
 }
@@ -287,12 +291,18 @@ function animationTargetsHref(el) {
   const attrName = String(getAttr(el, 'attributename') || '').toLowerCase();
   if (attrName === 'href' || attrName === 'xlink:href') return true;
   for (const a of ['to', 'from', 'by', 'values']) {
-    if (/javascript:/i.test(normalizeUrlValue(getAttr(el, a) || ''))) return true;
+    const v = normalizeUrlValue(getAttr(el, a) || '');
+    // M3: an animation value can also retarget a style/url() or carry
+    // a nested data: SVG; none of those may ride in through SMIL.
+    if (/javascript:|data:image\/svg|url\s*\(/i.test(v)) return true;
+    const urlish = /https?:\/\/[^\s;]+/i.exec(v);
+    if (urlish && !isSafeSvgUrl(urlish[0])) return true;
   }
   return false;
 }
 
 function sanitizeElementAttributes(el, idOnly) {
+  const element = String(el.tagName || '').toLowerCase();
   for (const attr of Array.from(el.attributes || [])) {
     const name = String(attr.name || '');
     const lower = name.toLowerCase();
@@ -301,7 +311,7 @@ function sanitizeElementAttributes(el, idOnly) {
       continue;
     }
     if (URL_ATTRS.has(lower)) {
-      if (!isSafeSvgUrl(attr.value)) el.removeAttribute(name);
+      if (!isSafeSvgUrl(attr.value, { element })) el.removeAttribute(name);
       continue;
     }
     if (lower === 'style') {

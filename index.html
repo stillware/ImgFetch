@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ImgFetch - smart image downloader
-Copyright (C) 2026 ImgFetch Developer
+Copyright (C) 2026 Stillware
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 <meta name="author" content="Muhammad Umar">
 <meta name="robots" content="index, follow">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d18" id="theme-color">
+<meta name="theme-color" content="#080a12" id="theme-color">
 <link rel="canonical" href="https://stillware.github.io/ImgFetch/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImgFetch">
@@ -33,14 +33,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 <meta property="og:title" content="ImgFetch Extension: Bulk Image Downloader &amp; Screenshot Tool">
 <meta property="og:description" content="Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts.">
 <meta property="og:url" content="https://stillware.github.io/ImgFetch/">
-<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png">
+<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png?v=1.4.0">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="ImgFetch logo and the words Save images in the best available quality">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ImgFetch Extension: Bulk Image Downloader &amp; Screenshot Tool">
 <meta name="twitter:description" content="Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts.">
-<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png">
+<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.png?v=1.4.0">
 <meta name="twitter:image:alt" content="ImgFetch logo and the words Save images in the best available quality">
 <link rel="icon" type="image/png" href="assets/img/icon-128.png">
 <link rel="apple-touch-icon" href="assets/img/icon-512.png">
@@ -53,11 +53,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   } catch (e) { /* storage unavailable: follow the system setting or stay dark */ }
   document.documentElement.setAttribute('data-theme', theme);
   var meta = document.getElementById('theme-color');
-  if (meta) { meta.setAttribute('content', theme === 'light' ? '#f6f7fc' : '#0b0d18'); }
+  if (meta) { meta.setAttribute('content', theme === 'light' ? '#f7f5ef' : '#080a12'); }
   document.documentElement.classList.add('js');
 })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=6.0">
+<link rel="stylesheet" href="assets/css/style.css?v=7.3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,7 +66,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   "applicationCategory": "BrowserApplication",
   "operatingSystem": "Chrome, Microsoft Edge",
   "browserRequirements": "Requires Google Chrome or Microsoft Edge",
-  "softwareVersion": "1.3.0",
+  "softwareVersion": "1.4.0",
   "url": "https://stillware.github.io/ImgFetch/",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
@@ -87,7 +87,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   "description": "Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts."
 }
 </script>
-<script src="assets/js/main.js?v=6.0" defer></script>
+<script src="assets/js/main.js?v=7.3" defer></script>
 </head>
 <body id="top">
 
@@ -113,6 +113,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
   </defs>
 </svg>
@@ -122,10 +123,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 <header class="site-header">
   <div class="wrap site-header-inner">
-    <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span></a>
+    <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span><span class="brand-ver">v1.4.0</span></a>
     <nav class="site-nav" id="site-nav" aria-label="Sections">
       <ul>
         <li><a href="#features">Features</a></li>
+        <li><a href="#whats-new">What's new</a></li>
         <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="#privacy">Privacy</a></li>
@@ -146,7 +148,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="pill anim" style="--d:0ms"><span class="pill-dot" aria-hidden="true"></span><a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">Latest release</a> · Free and open source</p>
+        <p class="pill anim" style="--d:0ms"><span class="pill-dot" aria-hidden="true"></span><a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">Version 1.4.0 is here</a> · Free and open source</p>
         <h1 id="hero-title" class="anim" style="--d:70ms">Save images in the <span class="h1-accent">best available quality</span></h1>
         <p class="tagline anim" style="--d:140ms">ImgFetch is a bulk image downloader for Chrome and Edge. Download all images from a page and capture full page screenshots, with no accounts and no tracking.</p>
         <div class="buttons anim" style="--d:210ms">
@@ -155,7 +157,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         </div>
         <p class="store-note anim" style="--d:280ms">Chrome Web Store listing coming soon. Until then, install ImgFetch in Chrome from the latest GitHub release, see the <a href="#install">install steps</a>.</p>
         <ul class="meta anim" style="--d:340ms">
-          <li>Released 4 December 2026</li>
+          <li>Version 1.4.0, released 16 December 2026</li>
           <li>GNU GPL v3 or later</li>
           <li>Built by <a href="https://github.com/umr-x" target="_blank" rel="noopener">Muhammad Umar</a></li>
         </ul>
@@ -163,9 +165,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
       <div class="stage anim" style="--d:200ms">
         <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-frame">
+        <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-tr" aria-hidden="true"></span><span class="corner corner-bl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>
         <div class="device">
-          <img src="assets/img/hero-scan-and-save.png" alt="ImgFetch popup after scanning a page: 16 images found, 16 ready to save, with a Download 16 images button" width="1280" height="800" fetchpriority="high" decoding="async">
+          <img src="assets/img/hero-scan-and-save.png?v=1.4.0" alt="The redesigned ImgFetch 1.4.0 scan results popup: 16 images found, 16 ready to save, filters above the results grid and a Download 16 images action bar below it" width="1280" height="800" fetchpriority="high" decoding="async">
         </div>
+        </div>
+        <ul class="stage-facts" aria-label="What the redesigned popup keeps in view">
+          <li><strong>Sticky</strong> toolbar and filters</li>
+          <li><strong>Always visible</strong> download count</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -179,8 +188,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
   <section class="features" id="features" aria-labelledby="features-title">
     <div class="wrap">
-      <h2 id="features-title" class="reveal">Bulk image downloader features</h2>
-      <p class="section-intro reveal">ImgFetch is a free, open source bulk image downloader and screenshot extension for Google Chrome and Microsoft Edge. It is an image scraper that only saves quality that really exists.</p>
+      <div class="section-head">
+        <h2 id="features-title" class="reveal">Bulk image downloader features</h2>
+        <p class="section-intro reveal">ImgFetch is a free, open source bulk image downloader and screenshot extension for Google Chrome and Microsoft Edge. It is an image scraper that only saves quality that really exists.</p>
+      </div>
 
       <div class="bento reveal-group">
         <article class="card c4 reveal">
@@ -202,8 +213,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <article class="card c2 reveal">
           <div class="card-icon" aria-hidden="true"><svg class="i"><use href="#i-bulk"/></svg></div>
           <h3>Download all images</h3>
-          <p>Click the toolbar button to find the images on a page. Preview the results, then download selected images one by one or packed into a single ZIP file.</p>
-          <ul class="chips" aria-label="Filters"><li>Size</li><li>Format</li><li>Orientation</li><li>ZIP</li></ul>
+          <p>Click the toolbar button to find the images on a page. In 1.4.0 the redesigned results popup keeps its toolbar, filters and action bar in view while you scroll, gives the grid more room, and filters out small and interface images more reliably. Download selected images one by one or packed into a single ZIP file.</p>
+          <ul class="chips" aria-label="Filters"><li>Sticky filters</li><li>Size</li><li>Format</li><li>Orientation</li><li>ZIP</li></ul>
         </article>
         <article class="card c2 reveal">
           <div class="card-icon" aria-hidden="true"><svg class="i"><use href="#i-camera"/></svg></div>
@@ -220,7 +231,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <article class="card c3 reveal">
           <div class="card-icon" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></div>
           <h3>Queue and history</h3>
-          <p>A download queue shows live progress for each file, with retry and cancel. Download history records file names and sizes and can be searched, cleared, or turned off in Settings.</p>
+          <p>A download queue shows live progress for each file, with retry and cancel. Download history shows thumbnails of what you saved, in the popup and in Settings, and can be searched, cleared, or turned off.</p>
         </article>
         <article class="card c3 reveal">
           <div class="card-icon" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></div>
@@ -231,18 +242,40 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     </div>
   </section>
 
+  <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title">
+    <div class="wrap">
+      <div class="whats-panel reveal">
+        <div class="whats-head">
+          <p class="whats-badge">Version 1.4.0</p>
+          <h2 id="whats-new-title">What's new in ImgFetch 1.4.0</h2>
+          <p class="section-intro">A redesigned scan results popup, clearer messages, and small fixes that make everyday saving smoother. <a href="https://github.com/stillware/ImgFetch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Read the full changelog</a>.</p>
+        </div>
+        <ul class="whats-grid reveal-group">
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-bulk"/></svg></span><div><h3>Redesigned results popup</h3><p>The toolbar and filters stay in view at the top and the action bar stays at the bottom while you scroll, so filtering, selecting and downloading never need a scroll back. The results grid gets more room, and the download count is always visible.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span><div><h3>Cleaner scan results</h3><p>Small and interface images are filtered out more reliably, so logos, icons and other page furniture are less likely to crowd the grid. The scan animation is polished too, so progress reads more clearly.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span><div><h3>History thumbnails, fixed</h3><p>Download history thumbnails display correctly again, both in the popup and in Settings, so you can see what you saved at a glance.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-camera"/></svg></span><div><h3>Clear shortcut messages</h3><p>The Select Area and Scan shortcuts now show a clear message on restricted pages where the browser blocks ImgFetch, instead of appearing to do nothing.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span><div><h3>Open Original, more reliable</h3><p>Open Original opens the original image in a new tab in more cases, right from the popup or the right-click menu.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><div><h3>Website in Settings, Sponsor soon</h3><p>Settings gains a Website section with guides, updates and support. A Sponsor entry sits beside it, marked coming soon: it is not available yet, and ImgFetch stays free with no accounts and no tracking.</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="gallery" id="screenshots" aria-labelledby="gallery-title">
     <div class="wrap">
-      <h2 id="gallery-title" class="reveal">Full page screenshots and the screenshot editor in action</h2>
-      <p class="section-intro reveal">Select any screenshot to view it full size.</p>
+      <div class="section-head">
+        <h2 id="gallery-title" class="reveal">Full page screenshots and the screenshot editor in action</h2>
+        <p class="section-intro reveal">Real screens from ImgFetch 1.4.0. Select any screenshot to view it full size, then use the arrow keys to move through the set.</p>
+      </div>
       <div class="shots reveal-group">
         <figure class="shot-card s6 reveal">
-          <a class="shot" href="assets/img/hero-scan-and-save.png"><img src="assets/img/hero-scan-and-save.png" alt="Bulk image downloader scan results over a web page, ready to save images in the best available quality" width="1280" height="800" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
-          <figcaption>Scan a page and save its images in the best available quality.</figcaption>
+          <a class="shot" href="assets/img/hero-scan-and-save.png?v=1.4.0"><img src="assets/img/hero-scan-and-save.png?v=1.4.0" alt="The redesigned ImgFetch 1.4.0 scan results popup, ready to save images in the best available quality" width="1280" height="800" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <figcaption>Scan a page and save its images in the best available quality, in the redesigned 1.4.0 popup.</figcaption>
         </figure>
         <figure class="shot-card s6 reveal">
-          <a class="shot" href="assets/img/scan-select-download.png"><img src="assets/img/scan-select-download.png" alt="Scan results with images selected for bulk download and the download bar visible" width="1280" height="800" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
-          <figcaption>Select images from the scan results and download them, one by one or as a ZIP.</figcaption>
+          <a class="shot" href="assets/img/scan-select-download.png?v=1.4.0"><img src="assets/img/scan-select-download.png?v=1.4.0" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="1280" height="800" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <figcaption>Select images from the scan results and download them, one by one or as a ZIP. Filters and the action bar stay in view.</figcaption>
         </figure>
         <figure class="shot-card s4 reveal">
           <a class="shot" href="assets/img/quality-and-formats.png"><img src="assets/img/quality-and-formats.png" alt="Save image as PNG, JPG, WebP, AVIF, GIF, SVG, or BMP with quality and file name options in Settings" width="1280" height="800" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
@@ -270,11 +303,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
   <section class="install" id="install" aria-labelledby="install-title">
     <div class="wrap">
-      <h2 id="install-title" class="reveal">Install the ImgFetch extension</h2>
+      <div class="section-head">
+        <h2 id="install-title" class="reveal">Install the ImgFetch extension</h2>
+        <p class="section-intro reveal">Edge is the one-click route, with updates through the store. Chrome installs from the GitHub release until its Web Store listing opens.</p>
+      </div>
       <div class="install-grid reveal-group">
-        <article class="card reveal">
+        <article class="card card-channel card-channel-primary reveal">
+          <p class="channel-badge">Recommended</p>
           <h3>Microsoft Edge</h3>
-          <p>Install the official extension directly from the Microsoft Edge Add-ons store.</p>
+          <p>Install the official extension directly from the Microsoft Edge Add-ons store. Version 1.4.0 is live there now.</p>
           <ul class="ticks" aria-label="Why use the Edge Add-ons store">
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>One click install, no developer mode needed</li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Updates arrive through the Edge Add-ons store</li>
@@ -284,7 +321,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <p class="action"><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a></p>
           <p class="small">The Edge Add-ons store has the current release, and updates arrive through the store. The newest build is always on <a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
         </article>
-        <article class="card reveal">
+        <article class="card card-channel reveal">
+          <p class="channel-badge channel-badge-quiet">From GitHub</p>
           <h3>Google Chrome</h3>
           <p>The Chrome Web Store listing is coming soon. Until then, install the ImgFetch Chrome extension from the release file:</p>
           <ol class="steps">
@@ -331,7 +369,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq-wrap">
-      <h2 id="faq-title" class="reveal">Frequently asked questions</h2>
+      <div class="section-head">
+        <h2 id="faq-title" class="reveal">Frequently asked questions</h2>
+        <p class="section-intro reveal">The short answers on price, browsers, formats, updates and privacy.</p>
+      </div>
       <div class="faq-list reveal">
         <div class="faq-col">
         <div class="faq-item open">
@@ -364,6 +405,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7"><span>How do I update ImgFetch?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7"><div class="faq-a-inner"><p>In Edge, the store updates ImgFetch automatically. In Chrome, with the unpacked install, download the newest release and reload the extension. See all releases on <a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p></div></div>
         </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8"><span>Can I sponsor ImgFetch?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
+          <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8"><div class="faq-a-inner"><p>Not yet. Settings in 1.4.0 shows a Sponsor entry marked coming soon, next to the new Website section. Until it opens, ImgFetch stays free and open source, with no accounts and no tracking.</p></div></div>
+        </div>
         </div>
       </div>
     </div>
@@ -384,6 +429,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 </main>
 
 <footer class="site-footer">
+  <div class="wrap footer-wordmark" aria-hidden="true">ImgFetch</div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span></a>
@@ -395,6 +441,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       <ul>
         <li><a href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">Releases</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/issues" target="_blank" rel="noopener">Report an issue</a></li>
         <li><a href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Edge Add-ons listing</a></li>
       </ul>
@@ -408,7 +455,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     </nav>
   </div>
   <div class="wrap footer-meta">
-    <p>© 2026 Stillware. Last updated 4 December 2026. Typeset in Inter (SIL Open Font License 1.1).</p>
+    <p>© 2026 Stillware. Last updated 16 December 2026. Typeset in Inter (SIL Open Font License 1.1).</p>
   </div>
 </footer>
 

@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -133,7 +133,10 @@ export function normalizeSettings(stored) {
   s.historyRetentionDays = Math.round(
     clampNumber(s.historyRetentionDays, 1, 365, 30),
   );
-  for (const k of ['saveAsDialog', 'autoRetryOnce', 'organizeBySite', 'includeBackgrounds', 'historyEnabled', 'historyShowThumbnails', 'detectLazyScroll', 'dedupeScan', 'askFilename', 'annotateAfterCapture', 'useSubfolder']) {
+  // L7: autoCollapseQueue belongs in this list too; it was the one
+  // boolean an import could set to a truthy string/number and have it
+  // stored verbatim.
+  for (const k of ['saveAsDialog', 'autoRetryOnce', 'organizeBySite', 'includeBackgrounds', 'historyEnabled', 'historyShowThumbnails', 'detectLazyScroll', 'dedupeScan', 'askFilename', 'annotateAfterCapture', 'useSubfolder', 'autoCollapseQueue']) {
     s[k] = s[k] === true;
   }
   // Legacy alias: organizeBySite true => folderMode 'site'.
@@ -197,4 +200,35 @@ export function qualityModeForHost(settings, host) {
 export function shouldProbeBestSources(settings, mode) {
   if (String(mode) !== 'smart') return false;
   return !settings || settings.qualityPreference !== 'original';
+}
+
+/**
+ * L7: summarize what a settings import would change, for the options
+ * confirmation dialog. An import replaces the whole settings object
+ * (normalizeSettings merges over defaults, not over the current
+ * settings), so the summary compares the current settings against
+ * the effective imported ones, key by key. Returns display lines
+ * ("theme: system -> dark"); sitePrefs is summarized by entry count
+ * plus its hosts so a hostile import cannot hide a wall of per-site
+ * overrides behind one line. Values are truncated for display.
+ */
+export function summarizeSettingsImport(current, imported) {
+  const before = normalizeSettings(current || {});
+  const after = normalizeSettings(imported || {});
+  const fmt = (v) => {
+    if (v && typeof v === 'object') {
+      const hosts = Object.keys(v);
+      return hosts.length ? `${hosts.length} site(s): ${hosts.slice(0, 8).join(', ')}${hosts.length > 8 ? ', ...' : ''}` : 'none';
+    }
+    const s = String(v);
+    return s.length > 60 ? `${s.slice(0, 57)}...` : s;
+  };
+  const lines = [];
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    if (key === 'version') continue;
+    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+      lines.push(`${key}: ${fmt(before[key])} -> ${fmt(after[key])}`);
+    }
+  }
+  return lines;
 }

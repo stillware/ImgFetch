@@ -2,13 +2,13 @@
 
 An annotated map of every file in the repository, grouped by responsibility, plus the naming conventions.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 ## Reading this document
 
 The tree below lists one file or folder per line, in repository order.
-Counts in comments on unit test lines are the passing check counts verified for version 1.3.0.
+Counts in comments on unit test lines are the passing check counts verified for version 1.4.0.
 Generated end to end result files under `tests/test-e2e/` follow the `results-*.json` pattern and are named in prose only, after the tree.
 The `.github/` folder is listed as a single directory line, and its template files are named in prose after the tree.
 
@@ -181,7 +181,9 @@ ImgFetch/
 │   ├── rename.html # Ask for filename sheet markup
 │   ├── rename.js # Ask for filename sheet logic
 │   ├── info.html # Image info page markup
-│   └── info.js # Image info page logic and actions
+│   ├── info.js # Image info page logic and actions
+│   ├── view.html # Original-image viewer page markup
+│   └── view.js # Original-image viewer logic: shows data:, page-blob: and attachment images
 ├── popup/
 │   ├── popup.html # Popup markup
 │   └── popup.js # Popup logic: scan results, filters, queue, history, capture progress
@@ -189,7 +191,7 @@ ImgFetch/
 │   ├── check-docs-links.mjs # Offline checker for relative links between markdown files
 │   ├── check-duplicates.mjs # Single source of truth checker for shared limits and rules
 │   ├── check-i18n.mjs # Localization checker: keys, plurals, placeholders
-│   ├── check-security.mjs # Security static checker: manifest, forbidden APIs, sinks, remote refs, assets, fetch inventory, Phase 6 wiring (26 checks)
+│   ├── check-security.mjs # Security static checker: manifest, forbidden APIs, sinks, remote refs, assets, fetch inventory, behavioural guard wiring, Firefox manifest and locale validation (46 checks)
 │   ├── make-firefox-manifest.mjs # Derives the Firefox manifest from the root manifest for the Firefox zip
 │   ├── make-icons.py # Regenerates the extension icon set
 │   ├── package.sh # Builds the store zip files after validation and tests
@@ -223,7 +225,7 @@ ImgFetch/
 └── tests/
     ├── test-a1-fringe.mjs # 9: Phase 6 item 6 A1 outer band rule, outer 12 px equal to the background except the known shadow fringe up to 16 levels
     ├── test-candidates.mjs # 21: candidate discovery and bulk payload checks
-    ├── test-capture-decision.mjs # 28: capture decision logic checks
+    ├── test-capture-decision.mjs # 31: capture decision logic checks
     ├── test-capture-quality.mjs # 38: Phase 5 item C canvas limits and part count checks
     ├── test-capture-storage.mjs # 23: capture storage and Blob record checks
     ├── test-clear-messages.mjs # 88: Phase 6 item 6 clear-message string contract, oversize data-URL and oversize annotated-save toasts in all 21 locales
@@ -234,27 +236,28 @@ ImgFetch/
     ├── test-contract-settings.mjs # 8: settings schema contract checks
     ├── test-copy-shot.mjs # 61: Copy button behavior checks
     ├── test-core.mjs # 110: core logic checks for queue, settings, URLs, validation
-    ├── test-history-actions.mjs # 20: B2 open-file and B3 copy-image row behaviour checks
+    ├── test-history-actions.mjs # 21: B2 open-file and B3 copy-image row behaviour checks
     ├── test-history-b1.mjs # 10: B1 thumbnail fetch queue, caps, backfill and toggle checks
     ├── test-history-d4.mjs # 2: D4 history single-writer race checks with 20 parallel adds
-    ├── test-history-thumbs.mjs # 15: history thumbnail whitelist, caps, budget, extension strip, plurals
+    ├── test-history-thumbs.mjs # 22: history thumbnail whitelist, caps, budget, extension strip, plurals
     ├── test-crop-rect.mjs # 87: Crop geometry and crop undo history checks
     ├── test-data-url.mjs # 13: chunked data URL decoder checks
+    ├── test-deep-security.mjs # 25: deep-security audit regression checks (SVG, candidates, redirects, senders, CSP)
     ├── test-fullpage-parts.mjs # 96: part split, limit, and no truncation checks
     ├── test-fuzz-url-guard.mjs # 3000: seeded URL guard fuzz cases
     ├── test-html-modules.mjs # 31: page script module loading checks
-    ├── test-i18n-core.mjs # 124: localization core checks for fallback and plurals
+    ├── test-i18n-core.mjs # 126: localization core checks for fallback and plurals
     ├── test-i18n-dom.mjs # 16: localization DOM checks, including right to left layout
     ├── test-image-dimensions.mjs # 34: Phase 6 item 6 REC-2 AVIF and TIFF dimension parsing in core/history.js, plus older format regressions
-    ├── test-links.mjs # 22: external link target and rel attribute checks
+    ├── test-links.mjs # 32: external link target and rel attribute checks
     ├── test-make-firefox-manifest.mjs # 27: Firefox manifest derivation checks
-    ├── test-motion.mjs # 748: Phase 5 Part G motion audit: token scale, forbidden properties, reduced motion, pairing rules, shared-layer use
+    ├── test-motion.mjs # 787: Phase 5 Part G motion audit: token scale, forbidden properties, reduced motion, pairing rules, shared-layer use
     ├── test-no-lossy-pipeline.mjs # 3: static scan that the capture pipeline stays lossless
     ├── test-offscreen-bridge.mjs # 66: offscreen bridge route, sender, and host permission checks
     ├── test-overlay.mjs # 9: element picker checks
     ├── test-parts-overview.mjs # 49: Parts overview and platform helper checks
     ├── test-perf-budget.mjs # 12: performance budget checks over recorded results
-    ├── test-phase5-visual.mjs # 232: Phase 5 visual items A1 to A8, static checks plus custom dropdown behaviour with a stub DOM, plus Phase 7 hero clip, logo glow removal and home spacing checks
+    ├── test-phase5-visual.mjs # 233: Phase 5 visual items A1 to A8, static checks plus custom dropdown behaviour with a stub DOM, plus Phase 7 hero clip, logo glow removal and home spacing checks
     ├── test-phase5-bugs.mjs # 11: Phase 5 bug-fix checks: D1 rename race and bulk custom names, D2 data URL size cap, D3 queue re-download, D5 scanner deduped count
     ├── test-png-quantize.mjs # 5: PNG quantization checks
     ├── test-progress.mjs # 34: capture progress contract and toast dedup checks
@@ -263,8 +266,8 @@ ImgFetch/
     ├── test-scan-summary.mjs # 12: scan summary card arithmetic checks
     ├── test-scanner.mjs # 18: relevance scoring checks
     ├── test-scanner-fixtures.mjs # 48: Task 2 fixture review: dashboard, news, gallery, product, lazy pages
-    ├── test-security-fuzz.mjs # 444631: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
-    ├── test-security.mjs # 588: security checks, hostile input tables, forbidden API scan, fuzz
+    ├── test-security-fuzz.mjs # 444663: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
+    ├── test-security.mjs # 593: security checks, hostile input tables, forbidden API scan, fuzz
     ├── test-svg.mjs # 12: SVG sanitizer checks with a stub DOM
     ├── test-svg-real-dom.mjs # 18: SVG sanitizer checks with a real DOM through jsdom
     ├── test-undo-redo.mjs # 13: undo and redo stack checks
@@ -297,6 +300,8 @@ ImgFetch/
 ## Landing page (GitHub Pages)
 
 The repository root also hosts the GitHub Pages landing page for https://stillware.github.io/ImgFetch/. GitHub Pages serves the repository root, so the site files live at the root with their exact names and paths: `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll`, `google47c418cf8c906833.html`, `assets/css/style.css`, `assets/js/main.js`, and the landing page images under `assets/img/`. They are not part of the extension, they are excluded from the store and release zips (see `scripts/package.sh`, which builds zips from an allowlist that does not include them), and they are exempt from the extension-only checks in `scripts/validate.py`. The Google verification file `google47c418cf8c906833.html` must not be edited: any change breaks Google Search Console verification.
+
+The landing page design (v7, "precision frame") is documented at the top of `assets/css/style.css`: one solid brand violet sampled from the app icon, warm paper in the light theme and ink in the dark theme, crop-corner marks framing the product screenshot, a static facts strip instead of a marquee, and a single motion token scale with no looping animation. It stays plain static HTML, CSS and JavaScript with no build step and no remote requests, so the privacy claims on the page hold for the page itself; `assets/js/main.js` only handles the theme choice (stored locally), scroll reveals, the mobile menu, the FAQ, the copy button and the screenshot lightbox. When the stylesheet or script changes, bump the `?v=` query in `index.html` so returning visitors get the new files.
 
 ## Landing page separation (decided 2026-12-03)
 

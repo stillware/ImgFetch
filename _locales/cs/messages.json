@@ -163,6 +163,18 @@
     "message": "Hledat obrázky…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filtry",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Velikost obrázku",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Orientace a řazení",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Filtr velikosti",
     "description": "Accessibility label of the size filter chips."
@@ -239,9 +251,29 @@
     "message": "Zrušit výběr",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Žádný",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Invertovat",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} vybrán",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_few": {
+    "message": "{count} vybrány",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_many": {
+    "message": "{count} vybráno",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} vybrány",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Nalezené obrázky",
@@ -323,6 +355,10 @@
     "message": "Zobrazit {count} obrázku",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Zobrazit vše ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Stáhnout výběr jako ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -350,6 +386,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Malé nebo duplicitní",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Skryté ikony",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Na této stránce nebyly nalezeny žádné obrázky.",
@@ -438,6 +478,22 @@
   "results_assetsHidden_other": {
     "message": "skryty {count} prvky rozhraní",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "další {count} nezobrazen",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_few": {
+    "message": "další {count} nezobrazeny",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_many": {
+    "message": "dalších {count} nezobrazeno",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "další {count} nezobrazeny",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} skrytý filtry",
@@ -930,6 +986,74 @@
   "options_secPrivacy": {
     "message": "Soukromí",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponzor",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Již brzy",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponzor - Již brzy",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Webové stránky",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Průvodce, aktualizace a podpora pro ImgFetch na oficiálním webu.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch na webu",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Oficiální web obsahuje úplnou uživatelskou příručku, představení funkcí, poznámky k vydání každé verze a odpovědi na časté dotazy. Je to nejlepší místo, kde se dozvíte, co ImgFetch umí, a uvidíte novinky.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Navštívit",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Otevřít webové stránky",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Otevře se v nové kartě. Z rozšíření se nic neodesílá; je to jen odkaz.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Otevřít web",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Uživatelská příručka",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Podrobná pomoc se skenováním, Smart Download, snímky obrazovky a nastavením.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Číst příručku",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Novinky",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Poznámky k vydání a změny v nejnovější verzi.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Poznámky k vydání",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Nastavení ImgFetch",
@@ -2016,7 +2140,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Pět rychlých voleb, vše ostatní už má rozumnou výchozí hodnotu. Můžete je kdykoli změnit v Nastavení.",
+    "message": "Čtyři rychlé volby, vše ostatní už má rozumnou výchozí hodnotu. Můžete je kdykoli změnit v Nastavení.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

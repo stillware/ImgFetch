@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,8 +32,8 @@ import {
   normalizeHost,
   isPrivateNetworkFetchBlocked,
   isRedirectBlocked,
+  fetchGuardedRedirects,
   lensUrlBlocked,
-  pageUrlFromHost,
 } from '../core/urls.js';
 import {
   buildFilename,
@@ -71,6 +71,7 @@ import { cropPngDataUrl } from '../core/crop-image.js';
 import {
   isValidMessage,
   senderKind,
+  isTrustedBroadcastSender,
   SENDER_RULES,
   friendlyError,
   setErrorTranslator,
@@ -79,9 +80,9 @@ import {
 } from '../core/validation.js';
 import {
   addRecord, pruneRecords, MAX_RECORDS, makeHistoryThumb, enforceThumbBudget,
-  createSerialQueue, selectBackfillTargets, thumbFetchAllowed, fetchImageBytes,
-  bytesToDataUrl, HIST_THUMB_FETCH_TIMEOUT_MS, HIST_THUMB_SOURCE_MAX_BYTES,
-  sanitizeHistoryRecord,
+  createSerialQueue, selectBackfillTargets, fetchThumbForRecord,
+  sanitizeHistoryRecord, sanitizeHistoryThumb, thumbByteSize,
+  HIST_THUMB_MAX_TOTAL_BYTES,
 } from '../core/history.js';
 import { dedupeImages } from '../core/dedupe.js';
 import { pickBestImageUrl } from '../core/image-url.js';
@@ -92,6 +93,18 @@ import { initI18n, t } from '../shared/i18n.js';
 import { createOffscreenBridge, openPopupBestEffort } from '../shared/offscreen-bridge.js';
 
 const OFFSCREEN_PATH = 'offscreen/offscreen.html';
+
+/**
+ * L9: id suffixes from crypto.getRandomValues, not Math.random.
+ * Capture/group/view/zip ids name stored records and session-storage
+ * payloads, so they must not be predictable from other ids. Returns
+ * a 32-bit unsigned value (up to 10 digits).
+ */
+function cryptoIdSuffix() {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0];
+}
 const SETTINGS_KEY = 'imgfetch.settings';
 
 /* ------------------------------------------------------------------ */
@@ -272,7 +285,13 @@ async function restoreQueueState() {
         if (done && done.history) {
           done.history.bytes = await downloadFileSize(s.chromeDownloadId);
           done.history.dlId = s.chromeDownloadId;
-          recordHistory(done.history).catch(() => {});
+          const storedId = await recordHistory(done.history).catch(() => null);
+          // The worker died before any thumbnail was made; the record
+          // URL survived in the persisted queue, so fetch one now.
+          if (storedId && done.history.url && !done.history.thumb) {
+            done.history.id = storedId;
+            thumbFetchQueue.enqueue(() => fetchAndStoreThumb(done.history)).catch(() => {});
+          }
         }
       },
       reject: (err) => {
@@ -516,10 +535,17 @@ async function resolveBlobUrl(tabId, blobUrl, opts = {}) {
                   return;
                 }
                 if (!wantThumb) {
-                  const fr = new FileReader();
-                  fr.onload = () => resolve(String(fr.result || ''));
-                  fr.onerror = () => reject(new Error('read-failed'));
-                  fr.readAsDataURL(blob);
+                  // Chunked Blob to data URL (no FileReader anywhere
+                  // in background/ or core/, even in injected code).
+                  blob.arrayBuffer().then((ab) => {
+                    const buf = new Uint8Array(ab);
+                    let bin = '';
+                    const CHUNK = 0x8000;
+                    for (let i = 0; i < buf.length; i += CHUNK) {
+                      bin += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+                    }
+                    resolve(`data:${blob.type || 'image/png'};base64,${btoa(bin)}`);
+                  }, () => reject(new Error('read-failed')));
                   return;
                 }
                 // Thumbnail path: decode and downscale to keep the
@@ -810,6 +836,7 @@ async function performDownload(item) {
     const upgraded = await tryScanCandidateUpgrade(
       url, pageUrl, item.payload.tabId, item.payload.candidates);
     if (upgraded) {
+      checkPublicFetch(upgraded.url, pageUrl); // M1: upgraded candidate
       finalUrl = upgraded.url;
       width = upgraded.width;
       height = upgraded.height;
@@ -854,19 +881,15 @@ async function performDownload(item) {
     }
   }
 
-  finalUrl = await maybeSanitizeSvg(finalUrl, targetExt, pageUrl); // M3
-
   // L11: for direct downloads the URL's extension is a claim, not a fact.
-  // Sniff the real type from the first bytes (cheap Range request); on any
-  // failure keep the URL's extension (previous behavior).
+  // Sniff the real type from the first bytes (cheap Range request) BEFORE
+  // the SVG decision, so a mislabeled SVG is sanitized as one; on any
+  // ordinary failure keep the URL's extension.
   if (/^https?:\/\//i.test(finalUrl) && !didConvert) {
-    try {
-      const sniffed = await offscreenCall({ type: 'SNIFF_TYPE', srcUrl: finalUrl, pageUrl });
-      if (sniffed && sniffed.ok && sniffed.ext) targetExt = sniffed.ext;
-    } catch {
-      /* keep URL-derived extension */
-    }
+    targetExt = await sniffDirectExt(finalUrl, pageUrl, targetExt);
   }
+  // H1: only our own converted wrapper is exempt, by flag, not scheme.
+  finalUrl = await maybeSanitizeSvg(finalUrl, targetExt, pageUrl, { internal: didConvert });
 
   const filename = await pickFilename(item, settings, {
     site: getHostLabel(pageUrl || url),
@@ -882,9 +905,13 @@ async function performDownload(item) {
   if (downloadId == null) throw new Error(friendlyError('download-failed'));
 
   // Wait for the download to actually finish so the queue reflects reality.
-  // The source URL is kept for the history actions (validated to http(s)
-  // by addRecord); the thumbnail source is only the image data already
-  // in memory (a converted or data: download), never a second fetch.
+  // The source URL kept for history is the file that was actually
+  // downloaded (an upgraded source, not the smaller original it
+  // replaced; a converted data: download keeps the original web URL
+  // for Copy and thumbnail backfill). addRecord validates it to
+  // http(s); the thumbnail source is image data already in memory
+  // when there is any, otherwise trackDownload fetches one thumbnail
+  // after completion (fetchThumbForRecord policy).
   await trackDownload(item, downloadId, {
     filename: path.split('/').pop(),
     site: sanitizeSegment(getHostLabel(pageUrl || url)),
@@ -893,7 +920,7 @@ async function performDownload(item) {
     width,
     height,
     kind: kind || 'single',
-    url,
+    url: /^https?:\/\//i.test(finalUrl) ? finalUrl : url,
   }, finalUrl.startsWith('data:image/') ? finalUrl : null);
 
   if (settings.afterDownload === 'notify') {
@@ -916,11 +943,17 @@ async function performDownload(item) {
  * Returns { url, width, height, confidence } or null.
  */
 async function findValidatedSource(srcUrl, pageUrl, mode, tabId) {
+  // Probe ONLY the tab the image came from. If that tab is gone or
+  // unscriptable, return null and let the caller use the original URL;
+  // probing whatever tab happens to be active could validate sources
+  // from a different page (1.4.0). No tabId means the caller is the
+  // popup acting on the active tab, which is then the intended page.
   let tab = null;
   if (Number.isInteger(tabId)) {
     tab = await chrome.tabs.get(tabId).catch(() => null);
+  } else {
+    tab = await activeTab();
   }
-  if (!isScannableTab(tab)) tab = await activeTab();
   if (!isScannableTab(tab)) return null;
   try {
     const pageResult = await runInPage(tab.id, (src, wantOriginal) => {
@@ -929,7 +962,12 @@ async function findValidatedSource(srcUrl, pageUrl, mode, tabId) {
       return api.findBestSource(src, { original: wantOriginal });
     }, [srcUrl, mode === 'original']);
     if (!pageResult || !pageResult.url) return null;
-    return pageResult;
+    // M1: the page-reported winner is still a candidate URL. It must
+    // pass the same private-network guard as the clicked source
+    // before it can replace it (upgraded/smart downloads).
+    const winner = normalizeUrl(pageResult.url, pageUrl || undefined);
+    if (!winner || isPrivateNetworkFetchBlocked(winner, pageUrl)) return null;
+    return { ...pageResult, url: winner };
   } catch {
     return null;
   }
@@ -943,21 +981,37 @@ async function findValidatedSource(srcUrl, pageUrl, mode, tabId) {
  * Returns [{ url, width, height }] (best first).
  */
 async function findRankedSources(srcUrl, pageUrl, tabId, candidates) {
+  // Same rule as findValidatedSource: never probe a different tab.
   let tab = null;
   if (Number.isInteger(tabId)) {
     tab = await chrome.tabs.get(tabId).catch(() => null);
+  } else {
+    tab = await activeTab();
   }
-  if (!isScannableTab(tab)) tab = await activeTab();
   if (!isScannableTab(tab)) return [];
   try {
     // M4: scan-time candidates ride along, one in-page call, no
     // separate discovery round-trip per image.
+    // M1: never even probe a private-network candidate in-page, and
+    // never return one: probing is an extension-initiated request and
+    // the winner is downloaded with extension privileges.
+    const safeCandidates = Array.isArray(candidates)
+      ? candidates.filter((c) => {
+        const u = c && normalizeUrl(c.u, pageUrl || undefined);
+        return u && !isPrivateNetworkFetchBlocked(u, pageUrl);
+      })
+      : null;
     const res = await runInPage(tab.id, (src, cands) => {
       const api = window.__imgfetch;
       if (!api || typeof api.findRankedSources !== 'function') return [];
       return api.findRankedSources(src, cands);
-    }, [srcUrl, Array.isArray(candidates) ? candidates : null]);
-    return Array.isArray(res) ? res.filter((r) => r && r.url).slice(0, 8) : [];
+    }, [srcUrl, safeCandidates]);
+    if (!Array.isArray(res)) return [];
+    return res
+      .filter((r) => r && r.url)
+      .map((r) => ({ ...r, url: normalizeUrl(r.url, pageUrl || undefined) }))
+      .filter((r) => r.url && !isPrivateNetworkFetchBlocked(r.url, pageUrl))
+      .slice(0, 8);
   } catch {
     return [];
   }
@@ -1037,7 +1091,7 @@ async function downloadFileSize(downloadId) {
  * to the still-running browser download instead of losing the work,
  * and records the history entry the dead worker never got to write.
  */
-function trackDownload(item, downloadId, historyEntry, thumbSource) {
+function trackDownload(item, downloadId, historyEntry, thumbSource, thumbUrl) {
   queue.updateItem(item.id, { chromeDownloadId: downloadId, history: historyEntry || null });
   persistQueueNow(); // N4: the id must be on disk before the worker can die
   return waitForDownloadComplete(downloadId)
@@ -1056,17 +1110,22 @@ function trackDownload(item, downloadId, historyEntry, thumbSource) {
             const thumb = await makeHistoryThumb(thumbSource);
             if (thumb) historyEntry.thumb = thumb;
           } catch {
-            /* no thumbnail, the row keeps its icon tile */
+            /* fall through to the URL fetch below */
           }
         }
         const storedId = await recordHistory(historyEntry);
         if (storedId) historyEntry.id = storedId;
-        // B1: direct http(s) downloads had no image data in memory, so
-        // no thumbnail was made above. Fetch one now, in the background,
-        // one at a time, after the download has finished. Fire and
-        // forget: a failure here must never surface to the download.
-        if (!thumbSource && historyEntry.url) {
-          thumbFetchQueue.enqueue(() => fetchAndStoreThumb(historyEntry)).catch(() => {});
+        // B1: no thumbnail yet (a direct http(s) download had no image
+        // data in memory, or the in-memory encode failed or did not
+        // fit). Fetch one now, in the background, one at a time, after
+        // the download has finished, while a signed URL is still
+        // fresh. thumbUrl is a representative image for records whose
+        // own file is not an image (ZIP). Fire and forget: a failure
+        // here must never surface to the download.
+        const fetchUrl = thumbUrl || historyEntry.url;
+        if (storedId && !historyEntry.thumb && fetchUrl) {
+          const target = { ...historyEntry, url: fetchUrl };
+          thumbFetchQueue.enqueue(() => fetchAndStoreThumb(target)).catch(() => {});
         }
       }
     })
@@ -1079,15 +1138,48 @@ function trackDownload(item, downloadId, historyEntry, thumbSource) {
 }
 
 /**
- * M3: network SVGs are sanitized before saving, a saved .svg opened in
- * a browser could run embedded scripts. Our generated SVG wrapper is a
- * data: URL and skips this. Failures fall through to the original file
- * rather than losing the download.
+ * L11/M2: sniff a direct download's real type. Ordinary sniff
+ * failures keep the URL-derived extension, but a redirect to a
+ * private address (blocked-redirect from the manual-redirect fetch)
+ * refuses the download: chrome.downloads cannot be intercepted
+ * per-hop, so this preflight is the mitigation, and handing the URL
+ * to it anyway would follow the same bounce (see security-model).
  */
-async function maybeSanitizeSvg(finalUrl, targetExt, pageUrl) {
-  if (targetExt !== 'svg' || String(finalUrl || '').startsWith('data:')) return finalUrl;
+async function sniffDirectExt(finalUrl, pageUrl, currentExt) {
+  try {
+    const sniffed = await offscreenCall({ type: 'SNIFF_TYPE', srcUrl: finalUrl, pageUrl });
+    if (sniffed && sniffed.ok && sniffed.ext) return sniffed.ext;
+    if (sniffed && String(sniffed.error || '').includes('blocked-redirect')) {
+      throw new Error(friendlyError('private-network'));
+    }
+  } catch (err) {
+    if (String((err && err.message) || err).includes('blocked-redirect')) {
+      throw new Error(friendlyError('private-network'));
+    }
+    if (err && err.message === friendlyError('private-network')) throw err;
+    /* keep URL-derived extension */
+  }
+  return currentExt;
+}
+
+/**
+ * M3/H1: SVGs are sanitized before saving, a saved .svg opened in a
+ * browser could run embedded scripts. This covers network SVGs AND
+ * page-supplied data:image/svg+xml payloads (inline <svg> serialized
+ * by the scanner). The one exemption is ImgFetch's own generated SVG
+ * wrapper, distinguished by the caller's internal flag, never by
+ * scheme: a page payload is also a data: URL. Sanitization failure
+ * FAILS CLOSED (the download is refused, like a ZIP entry that
+ * cannot be sanitized is skipped); the old fall-through saved the
+ * raw, possibly scripted, original.
+ */
+async function maybeSanitizeSvg(finalUrl, targetExt, pageUrl, opts = {}) {
+  if (targetExt !== 'svg' || opts.internal) return finalUrl;
   const clean = await offscreenCall({ type: 'SANITIZE_SVG', srcUrl: finalUrl, pageUrl }).catch(() => null);
-  return clean && clean.ok && clean.dataUrl ? clean.dataUrl : finalUrl;
+  if (!clean || !clean.ok || !clean.dataUrl) {
+    throw new Error(friendlyError('convert-failed'));
+  }
+  return clean.dataUrl;
 }
 
 /**
@@ -1175,7 +1267,9 @@ async function avifReallyAvailable(srcUrl, settings, pageUrl) {
  */
 async function attemptSmartCandidate(item, candidate, wantFormat, settings, say) {
   const { pageUrl, kind } = item.payload;
+  checkPublicFetch(candidate.url, pageUrl); // M1: smart candidate
   let finalUrl = candidate.url;
+  let didConvert = false;
   let targetExt = getExtensionFromUrl(candidate.url) || 'png';
   let width = candidate.width || 0;
   let height = candidate.height || 0;
@@ -1185,6 +1279,7 @@ async function attemptSmartCandidate(item, candidate, wantFormat, settings, say)
     const converted = await convertSource(candidate.url, wantFormat, settings, pageUrl);
     finalUrl = converted.dataUrl;
     targetExt = converted.ext;
+    didConvert = true;
     width = converted.width || width;
     height = converted.height || height;
     if (getExtensionFromUrl(candidate.url) === 'gif') {
@@ -1193,16 +1288,12 @@ async function attemptSmartCandidate(item, candidate, wantFormat, settings, say)
   }
 
   say(t('sw_downloading'));
-  finalUrl = await maybeSanitizeSvg(finalUrl, targetExt, pageUrl); // M3
-  // L11: direct (unconverted) smart downloads get the same sniff check.
+  // L11: direct (unconverted) smart downloads get the same sniff check,
+  // before the SVG decision (see performDownload).
   if (/^https?:\/\//i.test(finalUrl) && finalUrl === candidate.url) {
-    try {
-      const sniffed = await offscreenCall({ type: 'SNIFF_TYPE', srcUrl: finalUrl, pageUrl });
-      if (sniffed && sniffed.ok && sniffed.ext) targetExt = sniffed.ext;
-    } catch {
-      /* keep URL-derived extension */
-    }
+    targetExt = await sniffDirectExt(finalUrl, pageUrl, targetExt);
   }
+  finalUrl = await maybeSanitizeSvg(finalUrl, targetExt, pageUrl, { internal: didConvert });
   const filename = await pickFilename(item, settings, {
     site: getHostLabel(pageUrl || candidate.url),
     name: filenameHintFromUrl(finalUrl.startsWith('data:') ? candidate.url : finalUrl),
@@ -1300,7 +1391,7 @@ async function performZipDownload(item) {
   if (cur.length) chunks.push(cur);
   let res = null;
   // B6: one token per ZIP so concurrent bulk ZIPs accumulate independently.
-  const zipToken = `zip-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+  const zipToken = `zip-${Date.now()}-${cryptoIdSuffix()}`;
   try {
     for (let i = 0; i < chunks.length; i += 1) {
       // N2: stop a cancelled build between chunks, the catch below sends
@@ -1343,10 +1434,22 @@ async function performZipDownload(item) {
     kind: 'bulk',
     count: res.count,
   };
+  // Representative thumbnail for the ZIP row: the first packed image
+  // that can be thumbnailed (a resolved data: image from memory, else
+  // the first http(s) image fetched once after completion). The ZIP
+  // record itself keeps no url, so Copy never copies one packed image
+  // as if it were the whole archive.
+  const repFile = resolved.find((f) => f.url.startsWith('data:image/')
+    && !f.url.startsWith('data:image/svg'))
+    || resolved.find((f) => /^https?:\/\//i.test(f.url)
+      && !/\.(svg|ico)([?#]|$)/i.test(f.url))
+    || null;
+  const repSource = repFile && repFile.url.startsWith('data:image/') ? repFile.url : null;
+  const repUrl = repFile && !repSource ? repFile.url : null;
   try {
     downloadId = await saveToDownloads({ url: res.url, path, saveAs: settings.saveAsDialog });
     if (downloadId == null) throw new Error(friendlyError('download-failed'));
-    await trackDownload(item, downloadId, zipHistory); // H3: don't report "done" early
+    await trackDownload(item, downloadId, zipHistory, repSource, repUrl); // H3: don't report "done" early
   } finally {
     // Best-effort cleanup: the offscreen document may already be gone.
     await offscreenCall({ type: 'REVOKE_URL', url: res.url }).catch(() => {});
@@ -1438,11 +1541,105 @@ async function performSmartDownload(item) {
 }
 
 /**
+ * History thumbnails live in IndexedDB ('historyThumbs', keyed by
+ * record id), not inside the chrome.storage.local history list: the
+ * list is rewritten on every history write, and base64 previews made
+ * each write megabytes. Records written by older builds still carry
+ * an inline `thumb`; those are migrated to IndexedDB on the next
+ * history write or read and stripped from the list only after the
+ * IndexedDB put succeeds. When IndexedDB is unavailable the inline
+ * form is kept, so thumbnails degrade to the old behaviour instead
+ * of disappearing.
+ */
+const THUMB_STORE = 'historyThumbs';
+
+/** All stored thumbnails as a Map of record id to data URL (sanitised). */
+async function loadThumbMap() {
+  const map = new Map();
+  try {
+    for (const row of await idb.all(THUMB_STORE)) {
+      const thumb = row && sanitizeHistoryThumb(row.thumb);
+      if (row && typeof row.id === 'string' && thumb) map.set(row.id, thumb);
+    }
+  } catch { /* IndexedDB unavailable: inline thumbs still work */ }
+  return map;
+}
+
+/** Store one thumbnail in IndexedDB. False when it could not be stored. */
+async function storeThumb(id, thumb, at) {
+  if (!id || !sanitizeHistoryThumb(thumb)) return false;
+  try {
+    await idb.put(THUMB_STORE, { id, thumb, at: Number(at) || Date.now() });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Drop thumbnails that no longer belong to a kept record (pruned,
+ * cleared, over the record cap), thumbnails older than the retention
+ * period, and the oldest thumbnails past the total byte budget.
+ * `records` is the kept list, newest first. Best-effort: a cleanup
+ * failure never fails the history write that triggered it.
+ */
+async function pruneThumbStore(records, retentionDays) {
+  try {
+    const keep = new Map((records || []).map((r) => [r.id, r]));
+    const cutoff = Date.now() - Math.max(1, retentionDays || 30) * 86_400_000;
+    const rows = await idb.all(THUMB_STORE);
+    let total = 0;
+    const sized = [];
+    for (const row of rows) {
+      if (!row || typeof row.id !== 'string') continue;
+      const rec = keep.get(row.id);
+      if (!rec || (Number(row.at) || 0) < cutoff || (Number(rec.at) || 0) < cutoff) {
+        await idb.del(THUMB_STORE, row.id).catch(() => {});
+        continue;
+      }
+      const bytes = thumbByteSize(row.thumb);
+      total += bytes;
+      sized.push({ id: row.id, at: Number(row.at) || 0, bytes });
+    }
+    if (total > HIST_THUMB_MAX_TOTAL_BYTES) {
+      sized.sort((a, b) => a.at - b.at); // oldest first
+      for (const row of sized) {
+        if (total <= HIST_THUMB_MAX_TOTAL_BYTES) break;
+        await idb.del(THUMB_STORE, row.id).catch(() => {});
+        total -= row.bytes;
+      }
+    }
+  } catch { /* cleanup is best-effort */ }
+}
+
+/**
+ * Move inline record thumbnails into IndexedDB in place: a record's
+ * `thumb` is deleted only after its IndexedDB put succeeds, so a
+ * failed migration loses nothing. Returns true when any record changed.
+ */
+async function migrateInlineThumbs(records) {
+  let changed = false;
+  for (const r of records || []) {
+    if (r && r.thumb && sanitizeHistoryThumb(r.thumb)) {
+      if (await storeThumb(r.id, r.thumb, r.at)) {
+        delete r.thumb;
+        changed = true;
+      }
+    } else if (r && r.thumb) {
+      delete r.thumb; // unusable thumb (wrong type / oversized): drop it
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/**
  * D4: the single history writer. Every history store write goes through
  * historyWriteQueue, so two downloads finishing at the same time can no
  * longer read the same list and overwrite each other. Returns the stored
  * record id (or null when history is disabled), so the caller can attach
- * a thumbnail to the same record afterwards (B1).
+ * a thumbnail to the same record afterwards (B1). Retention pruning
+ * (30 days by default) removes records and their thumbnails together.
  */
 async function recordHistory(entry) {
   return historyWriteQueue.enqueue(async () => {
@@ -1451,55 +1648,60 @@ async function recordHistory(entry) {
     const stored = await chrome.storage.local.get(HISTORY_KEY);
     let records = addRecord(stored[HISTORY_KEY] || [], { ...entry, at: Date.now() });
     records = pruneRecords(records, settings.historyRetentionDays);
+    await migrateInlineThumbs(records);
+    enforceThumbBudget(records); // inline fallback thumbs only
     await chrome.storage.local.set({ [HISTORY_KEY]: records.slice(0, MAX_RECORDS) });
+    await pruneThumbStore(records, settings.historyRetentionDays);
     return records[0] ? records[0].id : null;
   });
 }
 
 /**
- * B1: fetch one direct-download image once more, after its download
- * completed, and store a 120 px thumbnail on its history record. One
- * attempt only, serial through thumbFetchQueue, silent on any failure:
- * the row keeps its icon tile and the download is never affected. The
- * fetch uses the same safe policy as the offscreen pipeline:
- * credentials omitted, no referrer, private-network and redirect
- * guards, 10 s timeout, 25 MB cap. Never called while the setting is
- * off, so a disabled setting means zero requests.
+ * B1: fetch one image once more, after its download completed (or as
+ * backfill for an older record), build a 120 px thumbnail and store
+ * it in IndexedDB under the record id. The fetch policy (no cookies
+ * first, one same-site credentialed retry for login-walled hosts,
+ * private-network and redirect guards, 10 s timeout, 25 MB cap) is
+ * fetchThumbForRecord in core/history.js. Serial through
+ * thumbFetchQueue, silent on any failure: the row keeps its icon
+ * tile and the download is never affected. A real fetch failure is
+ * recorded on the record (thumbFailAt/thumbFailCount) so backfill
+ * backs off instead of re-trying the same failing URLs on every
+ * history open and starving older records; success clears it. Never
+ * called while the setting is off, so a disabled setting means zero
+ * requests.
  */
 async function fetchAndStoreThumb(record) {
   const settings = await getSettings();
-  if (!thumbFetchAllowed(settings, record)) return;
-  // Phase 6 (F-P6-4): the exception page URL is built only from a
-  // validated host, never by interpolating the stored pageHost.
-  const pageUrl = pageUrlFromHost(record.pageHost);
-  if (isPrivateNetworkFetchBlocked(record.url, pageUrl)) return;
-  let dataUrl = null;
-  try {
-    const fetched = await fetchImageBytes(
-      (u, init) => fetch(u, init),
-      record.url,
-      { timeoutMs: HIST_THUMB_FETCH_TIMEOUT_MS, maxBytes: HIST_THUMB_SOURCE_MAX_BYTES, pageUrl },
-    );
-    if (isRedirectBlocked(fetched.finalUrl, pageUrl)) return;
-    if (!String(fetched.mime || '').startsWith('image/')) return;
-    dataUrl = bytesToDataUrl(fetched.bytes, fetched.mime);
-  } catch {
-    return; // silent fallback to the icon tile
-  }
-  if (!dataUrl) return;
-  let thumb = null;
-  try {
-    thumb = await makeHistoryThumb(dataUrl);
-  } catch {
+  const { thumb, attempted } = await fetchThumbForRecord(record, {
+    fetcher: (u, init) => fetch(u, init),
+    makeThumb: makeHistoryThumb,
+    settings,
+  });
+  if (!attempted) return;
+  if (!thumb) {
+    await historyWriteQueue.enqueue(async () => {
+      const stored = await chrome.storage.local.get(HISTORY_KEY);
+      const records = stored[HISTORY_KEY] || [];
+      const target = records.find((r) => r && r.id === record.id);
+      if (!target || sanitizeHistoryThumb(target.thumb)) return;
+      target.thumbFailAt = Date.now();
+      target.thumbFailCount = Math.min(10, (Number(target.thumbFailCount) || 0) + 1);
+      await chrome.storage.local.set({ [HISTORY_KEY]: records.slice(0, MAX_RECORDS) });
+    }).catch(() => {});
     return;
   }
-  if (!thumb) return;
+  const storedInIdb = await storeThumb(record.id, thumb, record.at);
   await historyWriteQueue.enqueue(async () => {
     const stored = await chrome.storage.local.get(HISTORY_KEY);
     const records = stored[HISTORY_KEY] || [];
     const target = records.find((r) => r && r.id === record.id);
     if (!target) return;
-    target.thumb = thumb;
+    delete target.thumbFailAt;
+    delete target.thumbFailCount;
+    // IndexedDB is the home; inline only as the unavailable fallback.
+    if (storedInIdb) delete target.thumb;
+    else target.thumb = thumb;
     enforceThumbBudget(records);
     await chrome.storage.local.set({ [HISTORY_KEY]: records.slice(0, MAX_RECORDS) });
   });
@@ -1581,17 +1783,52 @@ function requestScan(tabId) {
   return p;
 }
 
+/**
+ * Pages the browser will never let an extension script: browser-internal
+ * pages, the web stores and the built-in PDF viewer. Used only to pick
+ * the honest error message after injection has already failed; the
+ * injection attempt itself is the ground truth (a file:// page scans
+ * fine when the user granted file access, and must not be refused by a
+ * URL guess).
+ */
+function isKnownRestrictedPage(tab) {
+  const url = String((tab && tab.url) || '');
+  if (!url) return true; // restricted pages often expose no URL at all
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return true;
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return u.protocol !== 'file:';
+  const host = u.hostname.toLowerCase();
+  if (host === 'chromewebstore.google.com' || host === 'microsoftedge.microsoft.com'
+    || host === 'addons.mozilla.org') return true;
+  if (host === 'chrome.google.com' && u.pathname.startsWith('/webstore')) return true;
+  if (/\.pdf$/i.test(u.pathname)) return true; // built-in PDF viewer
+  return false;
+}
+
 async function scanPage(tabId) {
+  await i18nReady;
   const tab = tabId
     ? await chrome.tabs.get(tabId).catch(() => null)
     : await activeTab();
-  if (!isScannableTab(tab)) throw new Error(friendlyError('no-tab'));
+  if (!tab || !Number.isInteger(tab.id)) throw new Error(friendlyError('no-tab'));
 
   const settings = await getSettings();
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id, allFrames: true }, // M5: images inside iframes
-    files: ['content/scanner.js'],
-  });
+  if (/^https?:\/\//i.test(tab.url || '')) assertSiteAllowed(settings, tab.url);
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true }, // M5: images inside iframes
+      files: ['content/scanner.js'],
+    });
+  } catch {
+    // Restricted page (new tab, chrome://, web store, PDF viewer) or a
+    // page that navigated away mid-scan. Never surface the raw
+    // "Cannot access contents of url..." scripting error.
+    throw new Error(isKnownRestrictedPage(tab) ? t('sw_scanOffLimits') : friendlyError('scan-failed'));
+  }
   // Optional: scroll through the page so lazy-loaded images reveal
   // themselves, then restore the user's scroll position before scanning.
   // scanDepth 'loaded' skips this for speed; 'scroll' (default) does it.
@@ -1663,9 +1900,15 @@ async function scanPage(tabId) {
     inPageDeduped += Number(s.deduped) || 0;
   }
   if (!images.length && frameCount === 0) throw new Error(friendlyError('scan-failed'));
-  // Hard cap so a pathological page can't blow up memory/storage.
+  // Hard cap so a pathological page can't blow up memory/storage. The
+  // truncated count rides along so the summary can stay honest about
+  // images that were found but not shown.
   const MAX_SCAN_IMAGES = 3000;
-  if (images.length > MAX_SCAN_IMAGES) images = images.slice(0, MAX_SCAN_IMAGES);
+  let truncated = 0;
+  if (images.length > MAX_SCAN_IMAGES) {
+    truncated = images.length - MAX_SCAN_IMAGES;
+    images = images.slice(0, MAX_SCAN_IMAGES);
+  }
 
   // Duplicate removal: same image in several sizes → keep the largest only.
   let deduped = 0;
@@ -1696,6 +1939,7 @@ async function scanPage(tabId) {
     // runs inside one frame, the worker dedup runs on the merged list,
     // so a duplicate counted in-page is already gone when the worker runs.
     deduped: inPageDeduped + deduped,
+    truncated,
     droppedBySize,
     droppedTooLarge,
     droppedByRelevance,
@@ -1737,12 +1981,14 @@ async function scanPage(tabId) {
  * Modes that need script injection (area, element, full page) are driven
  * through the pure decision table in core/capture-decision.js: injection is
  * attempted inside try/catch and its failure (a restricted page, or an
- * empty tab.url on one) is the fallback signal, tab.url itself is never
- * consulted. Where the browser forbids injection, the capture falls back
- * to the visible area of the SAME tab with a clear localized notice; where
- * even the visible capture is refused (Chrome Web Store, Edge Add-ons), a
- * clear localized error is shown. Never a silent failure, never a raw
- * error string, never another tab.
+ * empty tab.url on one) is the signal, tab.url itself is never consulted.
+ * 1.4.0: where the browser forbids injection (new tab, chrome://, the
+ * web stores), the requested capture is REFUSED with a clear localized
+ * error. It no longer falls back to capturing the visible area: that is
+ * a different action than the user asked for, and its notice was a popup
+ * toast that shortcut users never saw, so Ctrl+Shift+X appeared to
+ * capture the whole window. Never a silent failure, never a raw error
+ * string, never another tab, never a substitute capture.
  */
 const CAPTURE_MODE_LABEL_KEYS = {
   visible: 'menu_shotVisible',
@@ -1771,7 +2017,7 @@ async function captureWithFallback(requestedMode, runMode) {
   const outcomes = { injection: null, visible: null };
   let visibleDataUrl = null;
   for (;;) {
-    const d = decideCaptureStep(requestedMode, outcomes);
+    const d = decideCaptureStep(requestedMode, outcomes, { allowVisibleFallback: false });
     if (d.step === 'inject') {
       let ok = false;
       try {
@@ -1818,7 +2064,7 @@ async function captureVisible() {
  */
 /** Capture record ids embed their creation time; the pruner reads it back. */
 function makeCaptureId() {
-  return `cap-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  return `cap-${Date.now()}-${cryptoIdSuffix()}`;
 }
 
 async function finishCapture(dataUrl, width, height, opts = {}) {
@@ -1895,23 +2141,25 @@ async function captureRegion(tab, mode, pick) {
       files: ['content/overlay.js'],
     });
   } catch {
-    // Scanner injected fine but the overlay did not (vanishingly rare):
-    // the same honest fallback as a restricted page, never another tab.
-    const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }).catch(() => null);
-    if (!dataUrl) throw new Error(t('cap_captureRefused'));
-    broadcast({
-      type: 'NOTICE_TEXT',
-      text: t('cap_restrictedFallback', { mode: t(CAPTURE_MODE_LABEL_KEYS[mode] || CAPTURE_MODE_LABEL_KEYS.area) }),
-    });
-    return finishCapture(dataUrl, 0, 0);
+    // Scanner injected fine but the overlay did not (vanishingly rare,
+    // or the page navigated to a restricted one in between). Refuse
+    // clearly; never substitute a visible-area capture (1.4.0).
+    throw new Error(t('cap_captureRefused'));
   }
   const hints = await overlayHints();
-  const [result] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    world: 'ISOLATED',
-    func: pick,
-    args: [hints],
-  });
+  let result;
+  try {
+    [result] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'ISOLATED',
+      func: pick,
+      args: [hints],
+    });
+  } catch {
+    // The page became unscriptable while picking (navigation, tab
+    // closed): a clear refusal, never the raw scripting error.
+    throw new Error(t('cap_captureRefused'));
+  }
   const rect = result && result.result;
   if (!rect) return { cancelled: true };
   // The screenshot must be taken while the source tab is still active, so
@@ -2263,7 +2511,7 @@ async function captureFullPageInner(tab) {
     ? { x: Math.max(box.x, 0), y: Math.max(box.y, 0), w: boxW, h: boxH }
     : { x: 0, y: 0, w: ctx.viewportW, h: ctx.viewportH };
 
-  const groupId = `grp-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  const groupId = `grp-${Date.now()}-${cryptoIdSuffix()}`;
   openCaptureGroups.add(groupId);
   const partIds = [];
   let tileNo = 0;
@@ -2803,6 +3051,7 @@ async function copyImageInPage(tabId, srcUrl) {
     func: (src) => (async () => {
       try {
         let blob = null;
+        let redirectBlocked = false;
         try {
           // H3: cookies go only to the same origin as the page. A
           // cross-origin image host that opts into credentialed CORS
@@ -2814,14 +3063,102 @@ async function copyImageInPage(tabId, srcUrl) {
           } catch {
             sameOrigin = false;
           }
-          const res = await fetch(src, { credentials: sameOrigin ? 'include' : 'omit' });
-          if (res.ok) {
-            const b = await res.blob();
-            if (b && String(b.type || '').startsWith('image/')) blob = b;
+          // L3: this fetch used to be uncapped (res.blob() buffered
+          // whatever the host sent) and followed redirects blindly.
+          // Now: manual redirects with each hop re-checked against
+          // the private-network rule (same-host page exception),
+          // credentials dropped on a cross-origin hop, and the body
+          // streamed under a 50 MB cap. This runs in-page, so the
+          // private-host check is a compact local copy of the
+          // core/urls.js rule (no imports in injected code).
+          const isPrivateHost = (host) => {
+            const h = String(host || '').toLowerCase().replace(/\.$/, '');
+            if (!h) return true;
+            if (h === 'localhost' || h.endsWith('.localhost')
+              || h.endsWith('.local') || h.endsWith('.internal')
+              || h.endsWith('.lan') || h.endsWith('.home.arpa')) return true;
+            const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(h);
+            if (v4) {
+              const a = Number(v4[1]);
+              const b = Number(v4[2]);
+              return a === 10 || a === 127 || a === 0
+                || (a === 172 && b >= 16 && b <= 31)
+                || (a === 192 && b === 168)
+                || (a === 169 && b === 254)
+                || (a === 100 && b >= 64 && b <= 127);
+            }
+            if (h.startsWith('[')) {
+              const inner = h.slice(1, -1);
+              if (inner === '::1' || inner === '::') return true;
+              if (/^f[cd][0-9a-f]{2}:/.test(inner) || /^fe[89ab][0-9a-f]:/.test(inner)) return true;
+              const mapped = /^::ffff:(\d{1,3})\.(\d{1,3})\./.exec(inner);
+              if (mapped) return isPrivateHost(`${mapped[1]}.${mapped[2]}.0.0`);
+              return false;
+            }
+            return !h.includes('.');
+          };
+          const MAX_COPY_BYTES = 50_000_000;
+          let current = new URL(src, location.href).toString();
+          let credentials = sameOrigin ? 'include' : 'omit';
+          let res = null;
+          for (let hop = 0; hop <= 5; hop += 1) {
+            res = await fetch(current, { credentials, redirect: 'manual' });
+            if (![301, 302, 303, 307, 308].includes(res.status)) break;
+            const locationHeader = res.headers.get('location');
+            try { if (res.body) await res.body.cancel(); } catch { /* closed */ }
+            if (!locationHeader || hop === 5) { redirectBlocked = true; res = null; break; }
+            const next = new URL(locationHeader, current);
+            const sameHostAsPage = next.hostname.toLowerCase()
+              === location.hostname.toLowerCase();
+            if ((next.protocol !== 'http:' && next.protocol !== 'https:')
+              || next.username || next.password
+              || (isPrivateHost(next.hostname) && !sameHostAsPage)) {
+              redirectBlocked = true;
+              res = null;
+              break;
+            }
+            if (next.origin !== new URL(current).origin) credentials = 'omit';
+            current = next.toString();
+            res = null;
+          }
+          if (res && res.ok) {
+            const declared = Number(res.headers.get('content-length'));
+            if (Number.isFinite(declared) && declared > MAX_COPY_BYTES) {
+              try { if (res.body) await res.body.cancel(); } catch { /* closed */ }
+            } else if (res.body && typeof res.body.getReader === 'function') {
+              const reader = res.body.getReader();
+              const chunks = [];
+              let total = 0;
+              let tooLarge = false;
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.length) {
+                  total += value.length;
+                  if (total > MAX_COPY_BYTES) {
+                    tooLarge = true;
+                    try { await reader.cancel(); } catch { /* closed */ }
+                    break;
+                  }
+                  chunks.push(value);
+                }
+              }
+              if (!tooLarge) {
+                const type = String(res.headers.get('content-type') || '').split(';')[0].trim();
+                if (type.startsWith('image/')) blob = new Blob(chunks, { type });
+              }
+            } else {
+              const b = await res.blob();
+              if (b && b.size <= MAX_COPY_BYTES
+                && String(b.type || '').startsWith('image/')) blob = b;
+            }
           }
         } catch {
           blob = null;
         }
+        // L3: a blocked redirect must not fall through to the canvas
+        // <img> route, which would load the same private target.
+        if (redirectBlocked) return false;
         if (!blob) {
           // Canvas route: load via <img>, re-export as PNG. Needs a
           // CORS-clean image; a tainted canvas throws and we bail out.
@@ -2832,6 +3169,7 @@ async function copyImageInPage(tabId, srcUrl) {
             if (!src.startsWith('blob:') && !src.startsWith('data:')) {
               im.crossOrigin = 'anonymous';
             }
+            im.referrerPolicy = 'no-referrer';
             im.src = src;
           });
           const w = img.naturalWidth;
@@ -2860,6 +3198,161 @@ async function copyImageInPage(tabId, srcUrl) {
     args: [String(srcUrl)],
   }).catch(() => null);
   return !!(results && results[0] && results[0].result === true);
+}
+
+/* ------------------------------------------------------------------ */
+/* Open Original                                                       */
+/* ------------------------------------------------------------------ */
+
+/** Tell the user something even when the popup is closed. */
+function notifyUser(message) {
+  broadcast({ type: 'NOTICE_TEXT', text: message });
+  chrome.notifications
+    .create({ type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon-48.png'), title: 'ImgFetch', message })
+    .catch(() => {});
+}
+
+/** URL parameters that ask the server for a download, not a view. */
+function hasDownloadHint(url) {
+  try {
+    const q = new URL(url).searchParams;
+    for (const key of ['download', 'dl', 'attachment']) {
+      const v = q.get(key);
+      if (v !== null && !/^(0|false|no)$/i.test(v)) return true;
+    }
+    for (const key of ['disposition', 'content-disposition', 'response-content-disposition']) {
+      if (/attachment/i.test(q.get(key) || '')) return true;
+    }
+  } catch {
+    /* not a parseable URL; no hint */
+  }
+  return false;
+}
+
+/**
+ * Best-effort HEAD probe: would a direct tab navigation download this
+ * image instead of showing it (Content-Disposition: attachment, or a
+ * download content type)? Returns null when inconclusive (HEAD refused,
+ * hotlink protection, timeout, private-network guard): the caller then
+ * opens the tab directly, which is the browser's own navigation with
+ * the user's cookies and always the more compatible path. A probe must
+ * never block opening the image.
+ */
+async function probeDownloadForcing(url, pageUrl) {
+  if (isPrivateNetworkFetchBlocked(url, pageUrl)) return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 2500);
+  try {
+    // M2: manual redirects, each hop vetted before it is requested;
+    // a bounce to a private address makes the probe inconclusive
+    // (null) instead of issuing the HEAD there.
+    const res = await fetchGuardedRedirects(fetch, url, {
+      method: 'HEAD',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: ctl.signal,
+    }, pageUrl);
+    if (!res || !res.ok) return null;
+    if (res.url && isRedirectBlocked(res.url, pageUrl)) return null;
+    const disposition = res.headers.get('content-disposition') || '';
+    const type = (res.headers.get('content-type') || '').toLowerCase();
+    const downloadType = /^(application\/(octet-stream|x-download|force-download)|binary\/octet-stream)\b/.test(type);
+    return { forcing: /^\s*attachment\b/i.test(disposition) || downloadType };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Open the extension viewer page for an http(s) image URL. An <img>
+ * subresource ignores Content-Disposition, so attachment-served images
+ * display instead of downloading. */
+async function openOriginalViewer(srcUrl, pageUrl) {
+  try {
+    const q = new URLSearchParams({ src: srcUrl });
+    if (pageUrl) q.set('pageUrl', pageUrl);
+    const tab = await chrome.tabs.create({
+      url: chrome.runtime.getURL(`pages/view.html?${q.toString()}`),
+    });
+    return !!tab;
+  } catch {
+    return false;
+  }
+}
+
+/** Open the viewer for image bytes already in hand (data:/page blob:),
+ * handed over through session storage; a top-level data: tab is the
+ * fallback for payloads too large to store. */
+async function openOriginalDataViewer(dataUrl) {
+  if (dataUrl.length <= 7_000_000) {
+    const id = `view-${Date.now()}-${cryptoIdSuffix()}`;
+    try {
+      await chrome.storage.session.set({ [`imgfetch.${id}`]: { dataUrl, at: Date.now() } });
+      const tab = await chrome.tabs.create({ url: chrome.runtime.getURL(`pages/view.html#${id}`) });
+      if (tab) return true;
+    } catch {
+      /* fall through to the direct data: tab */
+    }
+  }
+  // H1: never open a page-supplied SVG as a top-level data: document;
+  // its script would run. The viewer page shows it as an <img>
+  // (scriptless); when that path is unavailable, fail honestly.
+  if (/^data:image\/svg\+xml[;,]/i.test(dataUrl)) return false;
+  try {
+    const tab = await chrome.tabs.create({ url: dataUrl });
+    return !!tab;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Open Original (1.4.0): reliably open the image in a NEW TAB, never
+ * download it and never fail silently.
+ * - http(s): tabs.create with the URL, unless the URL or a HEAD probe
+ *   says the server forces a download, in which case the extension
+ *   viewer page displays the same URL as an <img> (which ignores
+ *   Content-Disposition).
+ * - blob: resolved in its own page first (only that page can read it);
+ *   when that page cannot be scripted, a clear message is shown.
+ * - data: shown in the viewer page.
+ * Returns true when a tab was opened. With opts.notify !== false the
+ * failure message is shown here; message-route callers surface it
+ * themselves and pass notify:false.
+ */
+async function openOriginalImage(rawUrl, pageUrl, tabId, opts = {}) {
+  await i18nReady;
+  const fail = () => {
+    if (opts.notify !== false) notifyUser(t('info_cannotOpenTab'));
+    return false;
+  };
+  const url = normalizeUrl(String(rawUrl || ''), String(pageUrl || ''));
+  if (!url) return fail();
+  let opened = false;
+  if (url.startsWith('blob:')) {
+    const dataUrl = Number.isInteger(tabId)
+      ? await resolveBlobUrl(tabId, url, { thumb: false }).catch(() => null)
+      : null;
+    opened = dataUrl ? await openOriginalDataViewer(dataUrl) : false;
+  } else if (url.startsWith('data:')) {
+    opened = await openOriginalDataViewer(url);
+  } else if (hasDownloadHint(url)) {
+    opened = await openOriginalViewer(url, pageUrl);
+  } else {
+    const probe = await probeDownloadForcing(url, pageUrl);
+    if (probe && probe.forcing) {
+      opened = await openOriginalViewer(url, pageUrl);
+    } else {
+      try {
+        const tab = await chrome.tabs.create({ url });
+        opened = !!tab;
+      } catch {
+        opened = await openOriginalViewer(url, pageUrl);
+      }
+    }
+  }
+  return opened ? true : fail();
 }
 
 /* ------------------------------------------------------------------ */
@@ -3143,7 +3636,7 @@ async function handleMenuClick(info, tab) {
     }
     prepareQueue(settings);
     queue.enqueue([{
-      id: `m-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+      id: `m-${Date.now()}-${cryptoIdSuffix()}`,
       label: filenameHintFromUrl(srcUrl) || 'image',
       payload: {
         srcUrl, mode: effMode, format, pageUrl,
@@ -3192,9 +3685,18 @@ async function handleMenuClick(info, tab) {
       enqueueOne(info.srcUrl, 'smart', 'bmp');
       break;
     case MENU_IDS.openOriginal: {
-      const ranked = await findRankedSourcesCached(info.srcUrl, pageUrl, tab && typeof tab.id === 'number' ? tab.id : null);
-      const target = normalizeUrl((ranked[0] && ranked[0].url) || info.srcUrl, pageUrl);
-      if (target) chrome.tabs.create({ url: target });
+      // Ranked probing is best-effort and never throws (an unscriptable
+      // page yields no candidates); the menu's own srcUrl is the
+      // fallback, and openOriginalImage handles download-forcing
+      // servers, blob:/data: URLs and clear failure messages.
+      const ranked = await findRankedSourcesCached(info.srcUrl, pageUrl, tab && typeof tab.id === 'number' ? tab.id : null)
+        .catch(() => []);
+      // M1: an open-original candidate gets the same private-network
+      // guard; a blocked winner falls back to the clicked source.
+      const winner = ranked[0] && ranked[0].url;
+      const target = (winner && !isPrivateNetworkFetchBlocked(winner, pageUrl))
+        ? winner : info.srcUrl;
+      await openOriginalImage(target, pageUrl, tab && typeof tab.id === 'number' ? tab.id : null);
       break;
     }
     case MENU_IDS.imageInfo: {
@@ -3313,7 +3815,7 @@ async function handleMenuClick(info, tab) {
     case MENU_IDS.scanPage:
     case MENU_IDS.pageScan:
       if (tab && typeof tab.id === 'number') {
-        scanPage(tab.id).catch((err) => broadcast({ type: 'NOTICE', detail: String(err.message || err).slice(0, 200) }));
+        scanPage(tab.id).catch((err) => notifyScanIssue(String(err.message || err).slice(0, 200)));
         // Best-effort: openPopup needs a user gesture and can be denied; the
         // requested action itself already ran or surfaced its own notice.
         openPopupBestEffort();
@@ -3359,7 +3861,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse({ ok: false, error: 'foreign-sender' });
     return false;
   }
-  const kind = senderKind(sender);
+  const kind = senderKind(sender, chrome.runtime.id); // M4: verify identity
   const allowed = SENDER_RULES[msg.type];
   if (!allowed || !allowed.includes(kind)) {
     sendResponse({ ok: false, error: 'forbidden' });
@@ -3398,8 +3900,11 @@ async function routeMessage(msg, kind, sender) {
 
     case 'SCAN_PAGE': {
       const tab = await activeTab();
-      if (!isScannableTab(tab)) throw new Error(friendlyError('no-tab'));
-      assertSiteAllowed(settings, tab.url); // H8: paused sites block scanning too
+      if (!tab || !Number.isInteger(tab.id)) throw new Error(friendlyError('no-tab'));
+      // H8: paused sites block scanning too. scanPage() itself decides
+      // scriptability by trying to inject, so restricted pages get the
+      // clear off-limits message and file:// pages scan when allowed.
+      if (/^https?:\/\//i.test(tab.url || '')) assertSiteAllowed(settings, tab.url);
       // Shared inflight lock: racing the global shortcut never double-scans.
       const scan = await requestScan(tab.id);
       return { scan };
@@ -3453,7 +3958,7 @@ async function routeMessage(msg, kind, sender) {
         : (tab && tab.url) || '';
       prepareQueue(settings);
       queue.enqueue([{
-        id: msg.id || `d-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+        id: msg.id || `d-${Date.now()}-${cryptoIdSuffix()}`,
         label: filenameHintFromUrl(msg.srcUrl) || 'image',
         payload: singleItemPayload(msg, {
           mode: resolveDownloadMode(settings, pageUrl, msg.mode), // H8
@@ -3477,7 +3982,7 @@ async function routeMessage(msg, kind, sender) {
       if (!files.length) return { queued: 0 };
       prepareQueue(settings);
       queue.enqueue([{
-        id: msg.id || `z-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+        id: msg.id || `z-${Date.now()}-${cryptoIdSuffix()}`,
         label: `ZIP (${files.length} images, as shown)`,
         payload: {
           kind: 'zip',
@@ -3509,17 +4014,24 @@ async function routeMessage(msg, kind, sender) {
       const downloadId = await saveToDownloads({ url: stripped.dataUrl, path, saveAs: settings.saveAsDialog });
       if (downloadId == null) throw new Error(friendlyError('download-failed'));
       const strippedThumb = await makeHistoryThumb(stripped.dataUrl).catch(() => null);
-      await recordHistory({
+      const strippedEntry = {
         filename: path.split('/').pop(),
         url: srcUrl,
-        pageUrl: msg.pageUrl || '',
+        site: sanitizeSegment(getHostLabel(msg.pageUrl || srcUrl)),
+        pageHost: safePageHost(msg.pageUrl),
         width: stripped.width || 0,
         height: stripped.height || 0,
         bytes: await downloadFileSize(downloadId),
         format: ext,
         dlId: downloadId,
         ...(strippedThumb ? { thumb: strippedThumb } : {}),
-      });
+      };
+      const strippedId = await recordHistory(strippedEntry);
+      if (strippedId && !strippedThumb && /^https?:\/\//i.test(srcUrl)) {
+        thumbFetchQueue.enqueue(
+          () => fetchAndStoreThumb({ ...strippedEntry, id: strippedId }),
+        ).catch(() => {});
+      }
       return { ok: true };
     }
 
@@ -3568,31 +4080,74 @@ async function routeMessage(msg, kind, sender) {
       // H6: sanitise on read as well as write. Storage can hold records
       // written by older versions or tampered with, so a hostile record
       // must never reach the popup or options page unsanitised.
+      // Retention is enforced on read too (30 days by default), so
+      // records and thumbnails age out even when nothing new is
+      // downloaded; thumbnails are merged in from IndexedDB, and any
+      // inline thumbnail an older build left in the list is migrated
+      // there in the background.
       const stored = await chrome.storage.local.get(HISTORY_KEY);
-      const records = (stored[HISTORY_KEY] || [])
+      const raw = stored[HISTORY_KEY] || [];
+      let records = raw
         .map((r) => sanitizeHistoryRecord(r))
         .filter((r) => r !== null)
         .slice(0, MAX_RECORDS);
+      const pruned = pruneRecords(records, settings.historyRetentionDays);
+      if (pruned.length !== records.length || pruned.length !== raw.length
+        || records.some((r) => r.thumb)) {
+        records = pruned;
+        // Persist in the background, re-reading inside the write queue
+        // so a download that lands meanwhile is never overwritten by
+        // this snapshot.
+        historyWriteQueue.enqueue(async () => {
+          const now = await chrome.storage.local.get(HISTORY_KEY);
+          const kept = pruneRecords(
+            (now[HISTORY_KEY] || [])
+              .map((r) => sanitizeHistoryRecord(r))
+              .filter((r) => r !== null)
+              .slice(0, MAX_RECORDS),
+            settings.historyRetentionDays,
+          );
+          await migrateInlineThumbs(kept);
+          await chrome.storage.local.set({ [HISTORY_KEY]: kept.slice(0, MAX_RECORDS) });
+          await pruneThumbStore(kept, settings.historyRetentionDays);
+        }).catch(() => {});
+      }
+      const thumbMap = await loadThumbMap();
+      for (const r of records) {
+        if (!r.thumb && thumbMap.has(r.id)) r.thumb = thumbMap.get(r.id);
+      }
       return { records };
     }
     case 'CLEAR_HISTORY': {
       if (kind !== 'extension') throw new Error('forbidden');
       await historyWriteQueue.enqueue(async () => {
         await chrome.storage.local.set({ [HISTORY_KEY]: [] });
+        await idb.clear(THUMB_STORE).catch(() => {});
       });
       return { cleared: true };
     }
 
     case 'BACKFILL_HISTORY_THUMBS': {
       // B1: when a history view opens, thumbnail the records that have
-      // a source URL and no thumb yet, at most 12, newest first, one at
-      // a time, in the background. Returns { started } at once; each
-      // finished thumbnail is broadcast as HISTORY_THUMB so the open
-      // view can update the row in place. No request is made while the
-      // setting is off.
+      // a source URL and no thumbnail yet, at most 12, one at a time,
+      // in the background. Never-tried records go first and failed
+      // records back off (selectBackfillTargets), so permanently
+      // failing URLs cannot starve older records. Returns { started }
+      // at once; each finished thumbnail is broadcast as HISTORY_THUMB
+      // so the open view can update the row in place. No request is
+      // made while the setting is off.
       if (settings.historyShowThumbnails === false) return { started: 0 };
       const stored = await chrome.storage.local.get(HISTORY_KEY);
-      const targets = selectBackfillTargets(stored[HISTORY_KEY] || []);
+      const records = (stored[HISTORY_KEY] || [])
+        .map((r) => sanitizeHistoryRecord(r))
+        .filter((r) => r !== null);
+      const thumbMap = await loadThumbMap();
+      for (const r of records) {
+        if (!r.thumb && thumbMap.has(r.id)) r.thumb = thumbMap.get(r.id);
+      }
+      const targets = selectBackfillTargets(
+        pruneRecords(records, settings.historyRetentionDays),
+      );
       for (const target of targets) {
         thumbFetchQueue.enqueue(() => fetchAndStoreThumb(target)).catch(() => {});
       }
@@ -3671,22 +4226,42 @@ async function routeMessage(msg, kind, sender) {
     }
 
     case 'GET_IMAGE_INFO': {
-      // The info page itself becomes the active tab when it loads, so prefer
-      // the source tab id passed in the page URL; fall back to active tab.
+      // The info page itself becomes the active tab when it loads, so use
+      // the source tab id passed in the page URL, and ONLY that tab:
+      // reading a different page's DOM for this image is never right.
+      // When that tab is gone or cannot be scripted (restricted page,
+      // PDF viewer, web store), the details are synthesized from the
+      // image URL alone instead of failing with a scripting error; the
+      // preview and every action on the info page still work (1.4.0).
+      const srcUrl = normalizeUrl(String(msg.srcUrl || ''), String(msg.pageUrl || ''));
+      if (!srcUrl) throw new Error(friendlyError('bad-url'));
       let tab = null;
       const requested = Number(msg.tabId);
       if (Number.isInteger(requested) && requested >= 0) {
         tab = await chrome.tabs.get(requested).catch(() => null);
       }
-      if (!isScannableTab(tab)) tab = await activeTab();
-      if (!isScannableTab(tab)) throw new Error(friendlyError('no-tab'));
-      const info = await runInPage(tab.id, (src) => {
-        const api = window.__imgfetch;
-        if (!api || typeof api.getImageInfo !== 'function') return null;
-        return api.getImageInfo(src);
-      }, [String(msg.srcUrl || '')]);
-      if (!info) throw new Error(friendlyError('not-image'));
-      return { info };
+      let info = null;
+      if (isScannableTab(tab)) {
+        info = await runInPage(tab.id, (src) => {
+          const api = window.__imgfetch;
+          if (!api || typeof api.getImageInfo !== 'function') return null;
+          return api.getImageInfo(src);
+        }, [srcUrl]).catch(() => null);
+      }
+      if (!info) {
+        info = {
+          url: srcUrl,
+          width: 0,
+          height: 0,
+          renderedWidth: 0,
+          renderedHeight: 0,
+          format: getExtensionFromUrl(srcUrl),
+          alt: '',
+          title: '',
+          filename: filenameHintFromUrl(srcUrl) || 'image',
+        };
+      }
+      return { info: { ...info, pageUrl: String(msg.pageUrl || '') } };
     }
 
     case 'RESOLVE_BLOB': {
@@ -3699,6 +4274,18 @@ async function routeMessage(msg, kind, sender) {
       const dataUrl = await resolveBlobUrl(tabId, String(msg.url || ''), { thumb: !full });
       if (!dataUrl) throw new Error(friendlyError('blocked'));
       return { dataUrl };
+    }
+
+    case 'OPEN_ORIGINAL': {
+      const tabId = Number.parseInt(msg.tabId, 10);
+      const opened = await openOriginalImage(
+        String(msg.srcUrl || ''),
+        String(msg.pageUrl || ''),
+        Number.isInteger(tabId) && tabId >= 0 ? tabId : null,
+        { notify: false },
+      );
+      if (!opened) throw new Error(t('info_cannotOpenTab'));
+      return { opened: true };
     }
 
     case 'OPEN_OPTIONS':
@@ -3768,13 +4355,18 @@ async function supportsAvif() {
  * error instead of silence or a crash.
  */
 async function handleScanCommand() {
+  await i18nReady; // t() below must never return a raw message key
   const tab = await activeTab();
-  if (!tab || !Number.isInteger(tab.id) || !isScannableTab(tab)) {
+  if (!tab || !Number.isInteger(tab.id)) {
     notifyScanIssue(t('sw_scanOffLimits'));
     return;
   }
   try {
-    assertSiteAllowed(await getSettings(), tab.url); // H8: paused sites block the shortcut too
+    // H8: paused sites block the shortcut too (http/https only; other
+    // pages are decided by the injection attempt inside scanPage, so
+    // new tab / chrome:// / web store / PDF get the off-limits message
+    // from there and file:// scans when the user allowed file access).
+    if (/^https?:\/\//i.test(tab.url || '')) assertSiteAllowed(await getSettings(), tab.url);
   } catch {
     notifyScanIssue(t('notice_disabledSiteSeePrefs'));
     return;
@@ -3802,13 +4394,14 @@ function notifyScanIssue(message) {
  * values or page content, only image attributes.
  */
 async function handleSelectElement() {
+  await i18nReady;
   const tab = await activeTab();
-  if (!tab || !Number.isInteger(tab.id) || !isScannableTab(tab)) {
+  if (!tab || !Number.isInteger(tab.id)) {
     notifyScanIssue(t('sw_pickOffLimits'));
     return;
   }
   try {
-    assertSiteAllowed(await getSettings(), tab.url); // H8: paused sites block it too
+    if (/^https?:\/\//i.test(tab.url || '')) assertSiteAllowed(await getSettings(), tab.url); // H8
   } catch {
     notifyScanIssue(t('notice_disabledSiteSeePrefs'));
     return;
@@ -3829,8 +4422,11 @@ async function handleSelectElement() {
     });
     picked = (res && res.result) || null;
   } catch (err) {
+    // Cannot script this page (new tab, chrome://, web store, PDF):
+    // say so clearly instead of silently doing nothing (1.4.0).
     console.debug('[imgfetch] select-element failed:', err);
-    picked = null;
+    notifyScanIssue(t('sw_pickOffLimits'));
+    return;
   }
   if (!picked) return; // Esc / cancelled, silent, like the area selector
   let url = null;
@@ -3863,7 +4459,10 @@ chrome.commands.onCommand.addListener(async (command) => {
       await captureElement();
     }
   } catch (err) {
-    broadcast({ type: 'NOTICE', detail: String(err.message || err).slice(0, 200) });
+    // Broadcast alone is invisible when the popup is closed (the usual
+    // case for a keyboard shortcut): shotError also raises a system
+    // notification with the same clear message.
+    shotError(err);
   }
 });
 
@@ -3899,8 +4498,11 @@ function noticeTextFor(code) {
   return null;
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg && msg.type === 'NOTICE' && msg.code) {
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  // L4: only an extension sender may trigger the rebroadcast; a
+  // content script shares sender.id and could otherwise spoof toasts.
+  if (msg && msg.type === 'NOTICE' && msg.code
+    && isTrustedBroadcastSender(sender, chrome.runtime.id, msg.type)) {
     // Re-broadcast resolved text for surfaces that want plain strings.
     i18nReady.then(() => {
       const text = noticeTextFor(msg.code);

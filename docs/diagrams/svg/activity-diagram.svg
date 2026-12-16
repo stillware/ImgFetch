@@ -1,4 +1,14 @@
+<!--
+ImgFetch - smart image downloader
+Copyright (C) 2026 Stillware
+
+This file is part of ImgFetch and is distributed under the GNU General
+Public License v3 or later. See the LICENSE file in the repository root.
+Diagram source: docs/diagrams/mmd/activity-diagram.mmd
+-->
 <svg xmlns="http://www.w3.org/2000/svg" width="1700" height="960" viewBox="0 0 1700 960">
+  <title>ImgFetch activity diagram</title>
+  <desc>ImgFetch activity diagram for ImgFetch 1.4.0. Source: docs/diagrams/mmd/activity-diagram.mmd. Copyright (C) 2026 Stillware.</desc>
 <defs>
 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5d8a"/></marker>
 </defs>

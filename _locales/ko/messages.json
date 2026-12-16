@@ -151,6 +151,18 @@
     "message": "이미지 검색…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "필터",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "이미지 크기",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "방향 및 정렬",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "크기 필터",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "선택 해제",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "없음",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "반전",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "{count}개 선택됨",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "찾은 이미지",
@@ -287,6 +307,10 @@
     "message": "{count}개의 이미지를 모두 보기",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "모두 보기 ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "선택 항목을 ZIP으로 다운로드",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "작거나 중복됨",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "숨겨진 아이콘",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "이 페이지에서 이미지를 찾지 못했습니다.",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "{count}개 UI 요소 숨겨짐",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "{count}개가 더 표시되지 않음",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count}개가 필터에 의해 숨겨짐",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "개인정보 보호",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "후원",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "곧 공개",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "후원 - 곧 공개",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "웹사이트",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "공식 웹사이트의 ImgFetch 가이드, 업데이트 및 지원.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "웹의 ImgFetch",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "공식 웹사이트에는 전체 사용자 가이드, 기능 안내, 각 버전의 릴리스 노트, 자주 묻는 질문에 대한 답변이 있습니다. ImgFetch가 무엇을 할 수 있는지 배우고 새로운 소식을 확인하기에 가장 좋은 곳입니다.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "방문",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "웹사이트 열기",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "새 탭에서 열립니다. 확장 프로그램에서 아무것도 전송되지 않습니다. 단순한 링크입니다.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "웹사이트 열기",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "사용자 가이드",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "스캔, Smart Download, 스크린샷 및 설정에 대한 단계별 도움말.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "가이드 읽기",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "새로운 소식",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "최신 버전의 릴리스 노트와 변경 사항.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "릴리스 노트",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "ImgFetch 설정",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "다섯 가지 빠른 선택, 나머지는 모두 합리적인 기본값이 있습니다. 설정에서 언제든 변경할 수 있습니다.",
+    "message": "네 가지 빠른 선택, 나머지는 모두 합리적인 기본값이 있습니다. 설정에서 언제든 변경할 수 있습니다.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

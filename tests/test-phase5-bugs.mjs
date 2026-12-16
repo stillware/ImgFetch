@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +29,7 @@ import { strict as assert } from 'node:assert';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { normalizeUrl, dataUrlDecodedSize, DATA_URL_DOWNLOAD_MAX_DECODED } from '../core/urls.js';
+import * as urlsModule from '../core/urls.js';
 import { DownloadQueue } from '../core/queue.js';
 import { bulkItemPayload } from '../core/bulk-payload.js';
 
@@ -123,7 +124,12 @@ await test('D1: bulkItemPayload carries customName, caps at 120, drops non-strin
 
 /** Load pages/rename.js in a vm with stub DOM + controllable UI.send. */
 function loadRenamePage() {
-  const src = fs.readFileSync(new URL('../pages/rename.js', import.meta.url), 'utf-8');
+  // L2: rename.js loads core/urls.js by dynamic import in the browser;
+  // a vm script has no dynamic-import callback, so hand it the real
+  // module through the sandbox instead of weakening the page guard.
+  const src = fs.readFileSync(new URL('../pages/rename.js', import.meta.url), 'utf-8')
+    .replace("const urlsReady = import('../core/urls.js').catch(() => null);",
+      'const urlsReady = Promise.resolve(window.__urls);');
   const el = () => ({
     value: '',
     textContent: '',
@@ -152,6 +158,7 @@ function loadRenamePage() {
     location: { search: '?src=https%3A%2F%2Fx.test%2Fa.png&mode=smart&format=as-is&pageUrl=https%3A%2F%2Fx.test%2F&tabId=1' },
   };
   sandbox.window = sandbox;
+  sandbox.window.__urls = urlsModule;
   sandbox.window.ImgFetchUI = {
     applyTheme() {},
     send(type, payload) {
@@ -274,6 +281,7 @@ await test('D3: queue re-enqueues failed items', async () => {
 
 function fakeImg(src, w = 300, h = 200) {
   return {
+    tagName: 'IMG',
     currentSrc: src,
     src,
     naturalWidth: w,
@@ -292,7 +300,8 @@ function fakeDocument(imgs) {
     title: 'dup page',
     baseURI: 'https://example.com/page',
     querySelectorAll: (sel) => {
-      if (sel === 'img') return imgs;
+      // The scanner makes one deep '*' traversal and partitions by tag.
+      if (sel === 'img' || sel === '*') return imgs;
       return [];
     },
     querySelector: () => null,

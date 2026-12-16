@@ -6,7 +6,7 @@ H11) was checked, every fixable finding was fixed, and everything that
 could not be fixed in scope is listed under Accepted residual risk or
 Recommendations instead of hidden.
 
-Applies to: ImgFetch 1.3.0
+Applies to: ImgFetch 1.4.0
 Last verified: 2026-11-29 (first audit, Part H)
 Second pass: 2026-11-24 (Phase 6, fresh eyes; see the section at the end)
 Reviewer method: code reading of every trust boundary, targeted grep
@@ -51,9 +51,11 @@ Verified:
   `chrome.runtime` messages to the extension. No
   `web_accessible_resources` key exists, so no extension page, script
   or asset is exposed to web pages at all.
-* Extension pages CSP is exactly `script-src 'self'; object-src
-  'self'`: no `unsafe-eval`, no `unsafe-inline`, no remote script or
-  style. All code ships inside the package.
+* Extension pages CSP is `script-src 'self'; object-src 'self';
+  base-uri 'self'; form-action 'none'; frame-src 'none'` with
+  scheme-limited `connect-src` and `img-src` (tightened in the
+  deep-security audit): no `unsafe-eval`, no `unsafe-inline`, no
+  remote script or style. All code ships inside the package.
 * `scripts/check-security.mjs` asserts every line above, so a future
   permission or CSP change fails the check instead of slipping in.
 

@@ -2,8 +2,8 @@
 
 Measured capture timings, the budgets that guard them, and the design choices that keep capture and scanning responsive.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 ## How the numbers were measured
 
@@ -114,6 +114,38 @@ The Area and Element crop runs in the service worker instead, in
 See [decision 0006](decisions/0006-lossless-crop-in-worker.md).
 Download concurrency defaults to 3, so bulk downloads apply back pressure
 instead of opening every download at once.
+
+### Package and popup weight (1.4.0 perf pass)
+
+Measured on the 1.4.0 tree before and after the pass (headless Chromium
+harness with a mocked extension API, store staging built by
+`scripts/package.sh`):
+
+- Store zip: 1,342,468 bytes before, 889,108 after (-33.8%). Installed
+  staging tree: 3,965,136 bytes before, 2,558,557 after. The zip no
+  longer ships `icons/icon-512.png` (the manifest's largest icon is
+  128; the 512 stays in the repo for store-listing uploads) or the
+  canonical `shared/assets/hero-g*.svg` art (inlined as symbols in
+  `popup.html`, never loaded at runtime). Locale files ship minified
+  without translator `description` fields, which Chrome ignores at
+  runtime. Shipped icons are losslessly recompressed (pixel-identical).
+- Popup home load fetched 577,200 bytes of resources before and
+  389,118 after: the History modules (`shared/history-ui.js`,
+  `core/history.js` and their transitive helpers) load lazily on first
+  History open instead of on every popup open, and English
+  `messages.json` is fetched once instead of twice (the resolved
+  locale and the English fallback are the same file).
+- Results grid with 364 images: first render builds 60 tiles (661 grid
+  DOM nodes) instead of 120 tiles (1,321 nodes); the sentinel still
+  appends ahead of scrolling and virtualization still bounds the DOM.
+  Tile clicks/keys use one delegated listener pair instead of three
+  listeners per tile, and thumbnails decode asynchronously.
+- The offscreen document closes itself after 30 s idle (no job in
+  flight, no stitch/ZIP state held) instead of waiting for the next
+  job to reap it. The scanner makes one deep DOM traversal per scan
+  instead of seven, skips serializing inline SVG icons and encoding
+  tiny canvases that relevance scoring always drops, and throttles
+  progress messages to one per 100 ms.
 
 ## What is not measured here
 

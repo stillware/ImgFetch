@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,6 +28,8 @@
  * probing, it can never inject an unvalidated download source.
  */
 
+import { normalizeUrl, isPrivateNetworkFetchBlocked } from './urls.js';
+
 const MAX_CANDIDATES = 8;
 const MAX_CANDIDATE_URL_LEN = 8192;
 
@@ -36,19 +38,26 @@ const MAX_CANDIDATE_URL_LEN = 8192;
  * Returns null when nothing usable remains (callers then fall back to
  * in-page re-discovery). Never throws.
  */
-export function sanitizeCandidates(cands) {
+export function sanitizeCandidates(cands, pageUrl) {
   if (!Array.isArray(cands)) return null;
   const out = [];
   const seen = new Set();
   for (const c of cands) {
     if (!c || typeof c !== 'object') continue;
-    const u = typeof c.u === 'string' ? c.u.trim() : '';
+    const raw = typeof c.u === 'string' ? c.u.trim() : '';
+    if (!raw || raw.length > MAX_CANDIDATE_URL_LEN) continue;
+    // M1: candidates used to bypass the private-network guard: only
+    // the clicked srcUrl was checked, so a scan candidate pointing at
+    // 127.0.0.1/a router was probed in-page and could be upgraded to
+    // and downloaded with extension privileges. Every candidate now
+    // passes normalizeUrl (scheme allowlist, no embedded credentials)
+    // and the same private-network rule as a download, with the
+    // same-host page exception. Without a pageUrl there is no
+    // exception, so a private candidate is dropped (fail closed).
+    // data:image/ and page blob: candidates stay page-scoped.
+    const u = normalizeUrl(raw, pageUrl || undefined);
     if (!u || u.length > MAX_CANDIDATE_URL_LEN || seen.has(u)) continue;
-    // Reject only schemes that can never be image sources. http(s) go
-    // through the normal download guards (checkPublicFetch); data:/blob:
-    // are page-scoped and only ever probed in-page. The download engine
-    // re-validates every candidate by actually loading it.
-    if (/^\s*javascript:/i.test(u)) continue;
+    if (isPrivateNetworkFetchBlocked(u, pageUrl || '')) continue;
     const k = typeof c.k === 'string' ? c.k.slice(0, 32) : 'scan';
     const w = Number(c.w);
     seen.add(u);
@@ -92,7 +101,7 @@ export function bulkItemPayload(it, resolved) {
     pageTitle: r.pageTitle || '',
     tabId: typeof r.tabId === 'number' ? r.tabId : null,
     kind: 'bulk',
-    candidates: sanitizeCandidates(it.candidates),
+    candidates: sanitizeCandidates(it.candidates, r.pageUrl || ''),
   };
 }
 
@@ -111,6 +120,6 @@ export function singleItemPayload(msg, resolved) {
     pageTitle: r.pageTitle || '',
     tabId: typeof r.tabId === 'number' ? r.tabId : null,
     kind: 'single',
-    candidates: sanitizeCandidates(msg.candidates),
+    candidates: sanitizeCandidates(msg.candidates, r.pageUrl || ''),
   };
 }

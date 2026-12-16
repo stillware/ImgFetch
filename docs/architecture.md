@@ -2,12 +2,12 @@
 
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
-Applies to: ImgFetch 1.3.0
-Last verified: 2026-12-13
+Applies to: ImgFetch 1.4.0
+Last verified: 2026-12-16
 
 ## Purpose and scope
 
-This document describes the architecture of the ImgFetch extension as shipped in version 1.3.0.
+This document describes the architecture of the ImgFetch extension as shipped in version 1.4.0.
 It covers the runtime components, the message protocol, storage, security boundaries, and performance design.
 It does not cover usage instructions, which live in [the user guide](user-guide.md).
 Permission justifications live in [the permissions document](permissions.md).
@@ -111,7 +111,7 @@ flowchart TB
     WebPage((Web page))
     Browser((Browser))
 
-    subgraph System["ImgFetch 1.3.0"]
+    subgraph System["ImgFetch 1.4.0"]
         direction TB
         subgraph DownloadGroup["Download images"]
             Smart(["Smart Download"])

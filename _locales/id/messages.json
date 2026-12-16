@@ -151,6 +151,18 @@
     "message": "Cari gambar…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filter",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Ukuran gambar",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Orientasi dan urutan",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Filter ukuran",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "Batalkan pilihan",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Tidak ada",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Balik",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "{count} dipilih",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Gambar yang ditemukan",
@@ -287,6 +307,10 @@
     "message": "Lihat semua {count} gambar",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Lihat semua ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Unduh pilihan sebagai ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Kecil atau duplikat",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Ikon tersembunyi",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Tidak ada gambar yang ditemukan di halaman ini.",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "{count} elemen antarmuka disembunyikan",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "{count} lainnya tidak ditampilkan",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} disembunyikan oleh filter",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "Privasi",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponsori",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Segera hadir",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponsori - Segera hadir",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Situs web",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Panduan, pembaruan, dan dukungan ImgFetch di situs web resmi.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch di web",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Situs web resmi memiliki panduan pengguna lengkap, penjelasan fitur, catatan rilis untuk setiap versi, dan jawaban atas pertanyaan umum. Ini tempat terbaik untuk mempelajari kemampuan ImgFetch dan melihat yang baru.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Kunjungi",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Buka situs web",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Terbuka di tab baru. Tidak ada yang dikirim dari ekstensi; ini hanya tautan.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Buka situs web",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Panduan pengguna",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Bantuan langkah demi langkah untuk pemindaian, Smart Download, tangkapan layar, dan pengaturan.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Baca panduan",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Yang baru",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Catatan rilis dan perubahan di versi terbaru.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Catatan rilis",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Pengaturan ImgFetch",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Lima pilihan cepat, sisanya sudah memiliki default yang masuk akal. Anda dapat mengubahnya kapan pun di Pengaturan.",
+    "message": "Empat pilihan cepat, sisanya sudah memiliki default yang masuk akal. Anda dapat mengubahnya kapan pun di Pengaturan.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -192,10 +192,10 @@ console.log('1. isSafeSvgUrl hostile table');
     ['data:image/svg encoded script', 'data:image/svg+xml,' + encodeURIComponent('<svg><script>alert(1)</script></svg>'), false],
     ['data:image/svg base64 script', 'data:image/svg+xml;base64,' + b64('<svg><script>alert(1)</script></svg>'), false],
     ['data:image/svg base64 script, uppercase meta', 'DATA:IMAGE/SVG+XML;BASE64,' + b64('<svg><script>alert(1)</script></svg>'), false],
-    // An onload-only nested payload has no <script> and no javascript: URL.
-    // It is allowed but inert: nested SVGs render scriptless in the image
-    // and paint contexts where these URLs are used.
-    ['data:image/svg base64 onload-only documented', 'data:image/svg+xml;base64,' + b64('<svg onload=alert(1)>'), true],
+    // M3 (deep audit): data:image/svg+xml hrefs are rejected outright.
+    // The old sniff missed onload/foreignObject/animate payloads, so
+    // even a clean nested SVG no longer survives.
+    ['data:image/svg base64 onload-only rejected', 'data:image/svg+xml;base64,' + b64('<svg onload=alert(1)>'), false],
     ['data:image/svg base64 javascript: text', 'data:image/svg+xml;base64,' + b64('x javascript:alert(1)'), false],
     ['data:image/svg base64 with charset', 'data:image/svg+xml;charset=utf-8;base64,' + b64('<script>alert(1)</script>'), false],
     ['blob: rejected', 'blob:https://example.com/uuid-1', false],
@@ -221,13 +221,12 @@ console.log('1. isSafeSvgUrl hostile table');
     ['https with port/query allowed', 'https://example.com:8080/p?a=b#c', true],
     ['external https documented as allowed', 'https://evil.example/track.png', true],
     ['data:image/png base64 allowed', 'data:image/png;base64,iVBORw0KGgo=', true],
-    ['data:image/svg base64 clean allowed', 'data:image/svg+xml;base64,' + b64('<svg><rect width="1"/></svg>'), true],
-    ['data:image/svg raw clean allowed', 'data:image/svg+xml,<svg></svg>', true],
+    ['data:image/svg base64 clean rejected (M3)', 'data:image/svg+xml;base64,' + b64('<svg><rect width="1"/></svg>'), false],
+    ['data:image/svg raw clean rejected (M3)', 'data:image/svg+xml,<svg></svg>', false],
     ['data:image/gif allowed', 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', true],
-    // Double-encoded: the browser decodes percent-encoding once, so the
-    // payload stays literal text, never a tag. Safe to allow.
-    ['double-encoded stays literal', 'data:image/svg+xml,%253Cscript%253Ealert(1)%253C/script%253E', true],
-    ['empty data:image tolerated', 'data:image/', true],
+    // M3: the subtype alone decides, encoding tricks are irrelevant.
+    ['double-encoded data svg rejected (M3)', 'data:image/svg+xml,%253Cscript%253Ealert(1)%253C/script%253E', false],
+    ['empty data:image rejected', 'data:image/', false],
   ];
   for (const [name, input, expected] of cases) {
     let got;
@@ -411,7 +410,7 @@ console.log('3. sanitizeSvgDocument hostile table');
     ['fragment kept', 'use', 'href', '#grad', true],
     ['https kept', 'image', 'href', 'https://example.com/a.png', true],
     ['data:image/png kept', 'image', 'href', 'data:image/png;base64,iVBORw0KGgo=', true],
-    ['data:image/svg clean base64 kept', 'image', 'href', 'data:image/svg+xml;base64,' + b64('<svg/>'), true],
+    ['data:image/svg clean base64 removed (M3)', 'image', 'href', 'data:image/svg+xml;base64,' + b64('<svg/>'), false],
   ];
   for (const [name, tag, attrName, value, keep] of urlCases) {
     t(name, () => {
@@ -1080,7 +1079,8 @@ console.log('8. message validation hostile table');
   t('isValidCaptureId accepts a minted id', () => assert.equal(isValidCaptureId('cap-1700000000000-123456'), true));
   t('isValidCaptureId rejects a short epoch', () => assert.equal(isValidCaptureId('cap-1-2'), false));
   t('isValidCaptureId rejects the group prefix', () => assert.equal(isValidCaptureId('grp-1700000000000-123'), false));
-  t('isValidCaptureId rejects an over-long random part', () => assert.equal(isValidCaptureId('cap-1700000000000-1234567'), false));
+  t('isValidCaptureId accepts a 32-bit crypto suffix (L9)', () => assert.equal(isValidCaptureId('cap-1700000000000-4294967295'), true));
+  t('isValidCaptureId rejects an over-long random part', () => assert.equal(isValidCaptureId('cap-1700000000000-12345678901'), false));
   t('isValidCaptureId rejects non-strings', () => assert.equal(isValidCaptureId(42), false));
   t('isValidCaptureGroupId accepts a minted group id', () => assert.equal(isValidCaptureGroupId('grp-1700000000000-42'), true));
   t('isValidCaptureGroupId rejects the capture prefix', () => assert.equal(isValidCaptureGroupId('cap-1700000000000-42'), false));
@@ -1356,10 +1356,13 @@ console.log('11. round-4 leftovers: redirect re-check, popup sender, dead crop, 
   // site left to forget the check.
   const offSrc = fs.readFileSync(path.join(ROOT, 'offscreen', 'offscreen.js'), 'utf8');
   check('F1: offscreen defines the redirect guard', offSrc.includes('function throwIfRedirectBlocked'));
+  // M2: the single network entry is fetchGuardedRedirects(fetch, ...)
+  // inside fetchBytesCapped (manual redirects, per-hop validation);
+  // there is no bare await fetch( left in the offscreen document.
   const directFetches = (offSrc.match(/await fetch\(/g) || []).length;
-  check('F1: offscreen has exactly one direct fetch call site', directFetches === 1, `${directFetches} sites`);
-  check('F1: the single fetch site is inside fetchBytesCapped',
-    /async function fetchBytesCapped[\s\S]*?await fetch\(/.test(offSrc));
+  check('F1/M2: offscreen has no bare fetch call site', directFetches === 0, `${directFetches} sites`);
+  check('F1/M2: the guarded fetch site is inside fetchBytesCapped',
+    /async function fetchBytesCapped[\s\S]*?fetchGuardedRedirects\(fetch, url/.test(offSrc));
   check('F1: fetchBytesCapped re-checks the final URL',
     /async function fetchBytesCapped[\s\S]*?throwIfRedirectBlocked\(res, pageUrl\)/.test(offSrc));
   const cappedCallers = (offSrc.match(/await fetchBytesCapped\(/g) || []).length;
@@ -1385,7 +1388,7 @@ console.log('11. round-4 leftovers: redirect re-check, popup sender, dead crop, 
   // F4: the popup ignores runtime messages from foreign senders.
   const popupSrc = fs.readFileSync(path.join(ROOT, 'popup', 'popup.js'), 'utf8');
   check('F4: popup message handler receives the sender', /function onRuntimeMessage\(msg, sender\)/.test(popupSrc));
-  check('F4: popup drops foreign senders', popupSrc.includes('sender.id !== chrome.runtime.id'));
+  check('F4/L4: popup drops foreign and content-script broadcast senders', popupSrc.includes('isTrustedBroadcastSender(sender, chrome.runtime.id, msg.type)'));
 
   // F5: the dead offscreen crop handler is gone from shipped code.
   check('F5: offscreen has no CROP_IMAGE handler left', !offSrc.includes('CROP_IMAGE') && !offSrc.includes('cropImage'));
@@ -1572,7 +1575,7 @@ console.log('12. Part H: streaming caps, sniffing, pixel budget, bidi, read sani
       thumb: `data:image/jpeg;base64,${'A'.repeat(100)}`, dlId: 7,
     });
     check('H6: a good record survives read sanitising', good.url === 'https://example.com/photo.jpg' && good.dlId === 7 && typeof good.thumb === 'string');
-    const long = sanitizeHistoryRecord({ filename: 'x'.repeat(500), url: `https://example.com/${'a'.repeat(3000)}` });
+    const long = sanitizeHistoryRecord({ filename: 'x'.repeat(500), url: `https://example.com/${'a'.repeat(5000)}` });
     check('H6: overlong filename and URL are cut on read', long.filename.length <= 180 && long.url === undefined, `${long.filename.length}`);
   }
 
@@ -1610,8 +1613,13 @@ console.log('12. Part H: streaming caps, sniffing, pixel budget, bidi, read sani
   check('H3: in-page copy sends cookies same-origin only',
     workerSrc.includes("sameOrigin ? 'include' : 'omit'"));
   check('H6: GET_HISTORY sanitises records on read', workerSrc.includes('sanitizeHistoryRecord(r)'));
+  // The thumbnail fetch policy lives in core/history.js now
+  // (fetchThumbForRecord); the worker only injects fetch + encoder.
+  const histCoreSrc = fs.readFileSync(path.join(ROOT, 'core', 'history.js'), 'utf8');
   check('H3: thumbnail backfill passes its pageUrl to the guarded fetch',
-    workerSrc.includes('maxBytes: HIST_THUMB_SOURCE_MAX_BYTES, pageUrl'));
+    histCoreSrc.includes('maxBytes: HIST_THUMB_SOURCE_MAX_BYTES,')
+    && histCoreSrc.includes('pageUrl,')
+    && workerSrc.includes('fetchThumbForRecord(record, {'));
   const histUiSrc = fs.readFileSync(path.join(ROOT, 'shared', 'history-ui.js'), 'utf8');
   // Phase 6 (F-P6-4): the Copy pageUrl is now built from a validated
   // host instead of the raw stored pageHost; the old interpolation is gone.
@@ -1621,7 +1629,7 @@ console.log('12. Part H: streaming caps, sniffing, pixel budget, bidi, read sani
   check('H2: popup validates SCAN_PROGRESS counts before use', popupSrc.includes('Number.isInteger(msg.done)'));
   check('H2: popup escapes a record id before querySelector', popupSrc.includes('CSS.escape(String(msg.id))'));
   const optionsSrc = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
-  check('H2: options HISTORY_THUMB listener checks its sender', optionsSrc.includes("sender.id !== chrome.runtime.id"));
+  check('H2/L4: options HISTORY_THUMB listener checks sender kind', optionsSrc.includes('isTrustedBroadcastSender(sender, chrome.runtime.id'));
   check('H2: options escapes a record id before querySelector', optionsSrc.includes('CSS.escape(String(msg.id))'));
   check('H6: options import strips unknown settings before saving', optionsSrc.includes('stripUnknownSettings('));
   check('H6: options import refuses an oversized file before reading it', optionsSrc.includes('SETTINGS_IMPORT_MAX_CHARS'));
@@ -1732,9 +1740,11 @@ console.log('12. Part H: streaming caps, sniffing, pixel budget, bidi, read sani
   check('P6: safeZipName never returns a traversal name', safeZipName(' ..') === 'file' && safeZipName('..') === 'file' && safeZipName('a..') === 'a');
   check('P6: ZIP writer cap constant is 300 MB', ZIP_WRITER_MAX_TOTAL_BYTES === 300_000_000);
   // 13j. Placement: the Phase 6 fixes are wired where they belong.
-  check('P6: worker builds the thumb exception URL from a validated host', workerSrc13.includes('pageUrlFromHost(record.pageHost)'));
+  check('P6: thumb fetch builds the exception URL from a validated host',
+    fs.readFileSync(path.join(ROOT, 'core', 'history.js'), 'utf8')
+      .includes('pageUrlFromHost(record.pageHost)'));
   check('P6: history Copy builds the exception URL from a validated host', histUiSrc13.includes('pageUrlFromHost(r.pageHost)'));
-  check('P6: offscreen rejects content-script senders', offSrc13.includes("startsWith('chrome-extension://')") && offSrc13.includes("error: 'forbidden'"));
+  check('P6/M4: offscreen rejects content-script senders, accepts moz-extension pages', offSrc13.includes("startsWith('moz-extension://')") && offSrc13.includes('chrome-extension://${chrome.runtime.id}/') && offSrc13.includes("error: 'forbidden'"));
   check('P6: offscreen checks the SVG budget before decoding', (offSrc13.match(/assertSvgPixelBudget\(/g) || []).length >= 3);
   check('P6: history thumbnails check the SVG budget before decoding', fs.readFileSync(path.join(ROOT, 'core', 'history.js'), 'utf8').includes("sniffImageMime(bytes) === 'image/svg+xml'"));
   check('P6: ZIP URL extensions are restricted to image types', offSrc13.includes("['gif', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp', 'svg', 'tif', 'tiff', 'ico']"));

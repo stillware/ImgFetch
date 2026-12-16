@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -87,7 +87,11 @@ await test('addRecord drops non-http urls', () => {
   }
   const trimmed = history.addRecord([], { filename: 'a.jpg', url: '  https://example.com/a.jpg  ' });
   assert.equal(trimmed[0].url, 'https://example.com/a.jpg');
-  const long = history.addRecord([], { filename: 'a.jpg', url: `https://example.com/${'a'.repeat(2040)}` });
+  // Signed URLs past 2 KB are kept (dropping them dropped backfill);
+  // the cap is 4 KB.
+  const signed = history.addRecord([], { filename: 'a.jpg', url: `https://example.com/${'a'.repeat(2040)}` });
+  assert.equal(signed[0].url.length, 2060);
+  const long = history.addRecord([], { filename: 'a.jpg', url: `https://example.com/${'a'.repeat(4090)}` });
   assert.equal(long[0].url, undefined);
 });
 
@@ -260,6 +264,164 @@ await test('clear: an emptied list starts fresh with no leftover fields', () => 
   assert.equal(after[0].thumb, undefined);
   assert.equal(after[0].url, undefined);
   assert.equal(after[0].dlId, undefined);
+});
+
+/* ---- simulated old records: backfill, failure backoff, rotation ---- */
+
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+function imageResponse(url) {
+  return {
+    ok: true, url,
+    headers: { get: () => null },
+    async arrayBuffer() { return PNG_BYTES.buffer.slice(0); },
+  };
+}
+const stubMakeThumb = async () => thumbOf(3000);
+
+await test('old record without a thumb and a reachable URL gets backfilled', async () => {
+  const old = history.sanitizeHistoryRecord({
+    id: 'old1', filename: 'yesterday.jpg', format: 'jpg',
+    at: Date.now() - 86_400_000, kind: 'single',
+    url: 'https://images.example.com/yesterday.jpg', pageHost: 'example.com',
+  });
+  assert.equal(old.thumb, undefined);
+  const targets = history.selectBackfillTargets([old]);
+  assert.deepEqual(targets.map((r) => r.id), ['old1']);
+  const calls = [];
+  const { thumb, attempted } = await history.fetchThumbForRecord(old, {
+    fetcher: async (url, init) => { calls.push(init.credentials); return imageResponse(url); },
+    makeThumb: stubMakeThumb,
+    settings: {},
+  });
+  assert.equal(attempted, true);
+  assert.equal(thumb, thumbOf(3000), 'a storable thumbnail comes back');
+  assert.deepEqual(calls, ['omit'], 'one no-credentials request when it just works');
+});
+
+await test('login-walled same-site image (docs.google.com shape) retries with cookies', async () => {
+  const rec = {
+    id: 'doc1', filename: 'doc-image.png', at: Date.now() - 86_400_000,
+    url: 'https://docs.google.com/images/doc-image.png', pageHost: 'docs.google.com',
+  };
+  const calls = [];
+  const { thumb, attempted } = await history.fetchThumbForRecord(rec, {
+    fetcher: async (url, init) => {
+      calls.push(init.credentials);
+      // No cookies: the login wall answers 403, like the real host.
+      if (init.credentials !== 'include') return { ok: false, url, headers: { get: () => null } };
+      return imageResponse(url);
+    },
+    makeThumb: stubMakeThumb,
+    settings: {},
+  });
+  assert.equal(attempted, true);
+  assert.equal(thumb, thumbOf(3000));
+  assert.deepEqual(calls, ['omit', 'include'], 'cookies only on the same-site retry');
+});
+
+await test('cross-site image host never gets a credentialed retry', async () => {
+  const rec = {
+    id: 'x1', filename: 'a.jpg', at: Date.now(),
+    url: 'https://cdn.other-example.net/a.jpg', pageHost: 'example.com',
+  };
+  const calls = [];
+  const { thumb, attempted } = await history.fetchThumbForRecord(rec, {
+    fetcher: async (url, init) => {
+      calls.push(init.credentials);
+      return { ok: false, url, headers: { get: () => null } };
+    },
+    makeThumb: stubMakeThumb,
+    settings: {},
+  });
+  assert.equal(thumb, null);
+  assert.equal(attempted, true);
+  assert.deepEqual(calls, ['omit'], 'exactly one no-credentials attempt');
+  assert.equal(history.thumbCredentialRetryAllowed(rec.url, rec.pageHost), false);
+  assert.equal(history.thumbCredentialRetryAllowed(
+    'https://images.example.com/a.jpg', 'example.com'), true, 'subdomain of the page site');
+  assert.equal(history.thumbCredentialRetryAllowed(
+    'https://example.com/a.jpg', 'www.example.com'), true, 'page on a subdomain');
+  assert.equal(history.thumbCredentialRetryAllowed(
+    'https://docs.google.com/a.png', 'docs.google.com'), true);
+  assert.equal(history.thumbCredentialRetryAllowed(
+    'https://lh3.googleusercontent.com/a.png', 'docs.google.com'), false,
+    'a different registrable domain gets no cookies');
+  assert.equal(history.thumbCredentialRetryAllowed('https://example.com/a.jpg', ''), false);
+  assert.equal(history.thumbCredentialRetryAllowed('https://example.com/a.jpg', 'bad host'), false);
+});
+
+await test('unreachable old record keeps the fallback, no throw, and backs off', async () => {
+  const rec = {
+    id: 'gone1', filename: 'gone.jpg', at: Date.now() - 86_400_000,
+    url: 'https://images.example.com/gone.jpg', pageHost: 'example.com',
+  };
+  const { thumb, attempted } = await history.fetchThumbForRecord(rec, {
+    fetcher: async () => { throw new Error('network down'); },
+    makeThumb: stubMakeThumb,
+    settings: {},
+  });
+  assert.equal(thumb, null, 'no thumbnail, the icon tile stays');
+  assert.equal(attempted, true);
+  // The worker records the failure; selection then skips the record
+  // until the retry delay elapses instead of re-fetching every open.
+  const failed = { ...rec, thumbFailAt: Date.now(), thumbFailCount: 1 };
+  assert.deepEqual(history.selectBackfillTargets([failed]), []);
+  assert.equal(history.thumbBackfillDue(failed, Date.now() + 3_600_000), true, 'due after 1 h');
+  const failedTwice = { ...rec, thumbFailAt: Date.now(), thumbFailCount: 2 };
+  assert.equal(history.thumbBackfillDue(failedTwice, Date.now() + 3_600_000), false, 'second failure waits 2 h');
+  assert.equal(history.thumbBackfillDue(failedTwice, Date.now() + 2 * 3_600_000), true);
+  // Failure fields survive the record sanitisers; junk is dropped.
+  const kept = history.sanitizeHistoryRecord(failed);
+  assert.equal(kept.thumbFailCount, 1);
+  assert.ok(kept.thumbFailAt > 0);
+  const junk = history.sanitizeHistoryRecord({ ...rec, thumbFailAt: 'x', thumbFailCount: 99 });
+  assert.equal(junk.thumbFailAt, undefined);
+});
+
+await test('failing newest records cannot starve older backfill targets', () => {
+  const now = Date.now();
+  const recs = [];
+  for (let i = 0; i < 12; i += 1) {
+    recs.push({
+      id: `fail${i}`, url: `https://example.com/f${i}.jpg`,
+      thumbFailAt: now - 1000, thumbFailCount: 3,
+    });
+  }
+  recs.push({ id: 'yesterday', url: 'https://example.com/y.jpg' });
+  const targets = history.selectBackfillTargets(recs, 12, now);
+  assert.deepEqual(targets.map((r) => r.id), ['yesterday'],
+    'the never-tried older record is reached despite 12 failing newer ones');
+  // An unusable stored thumb (older build, wrong type) is a target again.
+  const stale = { id: 'stale', url: 'https://example.com/s.jpg', thumb: thumbOf(500, 'image/png') };
+  assert.deepEqual(history.selectBackfillTargets([stale]).map((r) => r.id), ['stale']);
+});
+
+await test('settings off or private URL: no request, no failure recorded', async () => {
+  let calls = 0;
+  const fetcher = async () => { calls += 1; throw new Error('must not fetch'); };
+  const rec = { id: 'r', url: 'https://example.com/a.jpg', pageHost: 'example.com' };
+  const off = await history.fetchThumbForRecord(rec, {
+    fetcher, makeThumb: stubMakeThumb, settings: { historyShowThumbnails: false },
+  });
+  assert.deepEqual(off, { thumb: null, attempted: false });
+  const priv = await history.fetchThumbForRecord(
+    { id: 'p', url: 'http://192.168.1.5/a.jpg', pageHost: 'example.com' },
+    { fetcher, makeThumb: stubMakeThumb, settings: {} });
+  assert.deepEqual(priv, { thumb: null, attempted: false });
+  assert.equal(calls, 0);
+});
+
+await test('pruneRecords drops records past the retention period', () => {
+  const now = Date.now();
+  const recs = [
+    { id: 'today', at: now },
+    { id: 'day29', at: now - 29 * 86_400_000 },
+    { id: 'day31', at: now - 31 * 86_400_000 },
+  ];
+  assert.deepEqual(
+    history.pruneRecords(recs, 30, now).map((r) => r.id),
+    ['today', 'day29'],
+  );
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

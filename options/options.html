@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ImgFetch - smart image downloader
-Copyright (C) 2026 ImgFetch Developer
+Copyright (C) 2026 Stillware
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -87,6 +87,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     }
     .side-nav button .icon { color: var(--faint); }
     .side-nav button:hover { background: var(--hover); }
+    /* Sponsor: separate, visible, not yet available. Disabled, so it
+       never navigates; the heart is inline (no heart in the sprite). */
+    .side-nav button.side-sponsor { cursor: default; }
+    .side-nav button.side-sponsor:hover { background: transparent; }
+    .side-nav button.side-sponsor .side-sponsor-heart { color: #db61a2; fill: currentColor; }
+    .side-sponsor-soon {
+      margin-inline-start: auto; white-space: nowrap;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--faint);
+      border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px;
+    }
     .side-nav button:focus-visible { outline: none; box-shadow: var(--focus); }
     .side-nav button[aria-current="true"] {
       background: var(--accent-soft); color: var(--text); font-weight: 500;
@@ -439,9 +450,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <button type="button" data-section="history" aria-current="false"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#history"/></svg><span data-i18n="options_secHistory">Download History</span></button>
     <div class="side-group" data-i18n="options_navApp">App</div>
     <button type="button" data-section="backup" aria-current="false"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#rotate-ccw"/></svg><span data-i18n="options_secBackup">Backup &amp; Reset</span></button>
+    <button type="button" data-section="website" aria-current="false"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#globe"/></svg><span data-i18n="options_secWebsite">Website</span></button>
     <button type="button" data-section="about" aria-current="false"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#info"/></svg><span data-i18n="options_secAbout">About</span></button>
     <button type="button" data-section="privacy" aria-current="false"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#shield-check"/></svg><span data-i18n="options_secPrivacy">Privacy</span></button>
-    <div class="side-foot"><span id="optionsVersion">Version 1.3.0</span><span>GPL v3</span></div>
+    <button type="button" class="side-sponsor" disabled aria-disabled="true" aria-current="false"><svg class="icon side-sponsor-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span data-i18n="options_secSponsor">Sponsor</span><span class="side-sponsor-soon" data-i18n="options_comingSoon">Coming soon</span></button>
+    <div class="side-foot"><span id="optionsVersion">Version 1.4.0</span><span>GPL v3</span></div>
   </nav>
 
   <main class="settings-main">
@@ -464,8 +477,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <option value="folders" data-i18n="options_secFolders">Folders</option>
         <option value="history" data-i18n="options_secHistory">Download History</option>
         <option value="backup" data-i18n="options_secBackup">Backup &amp; Reset</option>
+        <option value="website" data-i18n="options_secWebsite">Website</option>
         <option value="about" data-i18n="options_secAbout">About</option>
         <option value="privacy" data-i18n="options_secPrivacy">Privacy</option>
+        <option value="sponsor" disabled data-i18n="options_sponsorComingSoon">Sponsor - Coming soon</option>
       </select>
     </div>
 
@@ -876,6 +891,48 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       </div>
     </section>
 
+    <!-- 12. Website -->
+    <section class="opt-section pane-anim" id="website" aria-labelledby="website-h" hidden>
+      <h2 class="opt-title" id="website-h" data-i18n="options_secWebsite">Website</h2>
+      <p class="opt-desc" data-i18n="web_sub">Guides, updates and support for ImgFetch, on the official website.</p>
+      <div class="opt-group">
+        <div class="privacy-hero">
+          <div class="privacy-hero-icon"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#globe"/></svg></div>
+          <div>
+            <span class="privacy-hero-title" data-i18n="web_heroTitle">ImgFetch on the web</span>
+            <p class="privacy-hero-sub" data-i18n="web_heroSub">The official website has the full user guide, feature walkthroughs, release notes for every version, and answers to common questions. It is the best place to learn what ImgFetch can do and to see what is new.</p>
+            <p class="privacy-hero-sub">stillware.github.io/ImgFetch</p>
+          </div>
+        </div>
+      </div>
+      <div class="opt-group">
+        <h3 class="opt-group-label" data-i18n="web_visit">Visit</h3>
+        <div class="card opt-card">
+          <div class="opt-row">
+            <div class="opt-row-text">
+              <span class="opt-row-title" data-i18n="web_openTitle">Open the website</span>
+              <span class="opt-row-desc" data-i18n="web_openDesc">Opens in a new tab. Nothing is sent from the extension; it is just a link.</span>
+            </div>
+            <a class="privacy-link" id="websiteLink" href="#" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#external-link"/></svg><span data-i18n="web_openText">Open website</span></a>
+          </div>
+          <div class="opt-row">
+            <div class="opt-row-text">
+              <span class="opt-row-title" data-i18n="web_guideTitle">User guide</span>
+              <span class="opt-row-desc" data-i18n="web_guideDesc">Step-by-step help for scanning, Smart Download, screenshots and settings.</span>
+            </div>
+            <a class="privacy-link" id="websiteGuideLink" href="#" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#external-link"/></svg><span data-i18n="web_guideText">Read guide</span></a>
+          </div>
+          <div class="opt-row">
+            <div class="opt-row-text">
+              <span class="opt-row-title" data-i18n="web_notesTitle">What's new</span>
+              <span class="opt-row-desc" data-i18n="web_notesDesc">Release notes and changes in the latest version.</span>
+            </div>
+            <a class="privacy-link" id="websiteNotesLink" href="#" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../shared/assets/lucide-sprite.svg#external-link"/></svg><span data-i18n="web_notesText">Release notes</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 11. About -->
     <section class="opt-section pane-anim" id="about" aria-labelledby="about-h" hidden>
       <h2 class="opt-title" id="about-h" data-i18n="options_secAbout">About</h2>
@@ -895,7 +952,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <h3 class="opt-group-label" data-i18n="about_licence">Licence</h3>
         <div class="card opt-card">
           <div class="about-block">
-            <p id="aboutLicence">ImgFetch, Copyright (C) 2026 ImgFetch Developer. This program comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it under the conditions of the GNU General Public License v3 or later. <a id="aboutLicenceLink" href="#" target="_blank" rel="noopener noreferrer">View the full licence</a>.</p>
+            <p id="aboutLicence">ImgFetch, Copyright (C) 2026 Stillware. This program comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it under the conditions of the GNU General Public License v3 or later. <a id="aboutLicenceLink" href="#" target="_blank" rel="noopener noreferrer">View the full licence</a>.</p>
           </div>
         </div>
       </div>
@@ -976,6 +1033,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         </div>
       </div>
     </section>
+
   </main>
 </div>
 

@@ -2,7 +2,7 @@
 
 The terms that apply when you use, modify, or redistribute ImgFetch.
 
-Applies to: ImgFetch 1.3.0
+Applies to: ImgFetch 1.4.0
 Last verified: 2026-11-29
 Effective date: 2026-10-13
 
@@ -12,7 +12,7 @@ ImgFetch is free software under the GNU General Public License v3 or later. See 
 
 You may use, study, modify, and redistribute it, including commercially, as long as every distributed copy or modified version keeps the same license, keeps the copyright notices, and makes its source code available.
 
-Copyright (C) 2026 ImgFetch Developer.
+Copyright (C) 2026 Stillware.
 
 ## Provided as is
 

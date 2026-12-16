@@ -163,6 +163,18 @@
     "message": "Szukaj obrazów…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Filtry",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Rozmiar obrazu",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Orientacja i sortowanie",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Filtr rozmiaru",
     "description": "Accessibility label of the size filter chips."
@@ -239,9 +251,29 @@
     "message": "Odznacz wszystko",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Żaden",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Odwróć",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount_one": {
+    "message": "{count} zaznaczony",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_few": {
+    "message": "{count} zaznaczone",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_many": {
+    "message": "{count} zaznaczonych",
+    "description": "Selection row count of selected images."
+  },
+  "popup_selectedCount_other": {
+    "message": "{count} zaznaczone",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Znalezione obrazy",
@@ -323,6 +355,10 @@
     "message": "Pokaż {count} obrazu",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Pokaż wszystkie ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Pobierz zaznaczone jako ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -350,6 +386,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Małe lub zduplikowane",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Ukryte ikony",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Nie znaleziono obrazów na tej stronie.",
@@ -438,6 +478,22 @@
   "results_assetsHidden_other": {
     "message": "ukryto {count} elementy interfejsu",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated_one": {
+    "message": "jeszcze {count} niepokazany",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_few": {
+    "message": "jeszcze {count} niepokazane",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_many": {
+    "message": "jeszcze {count} niepokazanych",
+    "description": "Status line fragment: images found past the scan cap, not shown."
+  },
+  "results_truncated_other": {
+    "message": "jeszcze {count} niepokazane",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters_one": {
     "message": "{count} ukryty przez filtry",
@@ -930,6 +986,74 @@
   "options_secPrivacy": {
     "message": "Prywatność",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Sponsoruj",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Wkrótce",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Sponsoruj - Wkrótce",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Strona internetowa",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Przewodniki, aktualizacje i pomoc dla ImgFetch na oficjalnej stronie.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch w sieci",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Oficjalna strona zawiera pełny przewodnik użytkownika, omówienia funkcji, informacje o każdej wersji i odpowiedzi na częste pytania. To najlepsze miejsce, aby dowiedzieć się, co potrafi ImgFetch, i zobaczyć nowości.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Odwiedź",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Otwórz stronę internetową",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Otwiera się w nowej karcie. Rozszerzenie nic nie wysyła; to tylko link.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Otwórz stronę",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Przewodnik użytkownika",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Pomoc krok po kroku dotycząca skanowania, Smart Download, zrzutów ekranu i ustawień.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Czytaj przewodnik",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Nowości",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Informacje o wydaniu i zmiany w najnowszej wersji.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Informacje o wydaniu",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Ustawienia ImgFetch",
@@ -2016,7 +2140,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Pięć szybkich wyborów, cała reszta ma już sensowne wartości. Możesz je zmienić kiedy chcesz w Ustawieniach.",
+    "message": "Cztery szybkie wybory, cała reszta ma już sensowne wartości. Możesz je zmienić kiedy chcesz w Ustawieniach.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {

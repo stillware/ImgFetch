@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -48,12 +48,14 @@
 import {
   stripImageExtension, sanitizeHistoryThumb, decideOpenFile, copyImageAvailable,
   fetchImageBytes, HIST_THUMB_FETCH_TIMEOUT_MS, HIST_THUMB_SOURCE_MAX_BYTES,
+  thumbBackfillDue,
 } from '../core/history.js';
-import { pageUrlFromHost } from '../core/urls.js';
-import { formatGroup } from '../core/filters.js';
+import { pageUrlFromHost, isPrivateNetworkUrl } from '../core/urls.js';
+import { formatGroup, FORMAT_LABELS } from '../core/filters.js';
 
-/** Chip and thumbnail labels: WebP keeps its mixed case, the rest are caps. */
-export const HISTORY_FORMAT_LABELS = { png: 'PNG', jpg: 'JPG', webp: 'WebP', gif: 'GIF', avif: 'AVIF' };
+/** Chip and thumbnail labels (defined with formatGroup in core/filters.js
+ * so the popup grid does not need this module just for the labels). */
+export const HISTORY_FORMAT_LABELS = FORMAT_LABELS;
 /**
  * History format badge classes per format group. PNG, JPG, GIF and AVIF
  * reuse the existing badge tints (accent, warn, ok, accent); WebP uses a
@@ -318,6 +320,34 @@ export function buildHistoryRow(record, deps) {
     img.height = 40;
     img.addEventListener('error', () => img.remove());
     img.src = thumb;
+    revealThumb(img);
+    tile.append(img);
+  } else if (deps.showThumbnails !== false && typeof r.url === 'string'
+    && /^https?:\/\//i.test(r.url) && !isPrivateNetworkUrl(r.url)
+    && thumbBackfillDue(r)) {
+    // Interim fallback while no stored thumbnail exists yet (an older
+    // record, a failed encode): load the source image directly into
+    // the tile. The worker backfill stores a real thumbnail in
+    // IndexedDB and broadcasts it, replacing this image; after a
+    // recorded backfill failure the retry delay also pauses this
+    // load, so a dead or login-walled URL is not re-downloaded in
+    // full on every history open. No referrer (the extension origin
+    // would only trip hotlink protection) and deliberately no
+    // crossorigin attribute: crossorigin="anonymous" would turn this
+    // into a CORS request and fail on every host without CORS
+    // headers, where a plain <img> load succeeds. A load error
+    // removes the image and the kind icon shows.
+    const img = document.createElement('img');
+    img.className = 'hist-thumb';
+    img.alt = '';
+    img.draggable = false;
+    img.width = 40;
+    img.height = 40;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.remove());
+    img.src = r.url;
     revealThumb(img);
     tile.append(img);
   }

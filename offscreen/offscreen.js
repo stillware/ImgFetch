@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
  */
 import { encodeGif, encodeGifAnimated } from '../core/gif.js';
 import { createZipParts } from '../core/zip.js';
-import { isPrivateNetworkFetchBlocked, isRedirectBlocked, dataUrlDecodedSize, DATA_URL_DOWNLOAD_MAX_DECODED } from '../core/urls.js';
+import { isPrivateNetworkFetchBlocked, isRedirectBlocked, dataUrlDecodedSize, DATA_URL_DOWNLOAD_MAX_DECODED, fetchGuardedRedirects } from '../core/urls.js';
 import { dataUrlToBlob, dataUrlToBytes } from '../core/data-url.js';
 import {
   imageDimensions, sniffImageMime, assertImagePixelBudget,
@@ -81,12 +81,16 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     let res;
     try {
-      res = await fetch(url, {
+      // M2: redirect:'manual' with per-hop Location validation, so a
+      // public URL cannot bounce this privileged fetch onto a private
+      // address before anyone can refuse it. Range headers ride along
+      // on every hop; credentials stay omitted throughout.
+      res = await fetchGuardedRedirects(fetch, url, {
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
         signal: ctl.signal,
         ...(headers ? { headers } : {}),
-      });
+      }, pageUrl || '');
     } catch (err) {
       clearTimeout(timer);
       if (ctl.signal.aborted) throw new Error('timeout');
@@ -267,12 +271,24 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
 
   async function sanitizeSvg(msg) {
     if (!allowedSource(msg.srcUrl, msg.pageUrl)) throw new Error('bad-source');
-    // H3/H7: the old res.text() buffered the whole file before the
-    // 5 MB check was ever reached. The capped fetch enforces it while
-    // streaming instead.
-    const { bytes } = await fetchBytesCapped(msg.srcUrl, {
-      maxBytes: 5_000_000, timeoutMs: 30_000, pageUrl: msg.pageUrl,
-    });
+    // H1: a page-supplied data:image/svg+xml payload (inline <svg>
+    // serialized by the scanner, or a data: image on the page) is
+    // sanitized exactly like a network SVG. It used to skip this path
+    // by scheme, so its script/event handlers were saved verbatim.
+    // Decode locally with the same 5 MB cap; never fetch(dataUrl).
+    let bytes;
+    if (typeof msg.srcUrl === 'string' && msg.srcUrl.startsWith('data:')) {
+      if (!/^data:image\/svg\+xml[;,]/i.test(msg.srcUrl)) throw new Error('not-svg');
+      bytes = dataUrlToBytes(msg.srcUrl);
+      if (!bytes || bytes.length > 5_000_000) throw new Error('too-large');
+    } else {
+      // H3/H7: the old res.text() buffered the whole file before the
+      // 5 MB check was ever reached. The capped fetch enforces it while
+      // streaming instead.
+      ({ bytes } = await fetchBytesCapped(msg.srcUrl, {
+        maxBytes: 5_000_000, timeoutMs: 30_000, pageUrl: msg.pageUrl,
+      }));
+    }
     const text = new TextDecoder().decode(bytes);
     // Strip DOCTYPE / internal entities before parsing: billion-laughs
     // style entity expansion would otherwise hang the parser on hostile
@@ -368,16 +384,23 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
    */
   async function sniffType(msg) {
     if (!allowedSource(msg.srcUrl, msg.pageUrl)) throw new Error('bad-source');
-    // H7: the Range probe is capped at 64 bytes while streaming. The old
+    // H7: the Range probe is capped at 1 KB while streaming (enough
+    // for an XML declaration before an <svg> root). The old
     // path took res.arrayBuffer() after a 200: a server that ignores Range
     // answers 200 with the whole file, which was then held in full.
     let fetched;
     try {
       fetched = await fetchBytesCapped(msg.srcUrl, {
-        maxBytes: 64, timeoutMs: 30_000, pageUrl: msg.pageUrl,
-        headers: { Range: 'bytes=0-31' },
+        maxBytes: 1024, timeoutMs: 30_000, pageUrl: msg.pageUrl,
+        headers: { Range: 'bytes=0-1023' },
       });
-    } catch {
+    } catch (err) {
+      // M2: a redirect to a private address is not a generic sniff
+      // failure. Surface it so the worker can refuse the direct
+      // chrome.downloads that would otherwise follow the same bounce.
+      if (err && String(err.message || err).includes('blocked-redirect')) {
+        throw new Error('blocked-redirect');
+      }
       throw new Error('sniff-failed');
     }
     const buf = fetched.bytes.buffer;
@@ -781,6 +804,21 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
     if (b[0] === 0xff && b[1] === 0xd8) return 'image/jpeg';
     if (str.slice(0, 4) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
+    // H1: SVG is text. Detect it here so a mislabeled SVG (a .png URL
+    // serving SVG bytes) is named .svg and sanitized before saving,
+    // instead of being saved raw under the URL's claimed extension.
+    const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(1024, buf.byteLength)));
+    let s = head.replace(/^\uFEFF/, '').trimStart();
+    if (s.startsWith('<?xml')) {
+      const end = s.indexOf('?>');
+      if (end !== -1) s = s.slice(end + 2).trimStart();
+    }
+    while (s.startsWith('<!--')) {
+      const end = s.indexOf('-->');
+      if (end === -1) break;
+      s = s.slice(end + 3).trimStart();
+    }
+    if (/^<svg[\s>]/i.test(s)) return 'image/svg+xml';
     return '';
   }
 
@@ -1339,6 +1377,29 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     return result;
   }
 
+  // Perf: idle self-close. The bridge only reaps an idle document when
+  // the NEXT job arrives (close + recreate), so between jobs the
+  // document (and its ~140 KB of parsed JS) sat in memory indefinitely.
+  // After 30 s with no job in flight and no cross-message state held
+  // (stitch session, ZIP accumulator chunks), close ourselves; the
+  // bridge recreates the document on the next job. In-process mode
+  // (Firefox background page) must never close its host page.
+  const OFFSCREEN_IDLE_CLOSE_MS = 30_000;
+  let offscreenInflight = 0;
+  let offscreenIdleTimer = null;
+  function armOffscreenIdleClose() {
+    if (globalThis.__imgfetchOffscreenInProcess === true) return;
+    if (offscreenIdleTimer) clearTimeout(offscreenIdleTimer);
+    offscreenIdleTimer = setTimeout(() => {
+      offscreenIdleTimer = null;
+      if (offscreenInflight > 0 || stitchSession || zipAccums.tokenCount() > 0) {
+        armOffscreenIdleClose(); // state held: check again after another idle span
+        return;
+      }
+      try { window.close(); } catch { /* bridge reap remains the fallback */ }
+    }, OFFSCREEN_IDLE_CLOSE_MS);
+  }
+
   function handleOffscreenMessage(msg, sender, sendResponse) {
     if (!msg || msg.target !== 'offscreen' || typeof msg.type !== 'string') return false;
     // M6: the offscreen document only takes orders from our own extension.
@@ -1349,20 +1410,33 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     // Phase 6 (F-P6-11): the sender id check alone also passes content
     // scripts, which run under the extension id too. The offscreen
     // document only takes orders from extension pages and the worker:
-    // a sender with a tab whose URL is not chrome-extension:// is a
+    // a sender with a tab whose URL is not an extension URL is a
     // content script, and it must never drive conversions, clipboard
     // writes or ZIP builds. The worker sends with no tab, extension
     // pages send with an extension URL, so neither is affected.
-    if (sender.tab && !(typeof sender.url === 'string'
-      && sender.url.startsWith('chrome-extension://'))) {
+    // M4: Firefox extension pages use moz-extension:// (host is a
+    // per-install UUID, so identity rests on the sender.id check
+    // above); on Chromium the host must equal the runtime id.
+    const senderUrl = typeof sender.url === 'string' ? sender.url : '';
+    const isExtensionPage = senderUrl.startsWith('moz-extension://')
+      || senderUrl.startsWith(`chrome-extension://${chrome.runtime.id}/`);
+    if (sender.tab && !isExtensionPage) {
       sendResponse({ ok: false, error: 'forbidden' });
       return true;
+    }
+    offscreenInflight += 1;
+    if (offscreenIdleTimer) {
+      clearTimeout(offscreenIdleTimer);
+      offscreenIdleTimer = null;
     }
     (async () => {
       try {
         sendResponse(await dispatchOffscreenMessage(msg));
       } catch (err) {
         sendResponse({ ok: false, error: String((err && err.message) || err).slice(0, 200) });
+      } finally {
+        offscreenInflight -= 1;
+        if (offscreenInflight === 0) armOffscreenIdleClose();
       }
     })();
     return true;
@@ -1380,5 +1454,6 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
     globalThis.__imgfetchOffscreenHandle = dispatchOffscreenMessage;
   } else {
     chrome.runtime.onMessage.addListener(handleOffscreenMessage);
+    armOffscreenIdleClose(); // a document no job ever reaches still reaps
   }
 })();

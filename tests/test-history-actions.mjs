@@ -1,6 +1,6 @@
 /*
  * ImgFetch - smart image downloader
- * Copyright (C) 2026 ImgFetch Developer
+ * Copyright (C) 2026 Stillware
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -512,16 +512,36 @@ await test('B1: thumbnail hidden when showThumbnails is false, shown when true',
   assert.ok(off.querySelector('.hist-tile'), 'the icon tile stays');
 });
 
-await test('B1: updateHistoryRowThumb adds the thumbnail in place', () => {
+await test('B1: updateHistoryRowThumb replaces the interim fallback in place', () => {
   const { d } = deps();
   const row = buildHistoryRow(record({ thumb: undefined }), d);
-  assert.equal(row.querySelector('.hist-thumb'), null);
+  // No stored thumbnail yet: the source image loads directly as an
+  // interim fallback (no referrer, no crossorigin), in both the popup
+  // and the options history because the row builder is shared.
+  const interim = row.querySelector('.hist-thumb');
+  assert.ok(interim, 'interim fallback image shows');
+  assert.equal(interim.src, 'https://example.com/photo.jpg');
+  assert.equal(interim.referrerPolicy, 'no-referrer');
+  assert.equal(interim.crossOrigin, undefined, 'no crossorigin: a CORS request would fail on non-CORS hosts');
   assert.equal(updateHistoryRowThumb(row, thumbOf(2000)), true);
   const img = row.querySelector('.hist-thumb');
   assert.ok(img, 'the tile gains the thumbnail image');
   assert.equal(img.src, thumbOf(2000));
   assert.equal(updateHistoryRowThumb(row, 'not-a-thumb'), false);
   assert.equal(updateHistoryRowThumb(null, thumbOf(2000)), false);
+});
+
+await test('B1: interim fallback pauses for private hosts and recent failures', () => {
+  const { d } = deps();
+  const priv = buildHistoryRow(record({ thumb: undefined, url: 'http://192.168.1.5/photo.jpg' }), d);
+  assert.equal(priv.querySelector('.hist-thumb'), null, 'private-network URL is never loaded');
+  const failed = buildHistoryRow(
+    record({ thumb: undefined, thumbFailAt: Date.now(), thumbFailCount: 1 }), d);
+  assert.equal(failed.querySelector('.hist-thumb'), null,
+    'a just-failed URL is not re-downloaded on every history open');
+  const due = buildHistoryRow(
+    record({ thumb: undefined, thumbFailAt: Date.now() - 2 * 3_600_000, thumbFailCount: 1 }), d);
+  assert.ok(due.querySelector('.hist-thumb'), 'after the retry delay the fallback shows again');
 });
 
 await test('B1: the title tooltip carries the source URL', () => {

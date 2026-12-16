@@ -151,6 +151,18 @@
     "message": "Tìm ảnh…",
     "description": "Placeholder of the results search field."
   },
+  "popup_filters": {
+    "message": "Bộ lọc",
+    "description": "Button that opens the results filters panel."
+  },
+  "popup_imageSizeLabel": {
+    "message": "Kích thước ảnh",
+    "description": "Filters panel heading: image size chips."
+  },
+  "popup_orientSortLabel": {
+    "message": "Hướng và sắp xếp",
+    "description": "Filters panel heading: orientation and sort dropdowns."
+  },
   "popup_sizeFilterAria": {
     "message": "Bộ lọc kích thước",
     "description": "Accessibility label of the size filter chips."
@@ -227,9 +239,17 @@
     "message": "Bỏ chọn",
     "description": "Clear the result selection."
   },
+  "popup_selNoneShort": {
+    "message": "Không có",
+    "description": "Short label in the selection row: clear the selection."
+  },
   "popup_selInvert": {
     "message": "Đảo ngược",
     "description": "Invert the result selection."
+  },
+  "popup_selectedCount": {
+    "message": "Đã chọn {count}",
+    "description": "Selection row count of selected images."
   },
   "popup_gridAria": {
     "message": "Ảnh tìm được",
@@ -287,6 +307,10 @@
     "message": "Xem tất cả {count} hình ảnh",
     "description": "Button that clears all filters to show every found image."
   },
+  "popup_viewAllCount": {
+    "message": "Xem tất cả ({count})",
+    "description": "Short label in the selection row: clear filters and show every found image."
+  },
   "popup_downloadZip": {
     "message": "Tải xuống mục đã chọn dưới dạng ZIP",
     "description": "Button: pack the selection into one zip file."
@@ -314,6 +338,10 @@
   "popup_resultsSmallDupLabel": {
     "message": "Nhỏ hoặc trùng lặp",
     "description": "Summary card label: small or duplicate images."
+  },
+  "popup_resultsIconsHiddenLabel": {
+    "message": "Biểu tượng đã ẩn",
+    "description": "Summary card label: interface icons hidden by the scan."
   },
   "results_noImages": {
     "message": "Không tìm thấy ảnh nào trên trang này.",
@@ -354,6 +382,10 @@
   "results_assetsHidden": {
     "message": "Đã ẩn {count} phần tử giao diện",
     "description": "Status line fragment. Plural."
+  },
+  "results_truncated": {
+    "message": "{count} ảnh nữa không được hiển thị",
+    "description": "Status line fragment: images found past the scan cap, not shown."
   },
   "results_hiddenByFilters": {
     "message": "{count} bị ẩn bởi bộ lọc",
@@ -786,6 +818,74 @@
   "options_secPrivacy": {
     "message": "Quyền riêng tư",
     "description": "Options section: Privacy."
+  },
+  "options_secSponsor": {
+    "message": "Tài trợ",
+    "description": "Options sidebar: Sponsor entry (not yet available, disabled)."
+  },
+  "options_comingSoon": {
+    "message": "Sắp ra mắt",
+    "description": "Options sidebar: Coming soon label next to Sponsor."
+  },
+  "options_sponsorComingSoon": {
+    "message": "Tài trợ - Sắp ra mắt",
+    "description": "Options section picker: disabled Sponsor entry, coming soon."
+  },
+  "options_secWebsite": {
+    "message": "Trang web",
+    "description": "Options section: Website."
+  },
+  "web_sub": {
+    "message": "Hướng dẫn, cập nhật và hỗ trợ ImgFetch trên trang web chính thức.",
+    "description": "Website section subtitle in settings."
+  },
+  "web_heroTitle": {
+    "message": "ImgFetch trên web",
+    "description": "Website section hero heading."
+  },
+  "web_heroSub": {
+    "message": "Trang web chính thức có hướng dẫn sử dụng đầy đủ, giới thiệu tính năng, ghi chú phát hành cho mọi phiên bản và câu trả lời cho các câu hỏi thường gặp. Đây là nơi tốt nhất để tìm hiểu ImgFetch có thể làm gì và xem những gì mới.",
+    "description": "Website section hero description."
+  },
+  "web_visit": {
+    "message": "Truy cập",
+    "description": "Website section visit label."
+  },
+  "web_openTitle": {
+    "message": "Mở trang web",
+    "description": "Website card: open the website, title."
+  },
+  "web_openDesc": {
+    "message": "Mở trong tab mới. Không có gì được gửi từ tiện ích; đây chỉ là một liên kết.",
+    "description": "Website card: open the website, description."
+  },
+  "web_openText": {
+    "message": "Mở trang web",
+    "description": "Website card: open the website, link text."
+  },
+  "web_guideTitle": {
+    "message": "Hướng dẫn sử dụng",
+    "description": "Website card: user guide, title."
+  },
+  "web_guideDesc": {
+    "message": "Trợ giúp từng bước về quét, Smart Download, ảnh chụp màn hình và cài đặt.",
+    "description": "Website card: user guide, description."
+  },
+  "web_guideText": {
+    "message": "Đọc hướng dẫn",
+    "description": "Website card: user guide, link text."
+  },
+  "web_notesTitle": {
+    "message": "Có gì mới",
+    "description": "Website card: release notes, title."
+  },
+  "web_notesDesc": {
+    "message": "Ghi chú phát hành và thay đổi trong phiên bản mới nhất.",
+    "description": "Website card: release notes, description."
+  },
+  "web_notesText": {
+    "message": "Ghi chú phát hành",
+    "description": "Website card: release notes, link text."
   },
   "options_title": {
     "message": "Cài đặt ImgFetch",
@@ -1872,7 +1972,7 @@
     "description": "Welcome page: fourth step heading."
   },
   "welcome_step4Desc": {
-    "message": "Năm lựa chọn nhanh, mọi thứ còn lại đã có giá trị mặc định hợp lý. Bạn có thể thay đổi chúng bất cứ lúc nào trong Cài đặt.",
+    "message": "Bốn lựa chọn nhanh, mọi thứ còn lại đã có giá trị mặc định hợp lý. Bạn có thể thay đổi chúng bất cứ lúc nào trong Cài đặt.",
     "description": "Welcome page: fourth step paragraph."
   },
   "welcome_annotate": {
