@@ -960,3 +960,51 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
   .shot-row .shot-card { flex: none; width: 100%; }
   .shot-row .shot-card[style*="--ar:0."] { max-width: 430px; margin-inline: auto; }
 }
+
+/* v19: responsive header + guide FAQ fixes.
+   - Nav labels and the Install button never wrap to two lines.
+   - Tablet widths get a compact nav instead of a cramped one.
+   - Small phones drop the version pill so brand, GitHub, theme and
+     menu icons never overlap or clip.
+   - Guide FAQ link lists sit inside the answer padding. */
+.brand, .header-actions { flex: none; min-width: 0; }
+.site-nav a, .nav-btn, .header-cta, .brand { white-space: nowrap; }
+.header-cta { flex: none; }
+.faq-a-inner .guide-links { margin: 0; padding: 0 24px 23px; }
+.faq-a-inner p:has(+ .guide-links) { padding-bottom: 10px; }
+.guide-links li { min-width: 0; }
+.guide-links a { overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  .site-header-inner { gap: 14px; padding-inline: 14px; }
+  .site-nav a, .nav-btn { padding-inline: 9px; font-size: 0.9rem; }
+  .header-actions { gap: 4px; }
+  .header-actions .icon-btn { width: 40px; height: 40px; }
+  .header-cta { padding-inline: 15px; font-size: 0.88rem; }
+}
+@media (max-width: 1120px) {
+  .brand-ver { display: none; }
+}
+@media (max-width: 640px) {
+  .brand { gap: 8px; font-size: 1.05rem; }
+  .site-header-inner { gap: 6px; padding-inline: 10px; }
+  .header-actions { gap: 2px; }
+  .header-actions .icon-btn { width: 40px; height: 40px; }
+  .menu-toggle span { left: 11px; right: 11px; }
+  .menu-toggle span:nth-child(1) { top: 14px; }
+  .menu-toggle span:nth-child(2) { top: 19px; }
+  .menu-toggle span:nth-child(3) { top: 24px; }
+  .nav-open .menu-toggle span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .nav-open .menu-toggle span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  .faq-a-inner .guide-links { padding-inline: 20px; }
+  .faq-a-inner p { padding-inline: 20px; }
+  .faq-q { padding-inline: 20px; }
+}
+@media (max-width: 380px) {
+  .brand { font-size: 1rem; gap: 7px; }
+  .brand img { width: 28px; height: 28px; }
+  .header-actions .icon-btn { width: 38px; height: 38px; }
+  .menu-toggle span { left: 10px; right: 10px; }
+  .menu-toggle span:nth-child(1) { top: 13px; }
+  .menu-toggle span:nth-child(2) { top: 18px; }
+  .menu-toggle span:nth-child(3) { top: 23px; }
+}
