@@ -298,7 +298,66 @@
       if (e.key === 'ArrowRight') { show(current + 1); }
     });
     dlg.addEventListener('close', function () { if (opener) { opener.focus(); } });
-    /* Warm the next image so arrows feel instant. */
-    dlg.addEventListener('keyup', function () { var n = new Image(); n.src = shots[(current + 1) % shots.length].getAttribute('href'); });
+    /* Warm the neighbours so arrows and swipes feel instant. */
+    function warm() {
+      [current + 1, current - 1].forEach(function (i) {
+        var n = new Image();
+        n.src = shots[(i + shots.length) % shots.length].getAttribute('href');
+      });
+    }
+    dlg.addEventListener('keyup', warm);
+
+    /* Swipe / drag between screenshots: the image follows the finger (or
+       mouse), then snaps to the next/previous shot past a threshold or
+       settles back. touch-action: pan-y (CSS) leaves vertical scrolling to
+       the browser; a second pointer (pinch) cancels the drag untouched. */
+    lbImg.draggable = false;
+    var drag = null;
+    var suppressClick = false;
+    function settle() {
+      lbImg.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+      lbImg.style.transform = '';
+      lbImg.style.opacity = '';
+      window.setTimeout(function () { lbImg.style.transition = ''; }, 300);
+    }
+    lbImg.addEventListener('pointerdown', function (e) {
+      if (drag) { drag = null; settle(); return; } /* second pointer: pinch, hands off */
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, t: Date.now(), active: false };
+    });
+    lbImg.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      var dx = e.clientX - drag.x;
+      var dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) < 8) { return; }
+        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } /* vertical: not ours */
+        drag.active = true;
+        lbImg.style.transition = 'none';
+        try { lbImg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
+      drag.dx = dx;
+      lbImg.style.transform = 'translateX(' + dx + 'px)';
+      lbImg.style.opacity = String(1 - Math.min(Math.abs(dx) / 900, 0.35));
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      var dx = drag.dx;
+      var wasActive = drag.active;
+      var quick = Date.now() - drag.t < 300 && Math.abs(dx) > 40;
+      drag = null;
+      if (!wasActive) { return; }
+      suppressClick = true;
+      window.setTimeout(function () { suppressClick = false; }, 350);
+      if (Math.abs(dx) > 56 || quick) {
+        show(current + (dx < 0 ? 1 : -1)); /* swipe left: next, like the arrows (wraps) */
+        warm();
+      }
+      settle();
+    }
+    lbImg.addEventListener('pointerup', endDrag);
+    lbImg.addEventListener('pointercancel', endDrag);
+    dlg.addEventListener('click', function (e) {
+      if (suppressClick) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
   }
 })();

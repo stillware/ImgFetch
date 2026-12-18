@@ -412,7 +412,8 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .lightbox:not([open]) { display: none; }
 .lightbox::backdrop { background: rgba(4, 5, 12, 0.9); backdrop-filter: blur(8px); animation: fade-in var(--duration-quick) var(--ease); }
 .lb-frame { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; animation: lb-in var(--duration-fast) var(--ease); }
-.lb-img { max-width: min(1200px, 100%); max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65); background: #11142a; }
+.lb-img { max-width: min(1200px, 100%); max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65); background: #11142a; touch-action: pan-y; user-select: none; -webkit-user-drag: none; cursor: grab; will-change: transform; }
+.lb-img:active { cursor: grabbing; }
 .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1200px, 100%); }
 .lb-caption { margin: 0; font-size: 0.95rem; color: #e4e7f7; line-height: 1.45; }
 .lb-controls { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -723,8 +724,8 @@ html[data-theme="light"] .site-header-inner {
   html[data-theme="light"] .site-header-inner { background: rgba(255, 253, 248, 0.94); }
 }
 /* Mega panel gets the same glass */
-.mega { background: rgba(18, 21, 38, 0.72); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), var(--shadow-lg); }
-html[data-theme="light"] .mega { background: rgba(255, 253, 248, 0.78); border-color: rgba(23,24,43,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg); }
+.mega { background: rgba(16, 19, 34, 0.96); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), var(--shadow-lg); }
+html[data-theme="light"] .mega { background: rgba(255, 253, 248, 0.96); border-color: rgba(23,24,43,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg); }
 
 /* Buttons: ink, not neon purple. Accent stays for links/highlights. */
 .btn-primary { background: #f4f2ec; color: #14152b; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.35); }
@@ -746,14 +747,106 @@ html[data-theme="light"] .btn-primary { background: #17182b; color: #f7f5ef; box
 .footer-meta a, .footer-brand .credit a { color: inherit; text-decoration: none; text-underline-offset: 3px; transition: color var(--duration-quick) var(--ease); }
 .footer-meta a:hover, .footer-brand .credit a:hover { color: var(--accent); text-decoration: underline; }
 
-/* v9.3: anchor landing — heading sits just below the glass header */
+/* v10: anchor landing — first visible content sits 28px below the
+   scrolled glass header (bottom edge 68px desktop / 64px mobile).
+   Landing maths: section top = scroll-padding-top + scroll-margin-top,
+   first content = section top + section top padding. */
 html { scroll-padding-top: 88px; }
-section[id] { scroll-margin-top: -64px; }
-#privacy { scroll-margin-top: -240px; }
-#faq { scroll-margin-top: 0; }
+section[id] { scroll-margin-top: calc(8px - var(--section-y)); }
+#whats-new, #faq { scroll-margin-top: 8px; }
 @media (max-width: 900px) {
   html { scroll-padding-top: 80px; }
-  section[id] { scroll-margin-top: -40px; }
-  #privacy { scroll-margin-top: -176px; }
-  #faq { scroll-margin-top: 0; }
+  section[id] { scroll-margin-top: calc(12px - var(--section-y)); }
+  #whats-new, #faq { scroll-margin-top: 12px; }
+}
+
+/* v10.1: features landing (its head sits 8px higher than other sections) */
+#features { scroll-margin-top: calc(16px - var(--section-y)); }
+@media (max-width: 900px) { #features { scroll-margin-top: calc(20px - var(--section-y)); } }
+
+/* v10.2: theme icon morph — sun/moon stacked, one timing, one ease.
+   Theme itself switches instantly; only the icon crossfades/rotates. */
+.theme-toggle { position: relative; }
+.theme-toggle .i {
+  position: absolute; inset: 0; margin: auto; display: block;
+  transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
+}
+.theme-toggle .icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+.theme-toggle .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+html[data-theme="light"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.6); }
+html[data-theme="light"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+.theme-toggle:active .i { transition-duration: 450ms; }
+html.theme-switching .theme-toggle .i {
+  transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out) !important;
+  animation-duration: 450ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .i, html.theme-switching .theme-toggle .i { transition: none !important; }
+}
+
+/* v10.3: icon morph — old display:none swap must not kill the crossfade */
+.theme-toggle .icon-sun, .theme-toggle .icon-moon,
+html[data-theme="light"] .theme-toggle .icon-sun,
+html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+/* v10.4: mobile menu sheet opaque like desktop panel; clean edges.
+   "See it in action" bar: proper rounded rectangle inside the panel. */
+@media (max-width: 900px) {
+  .site-nav {
+    background: rgba(16, 19, 34, 0.97);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-color: rgba(255,255,255,0.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), var(--shadow-lg);
+  }
+  html[data-theme="light"] .site-nav {
+    background: rgba(255, 253, 248, 0.97);
+    border-color: rgba(23,24,43,0.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg);
+  }
+  .mega { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .site-nav .mega-foot {
+    margin: 12px 6px 6px; padding: 13px 14px;
+    border: 1px solid var(--border); border-radius: 14px;
+    background: var(--accent-soft);
+  }
+}
+
+/* v10.5: mobile sheet fully solid (nested backdrop-filter washed it out) */
+@media (max-width: 900px) {
+  .site-nav { background: #101322; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-theme="light"] .site-nav { background: #fffdf8; }
+}
+
+/* v10.6: one corner-radius system for nav — panel 18px, items 12px */
+.mega { border-radius: 18px; }
+.site-nav .mega-link, .site-nav .mega-foot { border-radius: 12px; }
+@media (max-width: 900px) {
+  .site-nav { border-radius: 18px; }
+  .site-nav a, .nav-btn { border-radius: 12px; }
+  .site-nav .mega-foot { border-radius: 12px; }
+}
+@media (max-width: 900px) { .site-nav { justify-self: stretch; } }
+
+/* v11: lightbox swipe affordance + entrance + crisp hero device.
+   Entrance is pure CSS on first paint: header settles down, hero copy
+   rises in stagger (existing .anim), the device settles from a slight
+   scale/blur, corner marks draw in, facts follow. No loader, content
+   is never held back; reduced-motion turns it all off below. */
+.device { aspect-ratio: 408 / 638; }
+.site-header-inner { animation: header-in 700ms var(--ease-out) both; }
+@keyframes header-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.stage .device { animation: device-in 950ms var(--ease-out) 260ms both; }
+@keyframes device-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.965); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.stage .corner { animation: corner-in 600ms var(--ease-out) 620ms both; }
+@keyframes corner-in { from { opacity: 0; } to { opacity: 1; } }
+.stage-facts li { animation: rise 700ms var(--ease-out) both; }
+.stage-facts li:nth-child(1) { animation-delay: 560ms; }
+.stage-facts li:nth-child(2) { animation-delay: 640ms; }
+.facts-band { animation: fade-in 900ms var(--ease-out) 500ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header-inner, .stage .device, .stage .corner, .stage-facts li, .facts-band { animation: none; }
 }
