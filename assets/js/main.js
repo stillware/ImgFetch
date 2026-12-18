@@ -22,6 +22,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Scroll reveals: add .in-view once, with a short stagger inside each group. */
+  document.documentElement.classList.add('js-ready');
   var revealEls = document.querySelectorAll('.reveal');
   document.querySelectorAll('.reveal-group').forEach(function (group) {
     var kids = group.querySelectorAll(':scope > .reveal');
@@ -55,12 +56,6 @@
       if (progressBar) { progressBar.style.transform = 'scaleX(' + progress + ')'; }
       if (toTop) { toTop.classList.toggle('is-visible', window.scrollY > 700); }
       if (header) { header.classList.toggle('is-scrolled', window.scrollY > 8); }
-      var footer = document.querySelector('.site-footer');
-      if (footer && !reduced) {
-        var r = footer.getBoundingClientRect();
-        var p = Math.min(Math.max((window.innerHeight - r.top) / Math.max(r.height, 1), 0), 1);
-        footer.style.setProperty('--footer-p', p.toFixed(3));
-      }
       ticking = false;
     });
   }
@@ -70,6 +65,7 @@
   if (toTop) {
     toTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      if (window.history && history.replaceState) { history.replaceState(null, '', window.location.pathname + window.location.search); }
     });
   }
 
@@ -131,6 +127,7 @@
   var menuItems = Array.prototype.slice.call(document.querySelectorAll('.has-menu'));
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   function setMenu(item, open) {
+    if (!open) { item._pinned = false; }
     item.classList.toggle('open', open);
     var btn = item.querySelector('.nav-btn');
     if (btn) { btn.setAttribute('aria-expanded', String(open)); }
@@ -143,16 +140,26 @@
     var btn = item.querySelector('.nav-btn');
     var timer = null;
     btn.addEventListener('click', function () {
+      window.clearTimeout(timer);
+      /* Hover-opened menu: first click pins it open instead of closing. */
+      if (item.classList.contains('open') && !item._pinned && fine.matches && window.innerWidth > 900) {
+        item._pinned = true; return;
+      }
       var willOpen = !item.classList.contains('open');
       closeMenus(item);
       setMenu(item, willOpen);
+      item._pinned = willOpen;
+      item._suppressHover = !willOpen; /* deliberate close: hover must not reopen until mouse leaves */
     });
     item.addEventListener('mouseenter', function () {
+      if (item._suppressHover) { return; }
       if (!fine.matches || window.innerWidth <= 900) { return; }
       window.clearTimeout(timer);
       timer = window.setTimeout(function () { closeMenus(item); setMenu(item, true); }, 90);
     });
     item.addEventListener('mouseleave', function () {
+      item._suppressHover = false;
+      if (item._pinned) { return; }
       if (!fine.matches || window.innerWidth <= 900) { return; }
       window.clearTimeout(timer);
       timer = window.setTimeout(function () { setMenu(item, false); }, 180);
@@ -194,7 +201,7 @@
   function syncTheme() {
     var light = root.getAttribute('data-theme') === 'light';
     if (themeToggle) {
-      themeToggle.setAttribute('aria-pressed', String(light));
+      themeToggle.setAttribute('aria-pressed', String(!light)); /* pressed = dark theme on */
       themeToggle.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
     }
     if (themeMeta) { themeMeta.setAttribute('content', light ? '#f7f5ef' : '#080a12'); }
@@ -252,7 +259,15 @@
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy') || '';
       function done(ok) {
-        if (label) { label.textContent = ok ? 'Copied' : 'Press Ctrl+C'; }
+        if (!ok) {
+          var tmp = document.createElement('input');
+          tmp.value = text; tmp.setAttribute('readonly', '');
+          tmp.style.position = 'fixed'; tmp.style.opacity = '0';
+          document.body.appendChild(tmp); tmp.select();
+          try { document.execCommand('copy'); } catch (e) { /* selection stays for Ctrl+C */ }
+          window.setTimeout(function () { tmp.remove(); }, 4000);
+        }
+        if (label) { label.textContent = ok ? 'Copied' : 'Selected, press Ctrl+C'; }
         btn.classList.toggle('is-done', ok);
         window.setTimeout(function () { if (label) { label.textContent = original; } btn.classList.remove('is-done'); }, 1800);
       }

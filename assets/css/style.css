@@ -467,7 +467,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 }
 @media (max-width: 640px) {
   body { font-size: 16.5px; }
-  .wrap, .facts-list { padding-inline: 18px; }
+  .wrap { padding-inline: 18px; }
   .site-header { top: 8px; padding-inline: 8px; }
   .hero { padding-top: calc(var(--header-h) + 44px); }
   .pill { gap: 7px; padding: 7px 13px 7px 11px; font-size: 0.8rem; white-space: nowrap; max-width: 100%; }
@@ -572,7 +572,6 @@ body.menu-open .nav-dim { opacity: 1; visibility: visible; transition: opacity 3
 @keyframes mega-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Hero: editorial serif accent (human, not generated) */
-.h1-accent { font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: -0.015em; color: var(--accent); }
 
 /* Hero device: refined brand glow on the frame edge, slow and quiet */
 @property --glow-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -586,8 +585,6 @@ html[data-theme="light"] .stage-frame::before { opacity: 0.45; }
 @keyframes glow-drift { to { --glow-angle: 360deg; } }
 .device { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(132, 120, 245, 0.35), 0 24px 70px -24px rgba(97, 84, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 html[data-theme="light"] .device { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(97, 84, 233, 0.22), 0 24px 60px -28px rgba(97, 84, 233, 0.4); }
-.stage { animation: stage-float 9s ease-in-out infinite; }
-@keyframes stage-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 /* Smoother, longer reveals with a whisper of blur */
 .js .reveal { transform: translateY(18px); filter: blur(5px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms); }
@@ -833,7 +830,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
    rises in stagger (existing .anim), the device settles from a slight
    scale/blur, corner marks draw in, facts follow. No loader, content
    is never held back; reduced-motion turns it all off below. */
-.device { aspect-ratio: 408 / 638; }
+.device { aspect-ratio: 431 / 642; }
 .site-header-inner { animation: header-in 700ms var(--ease-out) both; }
 @keyframes header-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 .stage .device { animation: device-in 950ms var(--ease-out) 260ms both; }
@@ -850,3 +847,38 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .site-header-inner, .stage .device, .stage .corner, .stage-facts li, .facts-band { animation: none; }
 }
+
+/* v12: audit round — spacing diet, trust strip, feature anchors,
+   reveal fallback, browser-aware CTA, chips as labels. */
+/* B1 moderate spacing diet (~25% less dead band, breathing room kept).
+   Anchor maths in v10 uses --section-y, so landing stays exact. */
+:root { --section-y: clamp(58px, 7vw, 96px); }
+.hero { padding-bottom: clamp(44px, 5.5vw, 72px); }
+.section-head { margin-bottom: clamp(28px, 3.5vw, 44px); }
+.site-footer { padding-top: 48px; }
+.footer-meta { margin-top: 40px; }
+@media (max-width: 640px) { :root { --section-y: 44px; } }
+/* A6/C2: no blur in reveals; fallback if main.js fails */
+.js .reveal { filter: none; transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out); transition-delay: calc(var(--i, 0) * 40ms); }
+.reveal-fallback:not(.js-ready) .reveal { opacity: 1; transform: none; }
+/* A2: per-feature anchors + arrival highlight */
+.bento .card[id] { scroll-margin-top: calc(var(--header-h) + 40px); }
+.bento .card:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* A7: trust strip */
+.trust-strip { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin-top: 22px; padding: 0; font-size: 0.88rem; color: var(--muted); }
+.trust-strip li { display: inline-flex; align-items: center; gap: 7px; }
+.trust-strip li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+.trust-strip a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+/* A5/F1: browser-detected primary CTA (Chrome visitors: Chrome first) */
+html.is-chrome .buttons .cta-chrome { order: -1; background: #f4f2ec; color: #14152b; border-color: transparent; }
+html.is-chrome .buttons .cta-edge { background: transparent; color: var(--text); border-color: var(--border-strong); box-shadow: none; }
+html[data-theme="light"].is-chrome .buttons .cta-chrome { background: #17182b; color: #f7f5ef; }
+html[data-theme="light"].is-chrome .buttons .cta-edge { color: var(--text); }
+.cta-panel .buttons .cta-chrome { order: 0; }
+html.is-chrome .cta-panel .buttons .cta-chrome { order: -1; background: #f4f2ec; color: #14152b; }
+html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: var(--panel-dark-text); border-color: rgba(172,180,225,0.4); }
+/* A9: chips read as labels, not buttons */
+.chips li { background: transparent; border-color: var(--border); color: var(--muted); font-weight: 550; cursor: default; }
+
+/* v12 hero: frame matches asset exactly, no crop */
+.device img { object-fit: contain; }

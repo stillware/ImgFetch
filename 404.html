@@ -24,7 +24,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 <meta name="description" content="This page does not exist. Go back to the ImgFetch landing page.">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" type="image/png" href="/ImgFetch/assets/img/icon-128.png">
+<link rel="icon" type="image/png" href="assets/img/icon-128.png">
 <script>
 (function () {
   try {
@@ -41,12 +41,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     --border: rgba(172, 180, 225, 0.24);
     --text: #f2f3fa;
     --muted: #aeb4cf;
-    --accent-strong: #6154e9;
-    --accent-strong-hover: #5245d6;
+    --accent-strong: #f4f2ec;
+    --accent-strong-hover: #ffffff;
+    --on-accent: #14152b;
     --glow: rgba(97, 84, 233, 0.28);
     color-scheme: dark;
   }
   html[data-theme="light"] {
+    --accent-strong: #17182b;
+    --accent-strong-hover: #23243e;
+    --on-accent: #f7f5ef;
     --bg: #f7f5ef;
     --card: #fffdf8;
     --border: rgba(38, 36, 64, 0.18);
@@ -62,7 +66,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 0 0 1px var(--border), 0 24px 48px -20px rgba(0,0,0,0.45); }
   h1 { font-size: 2.2rem; letter-spacing: -0.03em; margin: 20px 0 12px; line-height: 1.15; }
   p { color: var(--muted); margin: 0 0 24px; }
-  a.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 26px; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--accent-strong); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: background-color 150ms, transform 150ms; }
+  a.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 26px; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--accent-strong); color: var(--on-accent, #14152b); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: background-color 150ms, transform 150ms; }
   a.btn:hover { background: var(--accent-strong-hover); transform: translateY(-1px); }
   a.btn:active { transform: scale(0.98); }
   a.link { color: var(--muted); text-underline-offset: 3px; }
@@ -73,11 +77,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 </head>
 <body>
 <main>
-  <img src="/ImgFetch/assets/img/icon-128.png" alt="ImgFetch logo" width="72" height="72">
+  <img src="assets/img/icon-128.png" alt="ImgFetch logo" width="72" height="72">
   <h1>Page not found</h1>
   <p>The page you asked for does not exist. It may have moved, or the link may be wrong.</p>
-  <p><a class="btn" href="https://stillware.github.io/ImgFetch/">Back to ImgFetch</a></p>
-  <p><a class="link" href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">ImgFetch on GitHub</a></p>
+  <p><a class="btn" href="./">Back to ImgFetch</a></p>
+  <p><a class="link" href="./#install">Install ImgFetch</a> · <a class="link" href="./#features">Features</a> · <a class="link" href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">ImgFetch on GitHub</a></p>
 </main>
 </body>
 </html>
