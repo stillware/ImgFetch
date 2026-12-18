@@ -30,12 +30,12 @@
 <a href="https://github.com/stillware/ImgFetch/issues">Issues</a>
 </p>
 
-Applies to: ImgFetch 1.4.0
-Last verified: 2026-12-16
+Applies to: ImgFetch 1.5.0
+Last verified: 2026-12-18
 
-**Version 1.4.0** (2026-12-16) is the current release, on [GitHub Releases][Releases] and Microsoft Edge Add-ons. Earlier versions are under [Release history](#release-history).
+**Version 1.5.0** (2026-12-18) is the current release, on [GitHub Releases][Releases]. The Microsoft Edge Add-ons update follows Microsoft review, so the live Edge listing may still serve 1.4.0 until it is approved. Earlier versions are under [Release history](#release-history).
 
-![The redesigned ImgFetch 1.4.0 scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.4.0)
+![The ImgFetch 1.5.0 scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.5.0)
 
 ## Contents
 
@@ -59,10 +59,10 @@ Last verified: 2026-12-16
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.4.0 is live.                                                                                                     |
+| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.4.0 is live; the 1.5.0 update follows Microsoft review.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
-| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.4.0, ZIP download for Chrome                                                                                                |
+| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.5.0, ZIP download for Chrome                                                                                                |
 
 ### Install in Chrome
 
@@ -79,7 +79,7 @@ Chrome may show a developer mode notice for extensions installed this way, and i
 ### Install in Edge
 
 You can install the official extension directly from the Microsoft Edge Add-ons store.
-*Note: The current live listing serves version **1.4.0**.*
+*Note: The current live listing serves version **1.4.0**; version **1.5.0** arrives there after Microsoft review.*
 
 ### For developers
 
@@ -107,7 +107,8 @@ It never upscales an image and never claims quality it has not verified.
 
 ### History and queue
 
-- Download history keeps what you saved, with thumbnails, stored only on your device. Clear history removes it.
+- Download history keeps what you saved, with thumbnails, stored only on your device. Clear history removes it. If a downloaded file was moved or deleted, History Open and Show in folder say so clearly.
+- Reopening the popup restores the view you last chose, so going Home and closing the popup reopens on Home instead of forcing the scan results.
 - Downloads run through a queue, up to 3 at a time, with automatic retry while attempts are left.
 
 ### Privacy
@@ -122,7 +123,7 @@ It never upscales an image and never claims quality it has not verified.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/readme/scan-select-download.png?v=1.4.0" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="400">Download selected images, one by one or as a ZIP.</td>
+<td width="50%"><img src="assets/readme/scan-select-download.png?v=1.5.0" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="400">Download selected images, one by one or as a ZIP.</td>
 <td width="50%"><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" width="400">Choose the format and quality for every save.</td>
 </tr>
 <tr>
@@ -135,7 +136,7 @@ It never upscales an image and never claims quality it has not verified.
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" width="400">21 locales covering 19 languages.</td>
-<td width="50%"><img src="assets/readme/rtl-arabic.png?v=1.4.0" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
+<td width="50%"><img src="assets/readme/rtl-arabic.png?v=1.5.0" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" width="400">No accounts. No tracking. No remote code.</td>
@@ -365,7 +366,8 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.4.0, 2026-12-16:** current release. Redesigned scan results popup with a sticky toolbar and filters, a sticky action bar, more room for the results grid and a visible download count; history thumbnails fixed; clearer shortcut messages on restricted pages; more reliable Open Original; better filtering of small and interface images; a polished scan animation; a Website section in Settings; and a Sponsor entry marked Coming soon.
+- **1.5.0, 2026-12-18:** current release. A premium clean polish across the whole extension (popup home and results, Settings, editor, capture, parts, view, welcome, info and rename pages, and the on-page overlay) with consistent buttons, icons, radii, shadows and theme colours, no purple glow, and calm surface stat cards in the scan results; layouts and behaviour unchanged. Reopening the popup restores the view you last chose, and History Open and Show in folder now report clearly when a downloaded file was moved or deleted.
+- **1.4.0, 2026-12-16:** Redesigned scan results popup with a sticky toolbar and filters, a sticky action bar, more room for the results grid and a visible download count; history thumbnails fixed; clearer shortcut messages on restricted pages; more reliable Open Original; better filtering of small and interface images; a polished scan animation; a Website section in Settings; and a Sponsor entry marked Coming soon.
 - **1.3.0, 2026-12-13:** one flat right-click menu with Save Image As as the only submenu, a new Original format entry, clearer menu labels, and site preferences moved into Settings.
 - **1.2.1, 2026-12-04:** popup scan summary, full page capture and conversion fixes.
 - **1.2.0, 2026-11-29:** complete UI redesign.
@@ -388,7 +390,7 @@ The only network requests are the ones needed to fetch images you chose to save.
 
 **3. Why is the Chrome Web Store listing coming soon?**
 
-The Chrome Web Store listing is not live yet; until it is, install 1.4.0 from GitHub Releases as described under [Install](#install).
+The Chrome Web Store listing is not live yet; until it is, install 1.5.0 from GitHub Releases as described under [Install](#install).
 
 **4. Why is AVIF sometimes unavailable?**
 
