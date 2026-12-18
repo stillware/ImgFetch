@@ -208,11 +208,13 @@
         try { localStorage.setItem('imgfetch-theme', next); } catch (e) { /* ignore */ }
         syncTheme();
       }
-      /* Cross-fade only on fine-pointer devices: on touch screens the browser
-         chrome resizes during the transition and the old/new snapshots of the
-         sticky header land a few pixels apart, doubling the header text. */
-      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (document.startViewTransition && !reduced && finePointer) { document.startViewTransition(apply); } else { apply(); }
+      /* Instant switch on every device: cross-fades washed the page grey and
+         element colour transitions made buttons flash black/white mid-switch.
+         Kill all transitions for one frame, apply, then restore. */
+      root.classList.add('theme-switching');
+      apply();
+      void root.offsetHeight;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('theme-switching'); }); });
     });
   }
 
@@ -224,6 +226,22 @@
         card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
         card.style.setProperty('--my', (e.clientY - r.top) + 'px');
       }, { passive: true });
+    });
+  }
+
+  /* Hero stage: gentle parallax toward the pointer (fine pointers only). */
+  var stage = document.querySelector('.stage');
+  if (stage && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
+    var hero = document.querySelector('.hero');
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      var dx = (e.clientX - r.left) / r.width - 0.5;
+      var dy = (e.clientY - r.top) / r.height - 0.5;
+      stage.style.setProperty('--px', (dx * 10).toFixed(1) + 'px');
+      stage.style.setProperty('--py', (dy * 8).toFixed(1) + 'px');
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () {
+      stage.style.setProperty('--px', '0px'); stage.style.setProperty('--py', '0px');
     });
   }
 
