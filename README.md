@@ -208,114 +208,99 @@ ImgFetch runs entirely on your device. The popup, the options page and the page 
 **How it works:** you scan a page or right-click an image, the service worker validates the request and asks the page scanner for the best source that actually loads, and the browser saves the file. Screenshots are captured the same way and stored on your device until you edit, save, or copy them.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
-%% ImgFetch architecture overview
-%% Hand maintained. Keep in step with docs/architecture.md.
-flowchart TD
+%%{init: {"flowchart": {"curve":"basis","nodeSpacing":24,"rankSpacing":56,"padding":14}, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+flowchart LR
+    user(["<b>User</b>"])
 
-    subgraph discovery["Find and choose"]
-        direction TB
-        scanner["Image scanner<br/>content/scanner.js"]
-        picker["Area and element picker<br/>content/overlay.js"]
-        popup["Popup<br/>popup/popup.js"]
+    subgraph g_ui["Interface"]
+        popup["<b>Popup</b><br/>popup.js"]
+        options["<b>Options</b><br/>options.js"]
     end
 
-    subgraph worker["Background worker"]
-        direction TB
-        service["Service worker<br/>background/service-worker.js"]
-        queue["Download queue<br/>core/queue.js"]
-        history["History records<br/>core/history.js"]
-        settings["Settings<br/>core/settings.js"]
+    subgraph g_page["Inside the web page"]
+        scanner["<b>Page scanner</b><br/>scanner.js"]
+        overlay["<b>Area and Element picker</b><br/>overlay.js"]
     end
 
-    subgraph shots["Screenshots"]
-        direction TB
-        planner["Full page planner<br/>core/fullpage-capture.js"]
-        store_rules["Capture storage rules<br/>core/capture-storage.js"]
-        database[("Capture store<br/>background/idb.js")]
-        parts["Parts overview<br/>pages/parts.js"]
-        editor["Screenshot editor<br/>pages/annotate.js"]
-        capture_page["Capture preview<br/>pages/capture.js"]
-        capture_access["Capture reader<br/>shared/capture-io.js"]
-        copy_shot["Copy to clipboard<br/>shared/copy-shot.js"]
+    subgraph g_shots["Screenshot pages"]
+        capture["<b>Capture page</b><br/>capture.js"]
+        parts["<b>Parts overview</b><br/>parts.js"]
+        annotate["<b>Editor</b><br/>annotate.js"]
+        captureio["<b>Capture access</b><br/>capture-io.js"]
+        copyshot["<b>Copy screenshot</b><br/>copy-shot.js"]
     end
 
-    subgraph logic["Pure logic and heavy work"]
-        direction TB
-        guard["Message guard<br/>core/validation.js"]
-        url_rules["URL rules<br/>core/urls.js"]
-        naming["File naming<br/>core/filenames.js"]
-        offscreen["Convert and pack<br/>offscreen/offscreen.js"]
-        zipper["ZIP builder<br/>core/zip.js"]
+    sw{{"<b>Service worker</b><br/>service-worker.js<br/>validates every message,<br/>routes all work"}}
+
+    subgraph g_core["Core logic (pure, no chrome.* calls)"]
+        rules["<b>Rules and safety</b><br/>validation.js, urls.js,<br/>filenames.js"]
+        state["<b>Queue, settings, history</b><br/>queue.js, settings.js,<br/>history.js"]
+        plan["<b>Capture planning</b><br/>fullpage-capture.js,<br/>capture-storage.js"]
     end
 
-    person(("You"))
-    webpage["Web page"]
-    downloads["Browser downloads"]
+    subgraph g_off["Offscreen document"]
+        offscreen["<b>Heavy work</b><br/>format conversion, SVG,<br/>ZIP (zip.js), stitching,<br/>clipboard<br/>offscreen.js"]
+    end
 
-    person e_scan@-->|"scan a page"| webpage
-    webpage -->|"image candidates"| scanner
-    scanner -->|"ranked results"| popup
-    person -->|"pick an area"| picker
-    person -->|"choose and save"| popup
-    popup e_msg@-.->|"checked messages"| service
-    service -->|"verify sender and payload"| guard
-    service -->|"apply URL rules"| url_rules
-    service -->|"build safe names"| naming
-    service -->|"queue the work"| queue
-    service -->|"read preferences"| settings
-    service -->|"record finished saves"| history
-    service e_save@-->|"save files"| downloads
-    service -.->|"convert formats"| offscreen
-    offscreen -.->|"pack a ZIP"| zipper
-    person e_shot@-->|"take a screenshot"| service
-    service -->|"plan the capture"| planner
-    planner -.->|"size and prune"| store_rules
-    service -.->|"keep captures on device"| database
-    database -->|"capture records"| parts
-    parts -->|"read a part"| capture_access
-    parts -->|"edit a part"| editor
-    capture_page -->|"read the capture"| capture_access
-    editor -->|"read the capture"| capture_access
-    editor -->|"copy the result"| copy_shot
-    copy_shot -.->|"image on clipboard"| person
+    subgraph g_browser["Browser services"]
+        downloads["<b>Downloads API</b><br/>saves files"]
+        storage[("<b>Browser storage</b><br/>settings, history")]
+        idb[("<b>IndexedDB</b><br/>captures, idb.js")]
+    end
 
-    click scanner "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
-    click picker "https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"
-    click popup "https://github.com/stillware/ImgFetch/blob/main/popup/popup.js"
-    click service "https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"
-    click queue "https://github.com/stillware/ImgFetch/blob/main/core/queue.js"
-    click history "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
-    click settings "https://github.com/stillware/ImgFetch/blob/main/core/settings.js"
-    click planner "https://github.com/stillware/ImgFetch/blob/main/core/fullpage-capture.js"
-    click store_rules "https://github.com/stillware/ImgFetch/blob/main/core/capture-storage.js"
-    click database "https://github.com/stillware/ImgFetch/blob/main/background/idb.js"
-    click parts "https://github.com/stillware/ImgFetch/blob/main/pages/parts.js"
-    click editor "https://github.com/stillware/ImgFetch/blob/main/pages/annotate.js"
-    click capture_page "https://github.com/stillware/ImgFetch/blob/main/pages/capture.js"
-    click capture_access "https://github.com/stillware/ImgFetch/blob/main/shared/capture-io.js"
-    click copy_shot "https://github.com/stillware/ImgFetch/blob/main/shared/copy-shot.js"
-    click guard "https://github.com/stillware/ImgFetch/blob/main/core/validation.js"
-    click url_rules "https://github.com/stillware/ImgFetch/blob/main/core/urls.js"
-    click naming "https://github.com/stillware/ImgFetch/blob/main/core/filenames.js"
-    click offscreen "https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"
-    click zipper "https://github.com/stillware/ImgFetch/blob/main/core/zip.js"
+    user -->|"scans"| popup
+    user -->|"settings"| options
+    user -->|"browses"| scanner
+    user -->|"captures"| capture
 
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    class scanner,picker,popup entry
-    class service,queue,history,settings brain
-    class planner,store_rules,database,parts,editor,capture_page,capture_access,copy_shot shot
-    class guard,url_rules,naming,offscreen,zipper pure
-    class person,webpage,downloads outside
+    popup -->|"messages"| sw
+    options -->|"messages"| sw
+    scanner <-->|"sources"| sw
+    overlay -->|"area"| sw
+    scanner --- overlay
+    parts -->|"save"| sw
 
-    e_scan@{ animation: fast }
-    e_msg@{ animation: fast }
-    e_save@{ animation: fast }
-    e_shot@{ animation: fast }
+    sw -->|"validates"| rules
+    sw -->|"tracks"| state
+    sw -->|"plans"| plan
+    sw -->|"convert, ZIP"| offscreen
+    sw -->|"downloads"| downloads
+    sw -->|"persists"| storage
+    sw -->|"captures"| idb
+
+    capture -->|"reads"| captureio
+    parts -->|"reads"| captureio
+    annotate -->|"reads"| captureio
+    captureio -.->|"loads"| idb
+    parts -->|"editor"| annotate
+    annotate -->|"Copy"| copyshot
+
+    classDef actor fill:#eef0ff,stroke:#5b50e6,stroke-width:2px,color:#171a2e
+    classDef ui fill:#e0e7ff,stroke:#5457f3,stroke-width:1.5px,color:#171a2e
+    classDef page fill:#dbeafe,stroke:#3d6cf9,stroke-width:1.5px,color:#171a2e
+    classDef brain fill:#ddd6fe,stroke:#6d28d9,stroke-width:3px,color:#171a2e
+    classDef pure fill:#f3e8ff,stroke:#a855f7,stroke-width:1.5px,color:#171a2e
+    classDef work fill:#cffafe,stroke:#0891b2,stroke-width:1.5px,color:#171a2e
+    classDef shot fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#171a2e
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#171a2e
+
+    class user actor
+    class popup,options ui
+    class scanner,overlay page
+    class sw brain
+    class rules,state,plan pure
+    class offscreen work
+    class capture,parts,annotate,captureio,copyshot shot
+    class downloads,storage,idb store
+
+    style g_ui fill:none,stroke:#5457f3,stroke-width:1.5px,stroke-dasharray:6 4
+    style g_page fill:none,stroke:#3d6cf9,stroke-width:1.5px,stroke-dasharray:6 4
+    style g_core fill:none,stroke:#a855f7,stroke-width:1.5px,stroke-dasharray:6 4
+    style g_off fill:none,stroke:#0891b2,stroke-width:1.5px,stroke-dasharray:6 4
+    style g_shots fill:none,stroke:#16a34a,stroke-width:1.5px,stroke-dasharray:6 4
+    style g_browser fill:none,stroke:#d97706,stroke-width:1.5px,stroke-dasharray:6 4
+
+    linkStyle default stroke:#6c63ff,stroke-width:1.5px
 ```
 
 Solid arrows are messages and calls. Dotted arrows are direct reads.
