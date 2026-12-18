@@ -286,7 +286,7 @@
     var lbCount = dlg.querySelector('.lb-count');
     var current = 0;
     var opener = null;
-    function show(i) {
+    function show(i, dir) {
       current = (i + shots.length) % shots.length;
       var a = shots[current];
       var img = a.querySelector('img');
@@ -295,6 +295,13 @@
       var cap = a.parentNode.querySelector('figcaption');
       lbCap.textContent = cap ? cap.textContent : '';
       lbCount.textContent = (current + 1) + ' / ' + shots.length;
+      if (dir && !reduced && lbImg.animate) {
+        lbImg.animate([
+          { opacity: 0, transform: 'translateX(' + (dir * 34) + 'px) scale(0.985)' },
+          { opacity: 1, transform: 'translateX(0) scale(1)' }
+        ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        lbCap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease' });
+      }
     }
     shots.forEach(function (a, i) {
       a.addEventListener('click', function (e) {
@@ -304,13 +311,13 @@
         dlg.showModal();
       });
     });
-    dlg.querySelector('.lb-prev').addEventListener('click', function () { show(current - 1); });
-    dlg.querySelector('.lb-next').addEventListener('click', function () { show(current + 1); });
+    dlg.querySelector('.lb-prev').addEventListener('click', function () { show(current - 1, -1); });
+    dlg.querySelector('.lb-next').addEventListener('click', function () { show(current + 1, 1); });
     dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('lb-frame')) { dlg.close(); } });
     dlg.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { show(current - 1); }
-      if (e.key === 'ArrowRight') { show(current + 1); }
+      if (e.key === 'ArrowLeft') { show(current - 1, -1); }
+      if (e.key === 'ArrowRight') { show(current + 1, 1); }
     });
     dlg.addEventListener('close', function () { if (opener) { opener.focus(); } });
     /* Warm the neighbours so arrows and swipes feel instant. */
@@ -364,7 +371,7 @@
       suppressClick = true;
       window.setTimeout(function () { suppressClick = false; }, 350);
       if (Math.abs(dx) > 56 || quick) {
-        show(current + (dx < 0 ? 1 : -1)); /* swipe left: next, like the arrows (wraps) */
+        show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); /* swipe left: next, like the arrows (wraps) */
         warm();
       }
       settle();
@@ -375,15 +382,29 @@
       if (suppressClick) { e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
-})();
 
-/* Demo video: play only while visible; poster only for reduced motion. */
-(function () {
-  var v = document.querySelector('.demo-video');
-  if (!v) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); return; }
-  if (!('IntersectionObserver' in window)) return;
-  new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { v.play().catch(function () {}); } else { v.pause(); } });
-  }, { threshold: 0.25 }).observe(v);
+  /* Gallery tilt: subtle, fine-pointer only, rAF-throttled, reduced-motion off. */
+  if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.shots .shot, .guide-shot .shot').forEach(function (el) {
+      var raf = 0;
+      el.addEventListener('pointermove', function (e) {
+        if (raf) { return; }
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          var r = el.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          el.classList.add('tilting');
+          el.style.setProperty('--ry', (px * 4.4).toFixed(2) + 'deg');
+          el.style.setProperty('--rx', (-py * 4.4).toFixed(2) + 'deg');
+        });
+      });
+      el.addEventListener('pointerleave', function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        el.classList.remove('tilting');
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
 })();
