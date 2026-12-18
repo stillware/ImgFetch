@@ -893,3 +893,20 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
 .device-dots span:nth-child(1) { background: #ff5f57; }
 .device-dots span:nth-child(2) { background: #febc2e; }
 .device-dots span:nth-child(3) { background: #28c840; }
+
+/* v13: SEO guide pages */
+.breadcrumb { margin-bottom: 28px; font-size: 0.9rem; color: var(--muted); }
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.breadcrumb li + li::before { content: "/"; margin-right: 8px; color: var(--border-strong); }
+.breadcrumb a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+.guide-hero { padding-bottom: clamp(44px, 5.5vw, 72px); }
+.guide-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 72px); align-items: center; }
+.guide-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.2rem); letter-spacing: -0.04em; line-height: 1.04; margin-bottom: 22px; }
+.guide-shot { margin: 0; }
+.guide-shot figcaption { margin-top: 14px; color: var(--muted); font-size: 0.93rem; line-height: 1.55; }
+.guide-steps, .guide-points { padding-block: var(--section-y); }
+.guide-step-list { max-width: 52em; font-size: 1.02rem; }
+.guide-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.guide-cards .card p a, .guide-links a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+.guide-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+@media (max-width: 1024px) { .guide-grid { grid-template-columns: 1fr; } .guide-cards { grid-template-columns: 1fr; } }

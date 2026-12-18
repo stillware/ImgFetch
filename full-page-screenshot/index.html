@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<!--
+ImgFetch - smart image downloader
+Copyright (C) 2026 Stillware
+GNU General Public License v3 or later. See https://www.gnu.org/licenses/
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Page Screenshot Extension for Chrome and Edge | ImgFetch</title>
+<meta name="description" content="Capture a full page screenshot in Chrome or Edge with ImgFetch, a free extension. Visible, Area, Element and Full page modes, a built-in editor, no accounts and no tracking.">
+<meta name="author" content="Muhammad Umar">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080a12" id="theme-color">
+<link rel="canonical" href="https://stillware.github.io/ImgFetch/full-page-screenshot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ImgFetch">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Full Page Screenshot Extension for Chrome and Edge | ImgFetch">
+<meta property="og:description" content="Capture a full page screenshot in Chrome or Edge with ImgFetch, a free extension. Visible, Area, Element and Full page modes, a built-in editor, no accounts and no tracking.">
+<meta property="og:url" content="https://stillware.github.io/ImgFetch/full-page-screenshot/">
+<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.jpg?v=13.0">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="ImgFetch logo and the words Save images in the best available quality">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Full Page Screenshot Extension for Chrome and Edge | ImgFetch">
+<meta name="twitter:description" content="Capture a full page screenshot in Chrome or Edge with ImgFetch, a free extension. Visible, Area, Element and Full page modes, a built-in editor, no accounts and no tracking.">
+<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/social-preview-1280x640.jpg?v=13.0">
+<link rel="icon" type="image/png" href="../assets/img/icon-128.png">
+<link rel="apple-touch-icon" href="../assets/img/icon-512.png">
+<script>
+(function () {
+  var theme = 'dark';
+  try {
+    var saved = localStorage.getItem('imgfetch-theme');
+    theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  } catch (e) {}
+  document.documentElement.setAttribute('data-theme', theme);
+  var meta = document.getElementById('theme-color');
+  if (meta) { meta.setAttribute('content', theme === 'light' ? '#f7f5ef' : '#080a12'); }
+  document.documentElement.classList.add('js');
+  var ua = navigator.userAgent;
+  document.documentElement.classList.add(/Edg\//.test(ua) ? 'is-edge' : /Chrome\//.test(ua) ? 'is-chrome' : 'is-other');
+  setTimeout(function () { document.documentElement.classList.add('reveal-fallback'); }, 1200);
+})();
+</script>
+<link rel="stylesheet" href="../assets/css/style.css?v=13.0">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ImgFetch",
+      "item": "https://stillware.github.io/ImgFetch/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Full page screenshot",
+      "item": "https://stillware.github.io/ImgFetch/full-page-screenshot/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I take a full page screenshot in Chrome?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Install ImgFetch, open the page, click the toolbar button and choose the Full page capture mode. ImgFetch scrolls and captures the whole page at full resolution."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the page is very long?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Very long pages are split into balanced parts, and the Parts overview lets you review each part before saving."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I annotate the screenshot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The built-in editor has pen, arrow, rectangle, circle, text and pixelate tools, and cropping is non-destructive."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the screenshot tool free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. ImgFetch is free and open source, with no accounts and no tracking. Edge installs from Edge Add-ons; Chrome installs from the GitHub release ZIP until its Web Store listing opens."
+      }
+    }
+  ]
+}
+</script>
+<script src="../assets/js/main.js?v=13.0" defer></script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-bulk" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  </defs>
+</svg>
+<div class="nav-dim" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
+<a class="skip-link" href="../#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="../" aria-label="ImgFetch, back to top"><img src="../assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span><span class="brand-ver">v1.4.0</span></a>
+    <nav class="site-nav" id="site-nav" aria-label="Sections">
+      <ul>
+        <li class="has-menu">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-features">Features<svg class="i nav-chev" aria-hidden="true"><use href="../#i-chevron-down"/></svg></button>
+          <div class="mega" id="menu-features">
+            <div class="mega-cols">
+              <div>
+                <p class="mega-head">Save images</p>
+                <a class="mega-link" href="../#feature-smart-download"><svg class="i" aria-hidden="true"><use href="../#i-search"/></svg><span><strong>Smart Download</strong><small>Best real source, verified before saving</small></span></a>
+                <a class="mega-link" href="../#feature-save-as"><svg class="i" aria-hidden="true"><use href="../#i-download"/></svg><span><strong>Save image as</strong><small>7 formats, quality per format</small></span></a>
+                <a class="mega-link" href="../#feature-download-all"><svg class="i" aria-hidden="true"><use href="../#i-bulk"/></svg><span><strong>Download all images</strong><small>Scan, filter, select, save as ZIP</small></span></a>
+              </div>
+              <div>
+                <p class="mega-head">Capture and review</p>
+                <a class="mega-link" href="../#feature-screenshots"><svg class="i" aria-hidden="true"><use href="../#i-camera"/></svg><span><strong>Full page screenshot capture</strong><small>Visible, Area, Element, Full page</small></span></a>
+                <a class="mega-link" href="../#feature-editor"><svg class="i" aria-hidden="true"><use href="../#i-pen"/></svg><span><strong>Screenshot editor</strong><small>Annotate and crop, non-destructively</small></span></a>
+                <a class="mega-link" href="../#privacy"><svg class="i" aria-hidden="true"><use href="../#i-shield"/></svg><span><strong>Private by design</strong><small>No accounts, no tracking, on-device</small></span></a>
+              </div>
+            </div>
+            <a class="mega-foot" href="../#screenshots">See it in action<svg class="i" aria-hidden="true"><use href="../#i-arrow-right"/></svg></a>
+          </div>
+        </li>
+        <li><a href="../#whats-new">What's new</a></li>
+        <li><a href="../#screenshots">Screenshots</a></li>
+        <li><a href="../#install">Install</a></li>
+        <li class="has-menu">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-resources">Resources<svg class="i nav-chev" aria-hidden="true"><use href="../#i-chevron-down"/></svg></button>
+          <div class="mega mega-narrow" id="menu-resources">
+            <div class="mega-cols mega-cols-1">
+              <div>
+                <p class="mega-head">On this page</p>
+                <a class="mega-link" href="../#privacy"><svg class="i" aria-hidden="true"><use href="../#i-shield"/></svg><span><strong>Privacy</strong><small>What ImgFetch stores, and never does</small></span></a>
+                <a class="mega-link" href="../#faq"><svg class="i" aria-hidden="true"><use href="../#i-globe"/></svg><span><strong>FAQ</strong><small>Price, browsers, formats, updates</small></span></a>
+              </div>
+              <div>
+                <p class="mega-head">Project</p>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="../#i-github"/></svg><span><strong>GitHub</strong><small>Source code, GPL v3 or later</small></span></a>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="../#i-history"/></svg><span><strong>Releases</strong><small>Every version and its notes</small></span></a>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch/issues/new" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="../#i-pen"/></svg><span><strong>Report an issue</strong><small>Bugs and feature requests, GitHub account needed</small></span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-btn gh-link" href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener" aria-label="ImgFetch on GitHub"><svg class="i" aria-hidden="true"><use href="../#i-github"/></svg></a>
+      <button class="icon-btn theme-toggle" type="button" aria-pressed="false" aria-label="Switch to light theme"><svg class="i icon-sun" aria-hidden="true"><use href="../#i-sun"/></svg><svg class="i icon-moon" aria-hidden="true"><use href="../#i-moon"/></svg></button>
+      <a class="btn btn-primary btn-sm header-cta" href="../#install">Install options</a>
+      <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main-content">
+  <section class="hero guide-hero" aria-labelledby="guide-title">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../">ImgFetch</a></li><li aria-current="page">Full page screenshot</li></ol></nav>
+      <div class="guide-grid">
+        <div class="hero-copy">
+          <h1 id="guide-title" class="anim" style="--d:0ms">Take a full page screenshot in Chrome or Edge</h1>
+          <p class="tagline anim" style="--d:70ms">ImgFetch captures the whole page, not just what fits on screen. Very long pages are captured at full resolution as a scrolling screenshot and split into balanced parts you can review before saving.</p>
+          <div class="buttons anim" style="--d:140ms">
+            <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a>
+            <a class="btn btn-secondary btn-lg cta-chrome" href="../#install">Chrome install steps</a>
+          </div>
+          <p class="store-note anim" style="--d:210ms">Version 1.4.0 is live on Edge Add-ons. The Chrome Web Store listing is coming soon; until then Chrome installs from the <a href="https://github.com/stillware/ImgFetch/releases/download/v1.4.0/imgfetch-1.4.0.zip">GitHub release ZIP</a>.</p>
+          <ul class="trust-strip anim" style="--d:260ms"><li>Free and open source</li><li>No accounts, no tracking</li><li>Chrome 116+ and Edge</li></ul>
+        </div>
+        <figure class="guide-shot anim" style="--d:160ms">
+          <a class="shot" href="../assets/img/screenshot-modes.png?v=13.0"><img src="../assets/img/screenshot-modes.webp?v=13.0" alt="ImgFetch screenshot modes in the popup: Visible, Area, Element and Full page" width="1280" height="800" fetchpriority="high" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <figcaption>Four capture modes in ImgFetch: Visible, Area, Element and Full page.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-steps" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="how-title" class="reveal">How it works</h2><p class="section-intro reveal">Four steps, all on your device. Nothing is uploaded anywhere.</p></div>
+      <ol class="steps guide-step-list reveal"><li><strong>Open the page.</strong> Go to the page you want to capture and click the ImgFetch toolbar button.</li><li><strong>Choose Full page.</strong> Pick the Full page capture mode. ImgFetch scrolls the page and captures it at full resolution.</li><li><strong>Review the parts.</strong> A very long page is split into balanced parts. The Parts overview lets you review every part before saving.</li><li><strong>Annotate and save.</strong> Open the capture in the screenshot editor to add arrows, text or pixelation, crop non-destructively, then save.</li></ol>
+    </div>
+  </section>
+
+  <section class="guide-points" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="why-title" class="reveal">Why ImgFetch</h2><p class="section-intro reveal">Part of the <a href="../#features">ImgFetch feature set</a>, free and open source under GPL v3 or later.</p></div>
+      <div class="guide-cards reveal-group"><article class="card reveal"><h3>Four capture modes</h3><p>Visible for what is on screen, Area for a region you drag, Element for one part of the page, and Full page for everything. Keyboard shortcuts work too, with a clear message on pages where the browser blocks capture.</p></article><article class="card reveal"><h3>Built-in editor</h3><p>Pen, arrow, rectangle, circle, text and pixelate tools, plus a non-destructive Crop: the original capture and your annotations are never modified.</p></article><article class="card reveal"><h3>Private by design</h3><p>Captures are stored locally in your browser for up to 1 hour. No accounts, no uploads, no tracking.</p></article></div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <div class="section-head"><h2 id="faq-title" class="reveal">Frequently asked questions</h2><p class="section-intro reveal">Short answers. More on the <a href="../#faq">homepage FAQ</a>.</p></div>
+      <div class="faq-list reveal"><div class="faq-col"><div class="faq-item open"><h3><button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a1" id="faq-q1"><span>How do I take a full page screenshot in Chrome?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3><div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>Install ImgFetch, open the page, click the toolbar button and choose the Full page capture mode. ImgFetch scrolls and captures the whole page at full resolution.</p></div></div></div><div class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>What if the page is very long?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3><div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-inner"><p>Very long pages are split into balanced parts, and the Parts overview lets you review each part before saving.</p></div></div></div><div class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>Can I annotate the screenshot?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3><div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-inner"><p>Yes. The built-in editor has pen, arrow, rectangle, circle, text and pixelate tools, and cropping is non-destructive.</p></div></div></div><div class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>Is the screenshot tool free?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3><div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>Yes. ImgFetch is free and open source, with no accounts and no tracking. Edge installs from Edge Add-ons; Chrome installs from the GitHub release ZIP until its Web Store listing opens.</p></div></div></div></div>
+      <div class="faq-col"><div class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-more" id="faq-qmore"><span>What else can ImgFetch do?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3><div class="faq-a" id="faq-more" role="region" aria-labelledby="faq-qmore"><div class="faq-a-inner"><p>See the other guides:</p><ul class="guide-links"><li><a href="../bulk-image-downloader/">Bulk image downloader</a></li><li><a href="../save-image-as/">Save image as</a></li><li><a href="../right-click-image-download/">Right-click image download</a></li></ul></div></div></div></div></div>
+    </div>
+  </section>
+
+  <section class="cta-final" aria-labelledby="cta-title">
+    <div class="wrap"><div class="cta-panel reveal">
+      <h2 id="cta-title">Get ImgFetch for Chrome and Edge</h2>
+      <p>Free and open source. No accounts, no tracking.</p>
+      <div class="buttons">
+        <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a>
+        <a class="btn btn-secondary btn-lg cta-chrome" href="https://github.com/stillware/ImgFetch/releases/download/v1.4.0/imgfetch-1.4.0.zip">Download for Chrome (.zip)</a>
+      </div>
+    </div></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="../" aria-label="ImgFetch, back to top"><img src="../assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span></a>
+      <p><strong>ImgFetch</strong> is free software under the GNU General Public License v3 or later.</p>
+      <p class="credit">Built by <a href="https://github.com/umr-x" target="_blank" rel="noopener">Muhammad Umar</a>, a project by <a href="https://github.com/stillware" target="_blank" rel="noopener">Stillware</a>.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../#features">Features</a></li>
+        <li><a href="../#whats-new">What's new</a></li>
+        <li><a href="../#screenshots">Screenshots</a></li>
+        <li><a href="../#install">Install</a></li>
+        <li><a href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Edge Add-ons listing</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">Releases</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/issues/new" target="_blank" rel="noopener">Report an issue</a></li>
+        <li><a href="../#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="../#privacy">Privacy</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/TERMS.md" target="_blank" rel="noopener">Terms</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-meta">
+    <p>© 2026 <a href="https://github.com/stillware" target="_blank" rel="noopener">Stillware</a>. Last updated 18 December 2026. Typeset in Inter (SIL Open Font License 1.1).</p>
+  </div>
+  <div class="wrap footer-wordmark" aria-hidden="true"><span>ImgFetch</span></div>
+</footer>
+
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
+  <div class="lb-frame">
+    <img class="lb-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <div class="lb-bar">
+      <p class="lb-caption" aria-live="polite"></p>
+      <div class="lb-controls">
+        <span class="lb-count" aria-hidden="true"></span>
+        <button class="icon-btn lb-prev" type="button" aria-label="Previous screenshot"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+        <button class="icon-btn lb-next" type="button" aria-label="Next screenshot"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="icon-btn lb-close" type="button" aria-label="Close viewer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
