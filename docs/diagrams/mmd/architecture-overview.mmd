@@ -1,0 +1,107 @@
+%% ImgFetch architecture overview
+%% Hand maintained. Keep in step with docs/architecture.md.
+flowchart TD
+
+    subgraph discovery["Find and choose"]
+        direction TB
+        scanner["Image scanner<br/>content/scanner.js"]
+        picker["Area and element picker<br/>content/overlay.js"]
+        popup["Popup<br/>popup/popup.js"]
+    end
+
+    subgraph worker["Background worker"]
+        direction TB
+        service["Service worker<br/>background/service-worker.js"]
+        queue["Download queue<br/>core/queue.js"]
+        history["History records<br/>core/history.js"]
+        settings["Settings<br/>core/settings.js"]
+    end
+
+    subgraph shots["Screenshots"]
+        direction TB
+        planner["Full page planner<br/>core/fullpage-capture.js"]
+        store_rules["Capture storage rules<br/>core/capture-storage.js"]
+        database[("Capture store<br/>background/idb.js")]
+        parts["Parts overview<br/>pages/parts.js"]
+        editor["Screenshot editor<br/>pages/annotate.js"]
+        capture_page["Capture preview<br/>pages/capture.js"]
+        capture_access["Capture reader<br/>shared/capture-io.js"]
+        copy_shot["Copy to clipboard<br/>shared/copy-shot.js"]
+    end
+
+    subgraph logic["Pure logic and heavy work"]
+        direction TB
+        guard["Message guard<br/>core/validation.js"]
+        url_rules["URL rules<br/>core/urls.js"]
+        naming["File naming<br/>core/filenames.js"]
+        offscreen["Convert and pack<br/>offscreen/offscreen.js"]
+        zipper["ZIP builder<br/>core/zip.js"]
+    end
+
+    person(("You"))
+    webpage["Web page"]
+    downloads["Browser downloads"]
+
+    person e_scan@-->|"scan a page"| webpage
+    webpage -->|"image candidates"| scanner
+    scanner -->|"ranked results"| popup
+    person -->|"pick an area"| picker
+    person -->|"choose and save"| popup
+    popup e_msg@-.->|"checked messages"| service
+    service -->|"verify sender and payload"| guard
+    service -->|"apply URL rules"| url_rules
+    service -->|"build safe names"| naming
+    service -->|"queue the work"| queue
+    service -->|"read preferences"| settings
+    service -->|"record finished saves"| history
+    service e_save@-->|"save files"| downloads
+    service -.->|"convert formats"| offscreen
+    offscreen -.->|"pack a ZIP"| zipper
+    person e_shot@-->|"take a screenshot"| service
+    service -->|"plan the capture"| planner
+    planner -.->|"size and prune"| store_rules
+    service -.->|"keep captures on device"| database
+    database -->|"capture records"| parts
+    parts -->|"read a part"| capture_access
+    parts -->|"edit a part"| editor
+    capture_page -->|"read the capture"| capture_access
+    editor -->|"read the capture"| capture_access
+    editor -->|"copy the result"| copy_shot
+    copy_shot -.->|"image on clipboard"| person
+
+    click scanner "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
+    click picker "https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"
+    click popup "https://github.com/stillware/ImgFetch/blob/main/popup/popup.js"
+    click service "https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"
+    click queue "https://github.com/stillware/ImgFetch/blob/main/core/queue.js"
+    click history "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
+    click settings "https://github.com/stillware/ImgFetch/blob/main/core/settings.js"
+    click planner "https://github.com/stillware/ImgFetch/blob/main/core/fullpage-capture.js"
+    click store_rules "https://github.com/stillware/ImgFetch/blob/main/core/capture-storage.js"
+    click database "https://github.com/stillware/ImgFetch/blob/main/background/idb.js"
+    click parts "https://github.com/stillware/ImgFetch/blob/main/pages/parts.js"
+    click editor "https://github.com/stillware/ImgFetch/blob/main/pages/annotate.js"
+    click capture_page "https://github.com/stillware/ImgFetch/blob/main/pages/capture.js"
+    click capture_access "https://github.com/stillware/ImgFetch/blob/main/shared/capture-io.js"
+    click copy_shot "https://github.com/stillware/ImgFetch/blob/main/shared/copy-shot.js"
+    click guard "https://github.com/stillware/ImgFetch/blob/main/core/validation.js"
+    click url_rules "https://github.com/stillware/ImgFetch/blob/main/core/urls.js"
+    click naming "https://github.com/stillware/ImgFetch/blob/main/core/filenames.js"
+    click offscreen "https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"
+    click zipper "https://github.com/stillware/ImgFetch/blob/main/core/zip.js"
+
+    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
+    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
+    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
+    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
+    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
+    class scanner,picker,popup entry
+    class service,queue,history,settings brain
+    class planner,store_rules,database,parts,editor,capture_page,capture_access,copy_shot shot
+    class guard,url_rules,naming,offscreen,zipper pure
+    class person,webpage,downloads outside
+
+    e_scan@{ animation: fast }
+    e_msg@{ animation: fast }
+    e_save@{ animation: fast }
+    e_shot@{ animation: fast }

@@ -325,7 +325,7 @@ Screenshots follow the same pattern. The picker returns the area or element you 
 3. **Fail closed.** Unknown message types, unknown senders and malformed payloads are denied, never guessed at.
 4. **No remote code and no build step.** The extension ships plain JavaScript, HTML and CSS.
 
-For the full component list, message protocol and sequence diagrams, see [docs/architecture.md](docs/architecture.md).
+For the full component list, message protocol and sequence diagrams, see [docs/architecture.md](docs/architecture.md), including the [architecture overview diagram](docs/architecture.md#architecture-overview) with clickable source links (source: [architecture-overview.mmd](docs/diagrams/mmd/architecture-overview.mmd)).
 
 ## Documentation
 
