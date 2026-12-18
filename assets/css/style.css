@@ -721,8 +721,10 @@ html[data-theme="light"] .site-header-inner {
   html[data-theme="light"] .site-header-inner { background: rgba(255, 253, 248, 0.94); }
 }
 /* Mega panel gets the same glass */
-.mega { background: rgba(16, 19, 34, 0.96); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), var(--shadow-lg); }
-html[data-theme="light"] .mega { background: rgba(255, 253, 248, 0.96); border-color: rgba(23,24,43,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg); }
+/* v12.2: mega panel FULLY opaque solid (no rgba, no backdrop blur) —
+   page heading/buttons must never show through in dark mode */
+.mega { background: #101322; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), var(--shadow-lg); }
+html[data-theme="light"] .mega { background: #fffdf8; border-color: rgba(23,24,43,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg); }
 
 /* Buttons: ink, not neon purple. Accent stays for links/highlights. */
 .btn-primary { background: #f4f2ec; color: #14152b; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.35); }
@@ -882,3 +884,12 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
 
 /* v12 hero: frame matches asset exactly, no crop */
 .device img { object-fit: contain; }
+
+/* v12.1: window dots are a CSS overlay (crisp at every size, no glow);
+   baked-in blurry dots removed from hero-device.webp */
+.device { container-type: inline-size; }
+.device-dots { position: absolute; z-index: 3; left: 5.4%; top: 2.05%; display: flex; gap: 1.9cqw; pointer-events: none; }
+.device-dots span { width: 3.3cqw; aspect-ratio: 1; border-radius: 50%; }
+.device-dots span:nth-child(1) { background: #ff5f57; }
+.device-dots span:nth-child(2) { background: #febc2e; }
+.device-dots span:nth-child(3) { background: #28c840; }
