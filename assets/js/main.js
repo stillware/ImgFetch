@@ -376,3 +376,14 @@
     }, true);
   }
 })();
+
+/* Demo video: play only while visible; poster only for reduced motion. */
+(function () {
+  var v = document.querySelector('.demo-video');
+  if (!v) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); return; }
+  if (!('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { v.play().catch(function () {}); } else { v.pause(); } });
+  }, { threshold: 0.25 }).observe(v);
+})();

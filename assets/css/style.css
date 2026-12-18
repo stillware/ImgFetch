@@ -291,16 +291,21 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .whats-item h3 { font-size: 1.03rem; margin-bottom: 6px; }
 .whats-item p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.58; }
 
-/* Gallery */
-.shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px; }
+/* Gallery: product-UI crops only, each card keeps its crop's own aspect
+   ratio (--ar) so no UI edge is cut; capped width keeps cards near the
+   crops' native resolution so text stays legible. */
+.shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px; align-items: start; max-width: 1240px; margin-inline: auto; }
+.s8 { grid-column: span 8; }
 .s6 { grid-column: span 6; }
 .s4 { grid-column: span 4; }
+.shots .shot { aspect-ratio: var(--ar, 8 / 5); }
 .shot-card { margin: 0; min-width: 0; }
 .shot { position: relative; display: block; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow); aspect-ratio: 8 / 5; cursor: zoom-in; transition: transform var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease); }
 .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-very-slow) var(--ease); }
 @media (hover: hover) {
   .shot:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-lg); }
   .shot:hover img { transform: scale(1.025); }
+  .shots .shot:hover img { transform: none; }
 }
 .shot-zoom { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(8, 10, 18, 0.74); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); opacity: 0; transform: scale(0.92); transition: opacity var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease); backdrop-filter: blur(6px); }
 .shot-zoom .i { width: 16px; height: 16px; }
@@ -461,8 +466,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   .c2, .c3 { grid-column: span 1; }
   .c4 { grid-column: 1 / -1; }
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .s6, .s4 { grid-column: span 1; }
-  .s6:first-child, .last-s4 { grid-column: 1 / -1; }
+  .s8, .s6, .s4 { grid-column: span 1; }
   .install-grid, .privacy-panel, .faq-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -472,7 +476,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   .hero { padding-top: calc(var(--header-h) + 44px); }
   .pill { gap: 7px; padding: 7px 13px 7px 11px; font-size: 0.8rem; white-space: nowrap; max-width: 100%; }
   .bento, .shots, .whats-grid { grid-template-columns: 1fr; }
-  .c2, .c3, .c4, .s6, .s4, .s6:first-child, .last-s4 { grid-column: 1 / -1; }
+  .c2, .c3, .c4, .s8, .s6, .s4 { grid-column: 1 / -1; }
   .card, .install .card { padding: 25px; }
   .whats-panel, .privacy-panel, .cta-panel { border-radius: 26px; }
   .whats-panel { padding: 26px 20px; }
@@ -910,3 +914,9 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
 .guide-cards .card p a, .guide-links a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 .guide-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 @media (max-width: 1024px) { .guide-grid { grid-template-columns: 1fr; } .guide-cards { grid-template-columns: 1fr; } }
+
+/* Demo video */
+.demo { padding-block: clamp(44px, 6vw, 72px) 0; }
+.demo-frame { margin: 0; }
+.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-lg, 20px); border: 1px solid var(--border); background: #080a12; box-shadow: var(--shadow); }
+.demo-frame figcaption { margin-top: 14px; color: var(--muted); font-size: 0.95rem; text-align: center; }
