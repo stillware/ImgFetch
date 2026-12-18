@@ -176,6 +176,31 @@
       a.addEventListener('click', function () { setMenu(item, false); });
     });
   });
+  /* Arrow keys: Down on a menu button opens it and focuses the first
+     link; Up/Down move between links, Home/End jump to the ends. */
+  menuItems.forEach(function (item) {
+    var btn = item.querySelector('.nav-btn');
+    var links = Array.prototype.slice.call(item.querySelectorAll('.mega a'));
+    if (!btn || !links.length) { return; }
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') { return; }
+      e.preventDefault();
+      closeMenus(item);
+      setMenu(item, true);
+      item._pinned = true;
+      (e.key === 'ArrowDown' ? links[0] : links[links.length - 1]).focus();
+    });
+    links.forEach(function (a, i) {
+      a.addEventListener('keydown', function (e) {
+        var target = null;
+        if (e.key === 'ArrowDown') { target = links[(i + 1) % links.length]; }
+        else if (e.key === 'ArrowUp') { target = links[(i - 1 + links.length) % links.length]; }
+        else if (e.key === 'Home') { target = links[0]; }
+        else if (e.key === 'End') { target = links[links.length - 1]; }
+        if (target) { e.preventDefault(); target.focus(); }
+      });
+    });
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
     menuItems.forEach(function (item) {
@@ -291,6 +316,7 @@
     var lbCount = dlg.querySelector('.lb-count');
     var current = 0;
     var opener = null;
+    if (shots.length < 2) { dlg.classList.add('lb-single'); }
     function show(i, dir) {
       current = (i + shots.length) % shots.length;
       var a = shots[current];
@@ -321,6 +347,7 @@
     dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('lb-frame')) { dlg.close(); } });
     dlg.addEventListener('keydown', function (e) {
+      if (shots.length < 2) { return; }
       if (e.key === 'ArrowLeft') { show(current - 1, -1); }
       if (e.key === 'ArrowRight') { show(current + 1, 1); }
     });
@@ -375,7 +402,7 @@
       if (!wasActive) { return; }
       suppressClick = true;
       window.setTimeout(function () { suppressClick = false; }, 350);
-      if (Math.abs(dx) > 56 || quick) {
+      if (shots.length > 1 && (Math.abs(dx) > 56 || quick)) {
         show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); /* swipe left: next, like the arrows (wraps) */
         warm();
       }

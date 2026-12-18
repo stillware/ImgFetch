@@ -588,10 +588,10 @@ html[data-theme="light"] .stage-frame::before { opacity: 0.45; }
 html[data-theme="light"] .device { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(97, 84, 233, 0.22), 0 24px 60px -28px rgba(97, 84, 233, 0.4); }
 
 /* Smoother, longer reveals with a whisper of blur */
-.js .reveal { transform: translateY(18px); filter: blur(5px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms); }
+.js .reveal { transform: translateY(18px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms); }
 .js .reveal.in-view { transform: none; filter: none; }
 .anim { animation-duration: 800ms; animation-timing-function: var(--ease-out); }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* Marquee: calmer */
 .marquee { animation-duration: 64s; }
@@ -838,8 +838,8 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 @keyframes header-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 .stage .device { animation: device-in 950ms var(--ease-out) 260ms both; }
 @keyframes device-in {
-  from { opacity: 0; transform: translateY(22px) scale(0.965); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(22px) scale(0.965); }
+  to { opacity: 1; transform: none; }
 }
 .stage .corner { animation: corner-in 600ms var(--ease-out) 620ms both; }
 @keyframes corner-in { from { opacity: 0; } to { opacity: 1; } }
@@ -872,14 +872,6 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .trust-strip li { display: inline-flex; align-items: center; gap: 7px; }
 .trust-strip li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
 .trust-strip a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
-/* A5/F1: browser-detected primary CTA (Chrome visitors: Chrome first) */
-html.is-chrome .buttons .cta-chrome { order: -1; background: #f4f2ec; color: #14152b; border-color: transparent; }
-html.is-chrome .buttons .cta-edge { background: transparent; color: var(--text); border-color: var(--border-strong); box-shadow: none; }
-html[data-theme="light"].is-chrome .buttons .cta-chrome { background: #17182b; color: #f7f5ef; }
-html[data-theme="light"].is-chrome .buttons .cta-edge { color: var(--text); }
-.cta-panel .buttons .cta-chrome { order: 0; }
-html.is-chrome .cta-panel .buttons .cta-chrome { order: -1; background: #f4f2ec; color: #14152b; }
-html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: var(--panel-dark-text); border-color: rgba(172,180,225,0.4); }
 /* A9: chips read as labels, not buttons */
 .chips li { background: transparent; border-color: var(--border); color: var(--muted); font-weight: 550; cursor: default; }
 
@@ -1056,3 +1048,123 @@ html[data-theme="light"] .site-nav .mega-foot {
 @media (max-width: 900px) {
   .site-nav .mega-foot { margin: 12px 6px 6px; }
 }
+
+/* v22: round-2 re-test fixes.
+   B1/B2 one CTA hierarchy (Edge primary, DOM = visual, no browser reorder),
+   B3 header contrast, B4/B5 linking surfaces, B8 FAQ row-wise order,
+   spacing diet, hover/contrast minors. */
+
+/* B3: header bar near-opaque in both themes so it never washes out
+   over the dark privacy / final-CTA / gallery panels (light >= 92%). */
+.site-header-inner {
+  background: rgba(13, 16, 28, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+html[data-theme="light"] .site-header-inner {
+  background: rgba(255, 253, 248, 0.94);
+  border-color: rgba(23, 24, 43, 0.16);
+}
+/* Light theme: privacy / final-CTA slabs lighten a step so the page
+   does not drop into near-black panels; text stays panel-light. */
+html[data-theme="light"] .privacy-panel,
+html[data-theme="light"] .cta-panel {
+  background: radial-gradient(60% 90% at 50% -10%, rgba(132, 120, 245, 0.28), transparent 72%), #1d2138;
+  border-color: rgba(23, 24, 43, 0.22);
+}
+
+/* Spacing diet: marquee-to-features, privacy, install, feature cards,
+   how-it-works and footer voids all shrink; anchor maths follows
+   --section-y automatically. */
+:root { --section-y: clamp(46px, 5.2vw, 72px); }
+.hero { padding-bottom: clamp(36px, 4.5vw, 60px); }
+.guide-hero { padding-bottom: clamp(36px, 4.5vw, 60px); }
+.section-head { margin-bottom: clamp(24px, 3vw, 38px); }
+.card { padding: clamp(24px, 2.2vw, 34px); }
+.privacy-panel { padding: clamp(28px, 4vw, 48px); }
+.cta-panel { padding: clamp(40px, 5.5vw, 68px) 24px; }
+.cta-final { padding-bottom: clamp(40px, 5vw, 64px); }
+.site-footer { padding-top: 40px; }
+.footer-meta { margin-top: 30px; }
+.footer-wordmark { margin: 22px auto 18px; opacity: 0.22; }
+@media (max-width: 640px) { :root { --section-y: 38px; } }
+
+/* Equal-height cards: content pins to the bottom instead of leaving
+   a void (Edge install card, feature chips, guide cards). */
+.card-channel, .bento .card, .guide-cards .card { display: flex; flex-direction: column; }
+.card-channel .action { margin-top: auto; padding-top: 18px; }
+.bento .card .chips, .bento .card .flow { margin-top: auto; padding-top: 20px; }
+.related-card .related-go { margin-top: auto; padding-top: 16px; margin-bottom: 0; }
+.related-go a { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 650; text-decoration: none; }
+.related-go .i { width: 16px; height: 16px; transition: transform var(--duration-fast) var(--ease); }
+@media (hover: hover) { .related-go a:hover .i { transform: translateX(3px); } }
+.related-card h3 a { text-decoration: none; }
+@media (hover: hover) { .related-card h3 a:hover { color: var(--accent); } }
+.related { padding-block: var(--section-y); }
+.guide-formats { padding-block: var(--section-y); }
+.guide-steps, .guide-points { padding-block: var(--section-y); }
+/* How-it-works: two columns on desktop, no empty right half. */
+@media (min-width: 901px) {
+  .guide-step-list { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 44px; }
+}
+
+/* Format table (save-image-as guide) */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+.format-table { width: 100%; border-collapse: collapse; font-size: 0.96rem; min-width: 560px; }
+.format-table th, .format-table td { padding: 13px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+.format-table thead th { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--bg-2); }
+.format-table tbody th { font-weight: 680; white-space: nowrap; }
+.format-table tbody td { color: var(--muted); }
+.format-table tbody tr:last-child th, .format-table tbody tr:last-child td { border-bottom: 0; }
+
+/* B8: FAQ row-wise grid, DOM order = visual order on every page. */
+.faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .faq-list { grid-template-columns: 1fr; } }
+/* Expanded FAQ border stays subtle so it never competes with focus. */
+.faq-item.open { border-color: var(--border-strong); box-shadow: inset 3px 0 0 var(--accent-soft); }
+@media (hover: hover) { .faq-item.open:hover { border-color: var(--border-strong); } }
+
+/* Clear hover states on primary / secondary buttons. */
+@media (hover: hover) {
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 10px 24px -10px rgba(0,0,0,0.55); }
+  html[data-theme="light"] .btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 10px 24px -10px rgba(23,24,43,0.5); }
+  .btn-secondary:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .cta-panel .btn-secondary:hover { background: rgba(255,255,255,0.16); border-color: #fff; }
+}
+.cta-note { margin: 18px auto 0; max-width: 46em; font-size: 0.9rem; color: var(--panel-dark-muted); }
+.ext-cue { font-size: 0.85em; font-weight: 700; }
+
+/* Chips read as labels: squarer, no pill/button suggestion. */
+.chips li { border-radius: 8px; padding: 3px 10px; }
+
+/* Small muted text contrast up in both themes. */
+:root { --muted: #bcc2da; }
+html[data-theme="light"] { --muted: #3f425c; }
+.meta, .store-note, .trust-strip { font-size: 0.92rem; }
+
+/* Skip link lands centred below the header, never over the logo. */
+.skip-link { left: 50%; transform: translateX(-50%); }
+.skip-link:focus { top: calc(var(--header-h) + 24px); }
+
+/* Back-to-top: solid surface, smaller footprint, hidden until scrolled
+   (JS toggles .is-visible past 700px; at the top it never shows). */
+.to-top { width: 44px; height: 44px; background: var(--surface); border-color: var(--border-strong); box-shadow: var(--shadow-lg); }
+
+/* Active nav state also applies to the Features menu button (guides). */
+.nav-btn.is-active { color: var(--text); background: var(--accent-soft); }
+
+/* Feature-card anchor landings: heading clear of the sticky header. */
+.bento .card[id] { scroll-margin-top: 28px; }
+section.related, section.guide-formats { scroll-margin-top: 8px; }
+
+/* Lightbox with a single screenshot: no prev/next, no 1 / 1 counter. */
+.lightbox.lb-single .lb-prev, .lightbox.lb-single .lb-next, .lightbox.lb-single .lb-count { display: none; }
+
+/* Guide hero flyout shot keeps its natural size, centred in its column. */
+.guide-shot--flyout { max-width: 468px; margin-inline: auto; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark { opacity: 0.22; }
+}
+/* Final-CTA primary stays cream on the dark slab in light theme too. */
+html[data-theme="light"] .cta-panel .btn-primary { background: #f4f2ec; color: #14152b; }
+@media (hover: hover) { html[data-theme="light"] .cta-panel .btn-primary:hover { background: #ffffff; } }

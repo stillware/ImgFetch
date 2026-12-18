@@ -33,14 +33,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 <meta property="og:title" content="ImgFetch — Save Images in Best Quality">
 <meta property="og:description" content="Download images in bulk and take full page screenshots. Free, no tracking.">
 <meta property="og:url" content="https://stillware.github.io/ImgFetch/">
-<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/og-home.jpg?v=21.0">
+<meta property="og:image" content="https://stillware.github.io/ImgFetch/assets/img/og-home.jpg?v=22.0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ImgFetch popup with 16 images selected and a Download 16 images button, beside the words Save images in the best available quality">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ImgFetch — Save Images in Best Quality">
 <meta name="twitter:description" content="Download images in bulk and take full page screenshots. Free, no tracking.">
-<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/og-home.jpg?v=21.0">
+<meta name="twitter:image" content="https://stillware.github.io/ImgFetch/assets/img/og-home.jpg?v=22.0">
 <meta name="twitter:image:alt" content="ImgFetch popup with 16 images selected and a Download 16 images button, beside the words Save images in the best available quality">
 <link rel="icon" type="image/png" href="assets/img/icon-128.png">
 <link rel="apple-touch-icon" href="assets/img/icon-512.png">
@@ -60,7 +60,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   setTimeout(function () { document.documentElement.classList.add('reveal-fallback'); }, 1200);
 })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=21.0">
+<link rel="stylesheet" href="assets/css/style.css?v=22.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -88,7 +88,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     "https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea"
   ],
   "downloadUrl": "https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea",
-  "screenshot": "https://stillware.github.io/ImgFetch/assets/img/hero-scan-and-save.webp?v=21.0",
+  "screenshot": "https://stillware.github.io/ImgFetch/assets/img/hero-scan-and-save.webp?v=22.0",
   "description": "Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts."
 }
 </script>
@@ -131,6 +131,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     },
     {
       "@type": "Question",
+      "name": "Is Developer Mode safe for the Chrome install?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Developer Mode is Chrome's own setting for loading an extension from a folder instead of the Web Store, which is why Chrome may show a notice about it. Only load extensions you trust: ImgFetch is open source under GPL v3 or later, so the exact code in the ZIP can be inspected on GitHub before you install. The Edge install needs no Developer Mode at all."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does ImgFetch need its permissions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each permission maps to a feature: reading the page to find images, saving downloads, and capturing screenshots. Nothing is sent anywhere; settings and history stay on your device. The full list, permission by permission, is in docs/permissions.md on GitHub."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What formats can I save images in?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -164,7 +180,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   ]
 }
 </script>
-<script src="assets/js/main.js?v=21.0" defer></script>
+<script src="assets/js/main.js?v=22.0" defer></script>
 </head>
 <body id="top">
 
@@ -209,15 +225,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <div class="mega" id="menu-features">
             <div class="mega-cols">
               <div>
-                <p class="mega-head">Save images</p>
-                <a class="mega-link" href="#feature-smart-download"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span><strong>Smart Download</strong><small>Best real source, verified before saving</small></span></a>
-                <a class="mega-link" href="#feature-save-as"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><strong>Save image as</strong><small>7 formats, quality per format</small></span></a>
-                <a class="mega-link" href="#feature-download-all"><svg class="i" aria-hidden="true"><use href="#i-bulk"/></svg><span><strong>Download all images</strong><small>Scan, filter, select, save as ZIP</small></span></a>
+                <p class="mega-head">Guides</p>
+                <a class="mega-link" href="bulk-image-downloader/"><svg class="i" aria-hidden="true"><use href="#i-bulk"/></svg><span><strong>Download all images</strong><small>Scan, filter, select, save as ZIP</small></span></a>
+                <a class="mega-link" href="full-page-screenshot/"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span><strong>Full page screenshot</strong><small>Visible, Area, Element, Full page</small></span></a>
+                <a class="mega-link" href="save-image-as/"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><strong>Save image as</strong><small>Convert format while you download</small></span></a>
+                <a class="mega-link" href="right-click-image-download/"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span><strong>Right-click original</strong><small>Smart Download, best verified source</small></span></a>
               </div>
               <div>
-                <p class="mega-head">Capture and review</p>
-                <a class="mega-link" href="#feature-screenshots"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span><strong>Full page screenshot capture</strong><small>Visible, Area, Element, Full page</small></span></a>
+                <p class="mega-head">More features</p>
                 <a class="mega-link" href="#feature-editor"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><span><strong>Screenshot editor</strong><small>Annotate and crop, non-destructively</small></span></a>
+                <a class="mega-link" href="#feature-queue"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span><strong>Queue and history</strong><small>Live progress, thumbnails, retry</small></span></a>
+                <a class="mega-link" href="#feature-languages"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><strong>Speaks your language</strong><small>21 locales, 19 languages, RTL Arabic</small></span></a>
                 <a class="mega-link" href="#privacy"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Private by design</strong><small>No accounts, no tracking, on-device</small></span></a>
               </div>
             </div>
@@ -261,14 +279,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="pill anim" style="--d:0ms"><span class="pill-dot" aria-hidden="true"></span><a href="https://github.com/stillware/ImgFetch/releases/tag/v1.4.0" target="_blank" rel="noopener">Version 1.4.0 is here</a> · Free and open source</p>
+        <p class="pill anim" style="--d:0ms"><span class="pill-dot" aria-hidden="true"></span><a href="https://github.com/stillware/ImgFetch/releases/tag/v1.4.0" target="_blank" rel="noopener">Version 1.4.0 is here <span class="ext-cue" aria-hidden="true">↗</span></a> · Free and open source</p>
         <h1 id="hero-title" class="anim" style="--d:70ms">Save images in the <span class="h1-accent">best available quality</span></h1>
         <p class="tagline anim" style="--d:140ms">ImgFetch is a bulk image downloader for Chrome and Edge. Download all images from a page and capture full page screenshots, with no accounts and no tracking.</p>
         <div class="buttons anim" style="--d:210ms">
-          <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a>
-          <a class="btn btn-secondary btn-lg cta-chrome" href="#install">Chrome install steps</a>
+          <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Get it on Edge</a>
+          <a class="btn btn-secondary btn-lg cta-chrome" href="#install">Chrome ZIP + install steps</a>
         </div>
-        <p class="store-note anim" style="--d:280ms">Chrome Web Store listing coming soon. Until then, install ImgFetch in Chrome from the latest GitHub release, see the <a href="#install">install steps</a>.</p>
+        <p class="store-note anim" style="--d:280ms">Edge installs in one click. The Chrome Web Store listing is coming soon; until then Chrome installs from the GitHub ZIP with Developer Mode turned on (Load unpacked), see the <a href="#install">install steps</a>.</p>
         <ul class="trust-strip anim" style="--d:320ms">
           <li>Live on Edge Add-ons</li>
           <li>Chrome 116+ and Edge</li>
@@ -287,7 +305,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <div class="stage-frame">
         <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-tr" aria-hidden="true"></span><span class="corner corner-bl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>
         <div class="device">
-          <img src="assets/img/hero-device.webp?v=21.0" srcset="assets/img/hero-device.webp?v=21.0 464w, assets/img/hero-device-2x.webp?v=21.0 928w" sizes="(max-width: 760px) calc(100vw - 64px), 464px" alt="The redesigned ImgFetch 1.4.0 scan results popup: 16 images found, 16 ready to save, filters above the results grid and a Download 16 images action bar below it" width="464" height="691" fetchpriority="high" decoding="async">
+          <img src="assets/img/hero-device.webp?v=22.0" srcset="assets/img/hero-device.webp?v=22.0 464w, assets/img/hero-device-2x.webp?v=22.0 928w" sizes="(max-width: 760px) calc(100vw - 64px), 464px" alt="The redesigned ImgFetch 1.4.0 scan results popup: 16 images found, 16 ready to save, filters above the results grid and a Download 16 images action bar below it" width="464" height="691" fetchpriority="high" decoding="async">
           <span class="device-dots" aria-hidden="true"><span></span><span></span><span></span></span>
         </div>
         </div>
@@ -377,7 +395,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span><div><h3>History thumbnails, fixed</h3><p>Download history thumbnails display correctly again, both in the popup and in Settings, so you can see what you saved at a glance.</p></div></li>
           <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-camera"/></svg></span><div><h3>Clear shortcut messages</h3><p>The Select Area and Scan shortcuts now show a clear message on restricted pages where the browser blocks ImgFetch, instead of appearing to do nothing.</p></div></li>
           <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span><div><h3>Open Original, more reliable</h3><p>Open Original opens the original image in a new tab in more cases, right from the popup or the right-click menu.</p></div></li>
-          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><div><h3>Website in Settings, Sponsor soon</h3><p>Settings gains a Website section with guides, updates and support. A Sponsor entry sits beside it, marked coming soon: it is not available yet, and ImgFetch stays free with no accounts and no tracking.</p></div></li>
+          <li class="whats-item reveal"><span class="whats-ic" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><div><h3>Website in Settings, Sponsor soon</h3><p>Settings gains a Website section with guides, updates and support. A Sponsor entry sits beside it, marked coming soon: it is not available yet.</p></div></li>
         </ul>
       </div>
     </div>
@@ -392,41 +410,41 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       <div class="shots reveal-group">
         <div class="shot-row">
         <figure class="shot-card reveal" style="--ar:0.671">
-          <a class="shot" href="assets/img/gallery/scan-select-download-full.webp?v=21.0"><img src="assets/img/gallery/scan-select-download-360.webp?v=21.0" srcset="assets/img/gallery/scan-select-download-360.webp?v=21.0 360w, assets/img/gallery/scan-select-download-480.webp?v=21.0 480w, assets/img/gallery/scan-select-download-640.webp?v=21.0 640w, assets/img/gallery/scan-select-download-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 410px" alt="ImgFetch scan results popup with 16 images selected, filters above the grid and a Download 16 images action bar below it" width="820" height="1221" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/scan-select-download-full.webp?v=22.0"><img src="assets/img/gallery/scan-select-download-360.webp?v=22.0" srcset="assets/img/gallery/scan-select-download-360.webp?v=22.0 360w, assets/img/gallery/scan-select-download-480.webp?v=22.0 480w, assets/img/gallery/scan-select-download-640.webp?v=22.0 640w, assets/img/gallery/scan-select-download-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 410px" alt="ImgFetch scan results popup with 16 images selected, filters above the grid and a Download 16 images action bar below it" width="820" height="1221" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Scan a page, select images, and download them one by one or as a ZIP, in the best available quality.</figcaption>
         </figure>
         <figure class="shot-card reveal" style="--ar:1.314">
-          <a class="shot" href="assets/img/gallery/editor-tools-copy-save-full.webp?v=21.0"><img src="assets/img/gallery/editor-tools-copy-save-640.webp?v=21.0" srcset="assets/img/gallery/editor-tools-copy-save-360.webp?v=21.0 360w, assets/img/gallery/editor-tools-copy-save-480.webp?v=21.0 480w, assets/img/gallery/editor-tools-copy-save-640.webp?v=21.0 640w, assets/img/gallery/editor-tools-copy-save-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 802px" alt="ImgFetch screenshot editor with annotation tools, arrows and a red box drawn on the image, plus Copy and Save buttons" width="820" height="624" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/editor-tools-copy-save-full.webp?v=22.0"><img src="assets/img/gallery/editor-tools-copy-save-640.webp?v=22.0" srcset="assets/img/gallery/editor-tools-copy-save-360.webp?v=22.0 360w, assets/img/gallery/editor-tools-copy-save-480.webp?v=22.0 480w, assets/img/gallery/editor-tools-copy-save-640.webp?v=22.0 640w, assets/img/gallery/editor-tools-copy-save-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 802px" alt="ImgFetch screenshot editor with annotation tools, arrows and a red box drawn on the image, plus Copy and Save buttons" width="820" height="624" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Annotate a screenshot with arrows, boxes, text and blur, then copy or save it.</figcaption>
         </figure>
         </div>
         <div class="shot-row">
         <figure class="shot-card reveal" style="--ar:0.753">
-          <a class="shot" href="assets/img/gallery/screenshot-modes-full.webp?v=21.0"><img src="assets/img/gallery/screenshot-modes-480.webp?v=21.0" srcset="assets/img/gallery/screenshot-modes-360.webp?v=21.0 360w, assets/img/gallery/screenshot-modes-480.webp?v=21.0 480w, assets/img/gallery/screenshot-modes-640.webp?v=21.0 640w, assets/img/gallery/screenshot-modes-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 445px" alt="ImgFetch popup home with the Scan this page button and four capture modes: Visible, Area, Element and Full page" width="820" height="1089" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/screenshot-modes-full.webp?v=22.0"><img src="assets/img/gallery/screenshot-modes-480.webp?v=22.0" srcset="assets/img/gallery/screenshot-modes-360.webp?v=22.0 360w, assets/img/gallery/screenshot-modes-480.webp?v=22.0 480w, assets/img/gallery/screenshot-modes-640.webp?v=22.0 640w, assets/img/gallery/screenshot-modes-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 445px" alt="ImgFetch popup home with the Scan this page button and four capture modes: Visible, Area, Element and Full page" width="820" height="1089" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Four screenshot modes: Visible, Area, Element, and Full page.</figcaption>
         </figure>
         <figure class="shot-card reveal" style="--ar:1.287">
-          <a class="shot" href="assets/img/gallery/quality-and-formats-full.webp?v=21.0"><img src="assets/img/gallery/quality-and-formats-640.webp?v=21.0" srcset="assets/img/gallery/quality-and-formats-360.webp?v=21.0 360w, assets/img/gallery/quality-and-formats-480.webp?v=21.0 480w, assets/img/gallery/quality-and-formats-640.webp?v=21.0 640w, assets/img/gallery/quality-and-formats-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 767px" alt="ImgFetch Settings Quality page with Smart Download source selection, JPG and PNG quality sliders, and file name options" width="820" height="637" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/quality-and-formats-full.webp?v=22.0"><img src="assets/img/gallery/quality-and-formats-640.webp?v=22.0" srcset="assets/img/gallery/quality-and-formats-360.webp?v=22.0 360w, assets/img/gallery/quality-and-formats-480.webp?v=22.0 480w, assets/img/gallery/quality-and-formats-640.webp?v=22.0 640w, assets/img/gallery/quality-and-formats-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 767px" alt="ImgFetch Settings Quality page with Smart Download source selection, JPG and PNG quality sliders, and file name options" width="820" height="637" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Quality, format, and file name options for every save. ImgFetch never upscales an image.</figcaption>
         </figure>
         </div>
         <div class="shot-row">
         <figure class="shot-card reveal" style="--ar:1.889">
-          <a class="shot" href="assets/img/gallery/fullpage-parts-overview-full.webp?v=21.0"><img src="assets/img/gallery/fullpage-parts-overview-640.webp?v=21.0" srcset="assets/img/gallery/fullpage-parts-overview-360.webp?v=21.0 360w, assets/img/gallery/fullpage-parts-overview-480.webp?v=21.0 480w, assets/img/gallery/fullpage-parts-overview-640.webp?v=21.0 640w, assets/img/gallery/fullpage-parts-overview-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 576px" alt="Parts overview page listing three parts of a long full page capture, each with Edit, Save and Copy actions" width="820" height="434" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/fullpage-parts-overview-full.webp?v=22.0"><img src="assets/img/gallery/fullpage-parts-overview-640.webp?v=22.0" srcset="assets/img/gallery/fullpage-parts-overview-360.webp?v=22.0 360w, assets/img/gallery/fullpage-parts-overview-480.webp?v=22.0 480w, assets/img/gallery/fullpage-parts-overview-640.webp?v=22.0 640w, assets/img/gallery/fullpage-parts-overview-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 576px" alt="Parts overview page listing three parts of a long full page capture, each with Edit, Save and Copy actions" width="820" height="434" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>A long full page capture split into parts, reviewed in the Parts overview.</figcaption>
         </figure>
         <figure class="shot-card reveal" style="--ar:2.092">
-          <a class="shot" href="assets/img/gallery/languages-and-settings-full.webp?v=21.0"><img src="assets/img/gallery/languages-and-settings-640.webp?v=21.0" srcset="assets/img/gallery/languages-and-settings-360.webp?v=21.0 360w, assets/img/gallery/languages-and-settings-480.webp?v=21.0 480w, assets/img/gallery/languages-and-settings-640.webp?v=21.0 640w, assets/img/gallery/languages-and-settings-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 636px" alt="ImgFetch Settings language dropdown open, showing English, Spanish and Brazilian Portuguese among the options" width="820" height="392" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/languages-and-settings-full.webp?v=22.0"><img src="assets/img/gallery/languages-and-settings-640.webp?v=22.0" srcset="assets/img/gallery/languages-and-settings-360.webp?v=22.0 360w, assets/img/gallery/languages-and-settings-480.webp?v=22.0 480w, assets/img/gallery/languages-and-settings-640.webp?v=22.0 640w, assets/img/gallery/languages-and-settings-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 636px" alt="ImgFetch Settings language dropdown open, showing English, Spanish and Brazilian Portuguese among the options" width="820" height="392" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>21 locales, 19 languages, switch any time. Arabic runs fully right to left.</figcaption>
         </figure>
         </div>
         <div class="shot-row">
         <figure class="shot-card reveal" style="--ar:1.314">
-          <a class="shot" href="assets/img/gallery/editor-crop-full.webp?v=21.0"><img src="assets/img/gallery/editor-crop-640.webp?v=21.0" srcset="assets/img/gallery/editor-crop-360.webp?v=21.0 360w, assets/img/gallery/editor-crop-480.webp?v=21.0 480w, assets/img/gallery/editor-crop-640.webp?v=21.0 640w, assets/img/gallery/editor-crop-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 606px" alt="Screenshot editor with the non-destructive Crop tool active and Apply and Cancel buttons" width="820" height="624" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/editor-crop-full.webp?v=22.0"><img src="assets/img/gallery/editor-crop-640.webp?v=22.0" srcset="assets/img/gallery/editor-crop-360.webp?v=22.0 360w, assets/img/gallery/editor-crop-480.webp?v=22.0 480w, assets/img/gallery/editor-crop-640.webp?v=22.0 640w, assets/img/gallery/editor-crop-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 606px" alt="Screenshot editor with the non-destructive Crop tool active and Apply and Cancel buttons" width="820" height="624" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Crop freely in the editor. The original stays untouched.</figcaption>
         </figure>
         <figure class="shot-card reveal" style="--ar:1.308">
-          <a class="shot" href="assets/img/gallery/right-click-download-full.webp?v=21.0"><img src="assets/img/gallery/right-click-download-640.webp?v=21.0" srcset="assets/img/gallery/right-click-download-360.webp?v=21.0 360w, assets/img/gallery/right-click-download-480.webp?v=21.0 480w, assets/img/gallery/right-click-download-640.webp?v=21.0 640w, assets/img/gallery/right-click-download-full.webp?v=21.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 606px" alt="Right-click menu on an image with the ImgFetch menu and Save Image As flyout, Original format at the top, then PNG, JPG, WebP, AVIF, GIF, SVG and BMP" width="820" height="627" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="assets/img/gallery/right-click-download-full.webp?v=22.0"><img src="assets/img/gallery/right-click-download-640.webp?v=22.0" srcset="assets/img/gallery/right-click-download-360.webp?v=22.0 360w, assets/img/gallery/right-click-download-480.webp?v=22.0 480w, assets/img/gallery/right-click-download-640.webp?v=22.0 640w, assets/img/gallery/right-click-download-full.webp?v=22.0 820w" sizes="(max-width: 760px) calc(100vw - 36px), 606px" alt="Right-click menu on an image with the ImgFetch menu and Save Image As flyout, Original format at the top, then PNG, JPG, WebP, AVIF, GIF, SVG and BMP" width="820" height="627" loading="lazy" decoding="async"><span class="shot-zoom" aria-hidden="true"><svg class="i"><use href="#i-expand"/></svg></span></a>
           <figcaption>Right-click any image to save it in the format you choose.</figcaption>
         </figure>
         </div>
@@ -451,7 +469,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Same features as the Chrome build</li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Free, with no account and no sign-in</li>
           </ul>
-          <p class="action"><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a></p>
+          <p class="action"><a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Get it on Edge</a></p>
           <p class="small">The Edge Add-ons store has the current release, and updates arrive through the store. The newest build is always on <a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
         </article>
         <article class="card card-channel reveal">
@@ -507,7 +525,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         <p class="section-intro reveal">The short answers on price, browsers, formats, updates and privacy.</p>
       </div>
       <div class="faq-list reveal">
-        <div class="faq-col">
         <div class="faq-item open">
           <h3><button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a1" id="faq-q1"><span>Is ImgFetch free?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>Yes. ImgFetch is free and open source under the GNU General Public License v3 or later.</p></div></div>
@@ -524,8 +541,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>Does ImgFetch track me?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>No. ImgFetch has no accounts, no analytics, no telemetry, and no tracking. Everything stays local on your device.</p></div></div>
         </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a9" id="faq-q9"><span>Is Developer Mode safe for the Chrome install?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
+          <div class="faq-a" id="faq-a9" role="region" aria-labelledby="faq-q9"><div class="faq-a-inner"><p>Developer Mode is Chrome's own setting for loading an extension from a folder instead of the Web Store, which is why Chrome may show a notice about it. Only load extensions you trust: ImgFetch is open source under GPL v3 or later, so the exact code in the ZIP can be inspected on <a href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">GitHub</a> before you install. The Edge install needs no Developer Mode at all.</p></div></div>
         </div>
-        <div class="faq-col">
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a10" id="faq-q10"><span>Why does ImgFetch need its permissions?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
+          <div class="faq-a" id="faq-a10" role="region" aria-labelledby="faq-q10"><div class="faq-a-inner"><p>Each permission maps to a feature: reading the page to find images, saving downloads, and capturing screenshots. Nothing is sent anywhere; settings and history stay on your device. The full list, permission by permission, is in <a href="https://github.com/stillware/ImgFetch/blob/main/docs/permissions.md" target="_blank" rel="noopener">docs/permissions.md</a>.</p></div></div>
+        </div>
         <div class="faq-item">
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>What formats can I save images in?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>PNG, JPG, WebP, AVIF, GIF, SVG, and BMP.</p></div></div>
@@ -542,7 +565,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
           <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8"><span>Can I sponsor ImgFetch?</span><svg class="faq-chevron i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></h3>
           <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8"><div class="faq-a-inner"><p>Not yet. Settings in 1.4.0 shows a Sponsor entry marked coming soon, next to the new Website section. Until it opens, ImgFetch stays free and open source, with no accounts and no tracking.</p></div></div>
         </div>
-        </div>
       </div>
     </div>
   </section>
@@ -550,12 +572,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   <section class="cta-final" aria-labelledby="cta-title">
     <div class="wrap">
       <div class="cta-panel reveal">
-        <h2 id="cta-title">Get ImgFetch for Chrome and Edge</h2>
+        <h2 id="cta-title">Get ImgFetch on Edge, or for Chrome</h2>
         <p>Free and open source. No accounts, no tracking.</p>
         <div class="buttons">
-          <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Get it on Edge</a>
-          <a class="btn btn-secondary btn-lg cta-chrome" href="https://github.com/stillware/ImgFetch/releases/download/v1.4.0/imgfetch-1.4.0.zip">Download for Chrome (.zip)</a>
+          <a class="btn btn-primary btn-lg cta-edge" href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Get it on Edge</a>
+          <a class="btn btn-secondary btn-lg cta-chrome" href="#install">Chrome ZIP + install steps</a>
         </div>
+        <p class="cta-note">Edge is the one-click install and updates through the store. Chrome uses the GitHub ZIP with Developer Mode (Load unpacked) until its Web Store listing opens.</p>
       </div>
     </div>
   </section>
@@ -595,8 +618,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <nav aria-label="Legal">
       <h2>Legal</h2>
       <ul>
-        <li><a href="#privacy">Privacy</a></li>
-        <li><a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><a href="#privacy">Privacy overview</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy (GitHub)</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/blob/main/TERMS.md" target="_blank" rel="noopener">Terms</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/blob/main/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
       </ul>
