@@ -2,7 +2,7 @@
 
 How to install ImgFetch and use every feature: scanning, downloading, screenshots, the editor, and settings.
 
-Applies to: ImgFetch 1.4.0
+Applies to: ImgFetch 1.5.0
 Last verified: 2026-12-16
 
 ## Install

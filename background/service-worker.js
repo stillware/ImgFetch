@@ -4306,7 +4306,9 @@ async function routeMessage(msg, kind, sender) {
       } catch {
         found = null;
       }
-      if (!found || !found.length) throw new Error(friendlyError('show-failed'));
+      if (!found || !found.length || found[0].exists === false) {
+        throw new Error(friendlyError('show-failed'));
+      }
       try {
         await chrome.downloads.show(downloadId);
       } catch {

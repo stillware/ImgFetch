@@ -42,7 +42,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     /* .notice sets display:flex, which beats the UA [hidden] rule. */
     #windowsNote[hidden] { display: none; }
     #partList { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    .part-card { display: flex; gap: 18px; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; position: relative; }
+    .part-card { display: flex; gap: 18px; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); padding: 16px; position: relative; box-shadow: var(--shadow-sm); transition: border-color var(--duration-quick) var(--ease-smooth-out); }
+    .part-card:hover { border-color: var(--line3); }
     .part-thumb-wrap { flex: none; width: 176px; height: 176px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface-2); overflow: hidden; display: block; position: relative; }
     .part-thumb { width: 100%; height: 100%; object-fit: contain; display: block; }
     .part-chip { position: absolute; inset-inline-start: 8px; top: 8px; background: rgba(5, 6, 12, 0.75); color: #fff; font-size: 11px; font-weight: 650; padding: 3px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }

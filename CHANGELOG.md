@@ -2,10 +2,21 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.4.0
-Last verified: 2026-12-16
+Applies to: ImgFetch 1.5.0
+Last verified: 2026-12-18
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.5.0] - Unreleased
+
+### Changed
+
+- A premium clean polish across the whole extension: popup home and results, Settings, the editor, capture, parts, view, welcome, info and rename pages, and the on-page overlay. Buttons, icons, radii, shadows and theme colours are consistent everywhere, the purple glow is gone, and the scan results stat cards are calm surface cards instead of neon gradients. Layouts and behaviour are unchanged.
+
+### Fixed
+
+- Reopening the popup now restores the view you last chose. If you scanned, went Home and closed the popup, it opens on Home again instead of forcing the scan results. A fresh shortcut scan still opens its results directly.
+- History Open and Show in folder now report clearly when the downloaded file was moved or deleted, instead of a generic failure. Copy image, Open file and Show in folder were verified end to end.
 
 ## [1.4.0] - 2026-12-16
 
@@ -302,6 +313,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 
 Copyright (C) 2026 Stillware. ImgFetch is distributed under the GNU General Public License v3 or later; see [LICENSE](LICENSE).
 
+[1.5.0]: https://github.com/stillware/ImgFetch/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/stillware/ImgFetch/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/stillware/ImgFetch/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/stillware/ImgFetch/compare/v1.2.0...v1.2.1

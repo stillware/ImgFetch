@@ -1026,3 +1026,33 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
   .mega { max-width: none; }
   .mega-cols { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v21: mega-menu bottom bar must read as a button before hover.
+   It previously had only a faint top border on desktop, so it blended
+   into the panel. Give it a full visible border and a subtle contrast
+   background in both themes, with a clearly stronger hover state.
+   Applies to Features "See it in action" on home + guide pages;
+   Resources has no foot bar, its last link keeps the same hover. */
+.site-nav .mega-foot {
+  margin-top: 14px; padding: 13px 14px;
+  border: 1px solid rgba(157, 146, 255, 0.38); border-radius: 12px;
+  background: rgba(157, 146, 255, 0.12);
+  transition: background-color var(--duration-quick) var(--ease), border-color var(--duration-quick) var(--ease);
+}
+html[data-theme="light"] .site-nav .mega-foot {
+  border-color: rgba(82, 69, 214, 0.30);
+  background: rgba(82, 69, 214, 0.08);
+}
+@media (hover: hover) {
+  .site-nav .mega-foot:hover {
+    border-color: rgba(157, 146, 255, 0.60);
+    background: rgba(157, 146, 255, 0.22);
+  }
+  html[data-theme="light"] .site-nav .mega-foot:hover {
+    border-color: rgba(82, 69, 214, 0.48);
+    background: rgba(82, 69, 214, 0.15);
+  }
+}
+@media (max-width: 900px) {
+  .site-nav .mega-foot { margin: 12px 6px 6px; }
+}

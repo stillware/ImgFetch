@@ -66,6 +66,11 @@ const state = {
  */
 let scanDismissed = false;
 
+// Last chosen route, kept in session storage next to the scan state so
+// reopening the popup restores the view the user left (Home, results or
+// History) instead of always forcing the stored scan results.
+const POPUP_ROUTE_KEY = 'imgfetch.popupRoute';
+
 /** Display order of the format chips, matching the mockup. */
 const FORMAT_CHIP_ORDER = ['png', 'jpg', 'webp', 'gif', 'avif'];
 /** Format labels and history badge classes live in shared/history-ui.js. */
@@ -232,17 +237,36 @@ async function init() {
     const { scan } = await UI.send('GET_LAST_SCAN');
     if (scan && scan.images) state.scan = scan;
   } catch { /* no stored scan; continue without it */ }
+  // Last-view restore: the route the user last chose (e.g. Home after
+  // viewing results) wins over the stored scan, so reopening the popup
+  // lands where they left it. A scan that finished AFTER that choice
+  // (shortcut scan while closed) is fresher and still opens results.
+  let lastRoute = null;
+  try {
+    lastRoute = (await chrome.storage.session.get(POPUP_ROUTE_KEY))[POPUP_ROUTE_KEY] || null;
+  } catch { /* session storage unavailable; fall through to scan restore */ }
   try {
     const { state: scanState, forCurrentTab } = await UI.send('GET_SCAN_STATE');
     if (scanState && forCurrentTab) {
       if (scanState.status === 'scanning') {
         applyRoute({ view: 'home', pane: 'idle' });
         renderHomeStatus();
-        navigate('home', 'scanning');
+        navigate('home', 'scanning', { persist: false });
         updateScanProgress(0, 1);
         return;
       }
       if (scanState.status === 'results' && state.scan && state.scan.images) {
+        const choseAfterScan = lastRoute && Number(lastRoute.at) > (Number(scanState.at) || 0);
+        if (choseAfterScan && lastRoute.view === 'history') {
+          applyRoute({ view: 'history', pane: null });
+          onEnterRoute({ view: 'history', pane: null });
+          return;
+        }
+        if (choseAfterScan && lastRoute.view === 'home' && lastRoute.pane === 'idle') {
+          applyRoute({ view: 'home', pane: 'idle' });
+          renderHomeStatus();
+          return;
+        }
         applyRoute({ view: 'home', pane: 'idle' });
         renderHomeStatus();
         showScan(state.scan, true);
@@ -257,7 +281,7 @@ async function init() {
   try {
     const { snapshot } = await UI.send('GET_QUEUE');
     if (snapshot && (snapshot.active > 0 || snapshot.pending > 0)) {
-      navigate('home', 'queue');
+      navigate('home', 'queue', { persist: false });
     }
   } catch { /* queue unavailable; stay on dashboard */ }
   // Round 5: reopened mid-capture, show the live progress at once.
@@ -396,6 +420,14 @@ const nav = {
   stack: [], // previous { view, pane } routes, for Back
 };
 
+function persistRoute(route) {
+  try {
+    chrome.storage.session
+      .set({ [POPUP_ROUTE_KEY]: { view: route.view, pane: route.pane, at: Date.now() } })
+      .catch(() => {});
+  } catch { /* session storage unavailable; restore just won't happen */ }
+}
+
 function currentRoute() {
   return { view: state.view, pane: state.pane };
 }
@@ -451,6 +483,7 @@ function navigate(view, pane, opts = {}) {
     if (nav.stack.length > 20) nav.stack.shift();
   }
   applyRoute(next, same || opts.replace ? 'none' : (routeOrder(next) >= routeOrder(cur) ? 'forward' : 'back'));
+  if (opts.persist !== false) persistRoute(next);
   onEnterRoute(next);
 }
 
@@ -458,6 +491,7 @@ function goBack() {
   const prev = nav.stack.pop();
   if (prev) {
     applyRoute(prev, 'back');
+    persistRoute(prev);
     onEnterRoute(prev);
   } else {
     goHome();
@@ -480,6 +514,7 @@ function goHome() {
   nav.stack.length = 0;
   const route = { view: 'home', pane: 'idle' };
   applyRoute(route, 'back');
+  persistRoute(route);
   onEnterRoute(route);
 }
 

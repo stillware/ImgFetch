@@ -55,20 +55,20 @@
     .sx-overlay{position:fixed;inset:0;z-index:2147483647;cursor:crosshair;
       background:rgba(10,12,25,.35);user-select:none;-webkit-user-select:none;touch-action:none}
     .sx-hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);
-      background:#171a2e;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:8px 14px;
-      border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
-    .sx-box{position:absolute;border:2px solid #6c63ff;
-      background:rgba(108,99,255,.12);box-shadow:0 0 0 9999px rgba(10,12,25,.35);display:none}
-    .sx-size{position:absolute;left:0;top:-26px;background:#171a2e;color:#fff;
-      font:12px/1.4 system-ui,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap}
+      background:#171a2e;color:#fff;font:500 13px/1.4 system-ui,sans-serif;letter-spacing:.01em;padding:8px 16px;
+      border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 6px 24px rgba(10,12,25,.35);pointer-events:none;white-space:nowrap}
+    .sx-box{position:absolute;border:2px solid #6a5cf2;
+      background:rgba(106,92,242,.14);box-shadow:0 0 0 9999px rgba(10,12,25,.35);display:none}
+    .sx-size{position:absolute;left:0;top:-28px;background:#171a2e;color:#fff;
+      font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:3px 9px;border:1px solid rgba(255,255,255,.14);border-radius:8px;white-space:nowrap}
   `;
   const ELEMENT_STYLE = `
     .sx-overlay{position:fixed;inset:0;z-index:2147483647;cursor:pointer;user-select:none;-webkit-user-select:none}
     .sx-hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);
-      background:#171a2e;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:8px 14px;
-      border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
-    .sx-box{position:fixed;border:2px solid #6c63ff;
-      background:rgba(108,99,255,.12);pointer-events:none;display:none}
+      background:#171a2e;color:#fff;font:500 13px/1.4 system-ui,sans-serif;letter-spacing:.01em;padding:8px 16px;
+      border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 6px 24px rgba(10,12,25,.35);pointer-events:none;white-space:nowrap}
+    .sx-box{position:fixed;border:2px solid #6a5cf2;
+      background:rgba(106,92,242,.14);pointer-events:none;display:none}
   `;
   function createOverlay(hintText, kind) {
     const host = document.createElement('div');

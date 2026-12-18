@@ -196,7 +196,9 @@ async function openDownloadFile(dlId) {
   } catch {
     found = null;
   }
-  if (!found || !found.length) throw new Error('file-not-found');
+  // exists === false means the file was moved or deleted after the
+  // download finished; say so instead of a generic open failure.
+  if (!found || !found.length || found[0].exists === false) throw new Error('file-not-found');
   try {
     await dl.open(dlId);
   } catch {

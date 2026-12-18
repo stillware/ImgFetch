@@ -44,14 +44,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     [data-theme="dark"] #content { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.055) 1px, transparent 1.5px); }
     #content[hidden] { display: none; }
     /* Floating toolbar pill: one row, never wraps, groups split by dividers. */
-    .toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 18px 16px 0; background: var(--surface); border: 1px solid var(--line2); border-radius: 16px; padding: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); position: relative; z-index: 2; max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none; }
+    .toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 18px 16px 0; background: var(--surface); border: 1px solid var(--line2); border-radius: 16px; padding: 6px; box-shadow: var(--shadow-pop); position: relative; z-index: 2; max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none; }
     [data-theme="dark"] .toolbar { background: rgba(20, 24, 41, 0.92); }
     .tb-group { display: flex; gap: 2px; align-items: center; flex: none; }
     .tb-sep { width: 1px; height: 24px; background: var(--line2); margin: 0 6px; flex: none; }
     .tool { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; flex: none; transition: background-color var(--dur-quick) var(--ease), color var(--dur-quick) var(--ease); }
     .tool:hover { background: var(--hover); color: var(--text); }
     .tool .icon { width: 18px; height: 18px; }
-    .tool[data-tool][aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(106, 92, 242, 0.4); }
+    .tool[data-tool][aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--shadow-sm); }
     .tool[data-tool][aria-pressed="true"]:hover { background: var(--accent); color: #fff; }
     .tool:disabled { opacity: 0.35; cursor: default; }
     /* Stroke width: the button shows the real line thickness, not text. */
@@ -68,8 +68,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     [data-theme="dark"] .swatch[data-color="#111111"], [data-theme="dark"] .swatch[data-color="#ffffff"] { border-color: rgba(255, 255, 255, 0.4); }
     .swatch[data-color="#ffffff"] { border-color: rgba(23, 26, 44, 0.25); }
     /* Canvas stage: centered, 10 px radius, 1 px light outline, soft shadow. */
-    .stage { position: relative; display: inline-block; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--surface-2); margin-top: 26px; box-shadow: 0 0 0 1px var(--line2), 0 30px 70px rgba(0, 0, 0, 0.28); }
-    [data-theme="dark"] .stage { box-shadow: 0 0 0 1px var(--line2), 0 30px 70px rgba(0, 0, 0, 0.55); }
+    .stage { position: relative; display: inline-block; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--surface-2); margin-top: 26px; box-shadow: 0 0 0 1px var(--line2), 0 18px 48px rgba(23, 26, 44, 0.18); }
+    [data-theme="dark"] .stage { box-shadow: 0 0 0 1px var(--line2), 0 18px 48px rgba(0, 0, 0, 0.45); }
     #editor { display: block; max-width: 100%; height: auto; cursor: crosshair; touch-action: none; }
     #textWrap { position: absolute; display: none; z-index: 5; }
     #textInput { font-size: 16px; padding: 4px 8px; border: 2px solid var(--primary); border-radius: 6px; background: var(--surface); color: var(--text); }

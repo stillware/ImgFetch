@@ -2,7 +2,7 @@
 
 Every permission ImgFetch requests, why it is needed, and what happens without it.
 
-Applies to: ImgFetch 1.4.0
+Applies to: ImgFetch 1.5.0
 Last verified: 2026-12-16
 
 ## Introduction
