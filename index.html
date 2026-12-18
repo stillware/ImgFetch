@@ -57,7 +57,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   document.documentElement.classList.add('js');
 })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=7.3">
+<link rel="stylesheet" href="assets/css/style.css?v=8.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -87,7 +87,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   "description": "Download images in bulk, capture full page screenshots, and edit them with ImgFetch, a free open source Chrome and Edge extension. No tracking, no accounts."
 }
 </script>
-<script src="assets/js/main.js?v=7.3" defer></script>
+<script src="assets/js/main.js?v=8.0" defer></script>
 </head>
 <body id="top">
 
@@ -118,6 +118,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
   </defs>
 </svg>
 
+<div class="nav-dim" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -126,12 +127,47 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span><span class="brand-ver">v1.4.0</span></a>
     <nav class="site-nav" id="site-nav" aria-label="Sections">
       <ul>
-        <li><a href="#features">Features</a></li>
+        <li class="has-menu">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-features">Features<svg class="i nav-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <div class="mega" id="menu-features">
+            <div class="mega-cols">
+              <div>
+                <p class="mega-head">Save images</p>
+                <a class="mega-link" href="#features"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span><strong>Smart Download</strong><small>Best real source, verified before saving</small></span></a>
+                <a class="mega-link" href="#features"><svg class="i" aria-hidden="true"><use href="#i-bulk"/></svg><span><strong>Download all images</strong><small>Scan, filter, select, save as ZIP</small></span></a>
+                <a class="mega-link" href="#features"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><strong>Save image as</strong><small>7 formats, quality per format</small></span></a>
+              </div>
+              <div>
+                <p class="mega-head">Capture and review</p>
+                <a class="mega-link" href="#features"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span><strong>Screenshot modes</strong><small>Visible, Area, Element, Full page</small></span></a>
+                <a class="mega-link" href="#features"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><span><strong>Screenshot editor</strong><small>Annotate and crop, non-destructively</small></span></a>
+                <a class="mega-link" href="#privacy"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Private by design</strong><small>No accounts, no tracking, on-device</small></span></a>
+              </div>
+            </div>
+            <a class="mega-foot" href="#screenshots">See it in action<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </li>
         <li><a href="#whats-new">What's new</a></li>
         <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#install">Install</a></li>
-        <li><a href="#privacy">Privacy</a></li>
-        <li><a href="#faq">FAQ</a></li>
+        <li class="has-menu">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-resources">Resources<svg class="i nav-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <div class="mega mega-narrow" id="menu-resources">
+            <div class="mega-cols mega-cols-1">
+              <div>
+                <p class="mega-head">On this page</p>
+                <a class="mega-link" href="#privacy"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Privacy</strong><small>What ImgFetch stores, and never does</small></span></a>
+                <a class="mega-link" href="#faq"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><strong>FAQ</strong><small>Price, browsers, formats, updates</small></span></a>
+              </div>
+              <div>
+                <p class="mega-head">Project</p>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span><strong>GitHub</strong><small>Source code, GPL v3 or later</small></span></a>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span><strong>Releases</strong><small>Every version and its notes</small></span></a>
+                <a class="mega-link" href="https://github.com/stillware/ImgFetch/issues" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><span><strong>Report an issue</strong><small>Bugs and feature requests</small></span></a>
+              </div>
+            </div>
+          </div>
+        </li>
       </ul>
     </nav>
     <div class="header-actions">
@@ -429,34 +465,46 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 </main>
 
 <footer class="site-footer">
-  <div class="wrap footer-wordmark" aria-hidden="true">ImgFetch</div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="brand" href="#top" aria-label="ImgFetch, back to top"><img src="assets/img/icon-128.png" alt="" width="32" height="32"><span>ImgFetch</span></a>
       <p><strong>ImgFetch</strong> is free software under the GNU General Public License v3 or later.</p>
-      <p class="credit">Built by <a href="https://github.com/umr-x" target="_blank" rel="noopener">Muhammad Umar</a>.</p>
+      <p class="credit">Built by <a href="https://github.com/umr-x" target="_blank" rel="noopener">Muhammad Umar</a>, a project by Stillware.</p>
     </div>
-    <nav aria-label="Project">
-      <h2>Project</h2>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#whats-new">What's new</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Edge Add-ons listing</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
       <ul>
         <li><a href="https://github.com/stillware/ImgFetch" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/releases" target="_blank" rel="noopener">Releases</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/issues" target="_blank" rel="noopener">Report an issue</a></li>
-        <li><a href="https://microsoftedge.microsoft.com/addons/detail/obblfdlgliblmpngaidjianbkahcplea" target="_blank" rel="noopener">Edge Add-ons listing</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
     <nav aria-label="Legal">
       <h2>Legal</h2>
       <ul>
+        <li><a href="#privacy">Privacy</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><a href="https://github.com/stillware/ImgFetch/blob/main/TERMS.md" target="_blank" rel="noopener">Terms</a></li>
         <li><a href="https://github.com/stillware/ImgFetch/blob/main/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
       </ul>
     </nav>
   </div>
   <div class="wrap footer-meta">
-    <p>© 2026 Stillware. Last updated 16 December 2026. Typeset in Inter (SIL Open Font License 1.1).</p>
+    <p>© 2026 Stillware. Last updated 18 December 2026. Typeset in Inter (SIL Open Font License 1.1).</p>
   </div>
+  <div class="footer-wordmark" aria-hidden="true"><span>ImgFetch</span></div>
 </footer>
 
 <button class="to-top" type="button" aria-label="Back to top" title="Back to top"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>

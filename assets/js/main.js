@@ -74,7 +74,7 @@
   }
 
   /* Scrollspy: mark the nav link of the section in view. */
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"]'));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav > ul > li > a[href^="#"]'));
   if ('IntersectionObserver' in window && navLinks.length) {
     var map = {};
     navLinks.forEach(function (a) {
@@ -125,6 +125,59 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 860) { closeMenu(); } });
   }
 
+
+  /* Mega menus: hover intent on fine pointers, click/tap everywhere,
+     Escape closes and returns focus, one open at a time. */
+  var menuItems = Array.prototype.slice.call(document.querySelectorAll('.has-menu'));
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  function setMenu(item, open) {
+    item.classList.toggle('open', open);
+    var btn = item.querySelector('.nav-btn');
+    if (btn) { btn.setAttribute('aria-expanded', String(open)); }
+    document.body.classList.toggle('menu-open', menuItems.some(function (i) { return i.classList.contains('open'); }) && window.innerWidth > 900);
+  }
+  function closeMenus(except) {
+    menuItems.forEach(function (i) { if (i !== except) { setMenu(i, false); } });
+  }
+  menuItems.forEach(function (item) {
+    var btn = item.querySelector('.nav-btn');
+    var timer = null;
+    btn.addEventListener('click', function () {
+      var willOpen = !item.classList.contains('open');
+      closeMenus(item);
+      setMenu(item, willOpen);
+    });
+    item.addEventListener('mouseenter', function () {
+      if (!fine.matches || window.innerWidth <= 900) { return; }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { closeMenus(item); setMenu(item, true); }, 90);
+    });
+    item.addEventListener('mouseleave', function () {
+      if (!fine.matches || window.innerWidth <= 900) { return; }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { setMenu(item, false); }, 180);
+    });
+    item.addEventListener('focusout', function (e) {
+      if (!item.contains(e.relatedTarget)) { setMenu(item, false); }
+    });
+    item.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { setMenu(item, false); });
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    menuItems.forEach(function (item) {
+      if (item.classList.contains('open')) {
+        setMenu(item, false);
+        var btn = item.querySelector('.nav-btn');
+        if (btn && item.contains(document.activeElement)) { btn.focus(); }
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.has-menu')) { closeMenus(null); }
+  });
+
   /* FAQ accordion: independent toggles, grid-rows animation in CSS. */
   document.querySelectorAll('.faq-q').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -155,7 +208,11 @@
         try { localStorage.setItem('imgfetch-theme', next); } catch (e) { /* ignore */ }
         syncTheme();
       }
-      if (document.startViewTransition && !reduced) { document.startViewTransition(apply); } else { apply(); }
+      /* Cross-fade only on fine-pointer devices: on touch screens the browser
+         chrome resizes during the transition and the old/new snapshots of the
+         sticky header land a few pixels apart, doubling the header text. */
+      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (document.startViewTransition && !reduced && finePointer) { document.startViewTransition(apply); } else { apply(); }
     });
   }
 

@@ -523,3 +523,120 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
   .js .reveal { opacity: 1; transform: none; }
   body { background: #fff; color: #000; }
 }
+
+/* ============================================================
+   v8 premium layer — mega-menu nav, glowing hero frame,
+   editorial type, Vercel-style footer. Plain CSS, no build.
+   ============================================================ */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+
+/* Dim backdrop while a mega menu is open (content recedes, header stays) */
+.nav-dim { position: fixed; inset: 0; z-index: 45; background: rgba(4, 5, 12, 0.42); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 300ms var(--ease-out), visibility 0s linear 300ms; }
+html[data-theme="light"] .nav-dim { background: rgba(23, 24, 43, 0.28); }
+body.menu-open .nav-dim { opacity: 1; visibility: visible; transition: opacity 300ms var(--ease-out); }
+
+/* Header settles smaller once you scroll */
+.site-header-inner { transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease), height 350ms var(--ease-out); }
+.site-header.is-scrolled .site-header-inner { height: 56px; }
+
+/* Nav buttons + mega panels (desktop) */
+.site-nav li { position: relative; }
+.nav-btn { display: inline-flex; align-items: center; gap: 5px; padding: 10px 14px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 550; color: var(--muted); cursor: pointer; transition: color var(--duration-quick) var(--ease), background-color var(--duration-quick) var(--ease); }
+.nav-chev { width: 15px; height: 15px; transition: transform 300ms var(--ease-out); }
+.has-menu.open .nav-btn, .nav-btn:hover { color: var(--text); background: var(--accent-soft); }
+.has-menu.open .nav-chev { transform: rotate(180deg); }
+.mega {
+  position: absolute; top: calc(100% + 14px); left: 50%; width: min(560px, calc(100vw - 32px));
+  padding: 22px; border: 1px solid var(--border-strong); border-radius: 22px;
+  background: var(--surface); box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 8px) scale(0.985); transform-origin: top center;
+  transition: opacity 260ms var(--ease-out), transform 320ms var(--ease-out), visibility 0s linear 320ms;
+}
+.mega::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+.mega-narrow { width: min(520px, calc(100vw - 32px)); }
+.has-menu.open .mega { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition: opacity 260ms var(--ease-out), transform 320ms var(--ease-out); }
+.mega-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.mega-head { margin: 2px 0 8px; padding-inline: 12px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.mega-link { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; text-decoration: none; transition: background-color var(--duration-quick) var(--ease); }
+.mega-link .i { width: 19px; height: 19px; margin-top: 2px; color: var(--accent); }
+.mega-link strong { display: block; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+.mega-link small { display: block; margin-top: 1px; font-size: 0.83rem; line-height: 1.45; color: var(--muted); }
+@media (hover: hover) { .mega-link:hover { background: var(--accent-soft); } }
+.mega-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 13px 12px 2px; border-top: 1px solid var(--border); font-size: 0.92rem; font-weight: 650; color: var(--accent); text-decoration: none; }
+.mega-foot .i { width: 16px; height: 16px; transition: transform 300ms var(--ease-out); }
+@media (hover: hover) { .mega-foot:hover .i { transform: translateX(4px); } }
+/* Staggered entrance for menu items */
+.has-menu.open .mega-link, .has-menu.open .mega-head { animation: mega-in 380ms var(--ease-out) both; }
+.has-menu.open .mega-cols > div:nth-child(2) .mega-link { animation-delay: 40ms; }
+@keyframes mega-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Hero: editorial serif accent (human, not generated) */
+.h1-accent { font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: -0.015em; color: var(--accent); }
+
+/* Hero device: refined brand glow on the frame edge, slow and quiet */
+@property --glow-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.stage-frame::before {
+  content: ""; position: absolute; inset: 6px; border-radius: 30px; z-index: -1;
+  background: conic-gradient(from var(--glow-angle), transparent 0deg, rgba(132, 120, 245, 0.85) 55deg, rgba(97, 84, 233, 0.25) 110deg, transparent 180deg, rgba(132, 120, 245, 0.55) 255deg, transparent 330deg);
+  filter: blur(22px); opacity: 0.75;
+  animation: glow-drift 14s linear infinite;
+}
+html[data-theme="light"] .stage-frame::before { opacity: 0.45; }
+@keyframes glow-drift { to { --glow-angle: 360deg; } }
+.device { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(132, 120, 245, 0.35), 0 24px 70px -24px rgba(97, 84, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+html[data-theme="light"] .device { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(97, 84, 233, 0.22), 0 24px 60px -28px rgba(97, 84, 233, 0.4); }
+.stage { animation: stage-float 9s ease-in-out infinite; }
+@keyframes stage-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+/* Smoother, longer reveals with a whisper of blur */
+.js .reveal { transform: translateY(18px); filter: blur(5px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms); }
+.js .reveal.in-view { transform: none; filter: none; }
+.anim { animation-duration: 800ms; animation-timing-function: var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Marquee: calmer */
+.marquee { animation-duration: 64s; }
+
+/* Footer: link columns, then the huge wordmark anchored to the bottom */
+.site-footer { padding-top: 64px; }
+.footer-grid { grid-template-columns: 1.7fr 1fr 1fr 1fr; }
+.footer-meta { margin-top: 52px; }
+.footer-wordmark {
+  margin: 10px 0 0; padding-inline: 8px; text-align: center; overflow: hidden;
+  font-size: clamp(4.6rem, 15.5vw, 17rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.82;
+  background: linear-gradient(180deg, var(--text) 0%, transparent 96%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  opacity: calc(0.16 + var(--footer-p, 1) * 0.26);
+  transform: translateY(calc(24% - var(--footer-p, 1) * 12%)) scale(calc(0.92 + var(--footer-p, 1) * 0.08));
+  transform-origin: center bottom; user-select: none; pointer-events: none;
+}
+.footer-wordmark span { display: block; }
+
+/* Mobile: mega panels become accordions inside the menu sheet */
+@media (max-width: 900px) {
+  .nav-btn { width: 100%; justify-content: space-between; padding: 14px 16px; font-size: 1.02rem; border-radius: 13px; }
+  .mega {
+    position: static; width: auto; padding: 4px 6px 10px; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none;
+    display: none; opacity: 1; visibility: visible; transform: none; transition: none;
+  }
+  .has-menu.open .mega { display: block; transform: none; animation: mega-in 320ms var(--ease-out) both; }
+  .mega::before { display: none; }
+  .mega-cols { grid-template-columns: 1fr; gap: 0; }
+  .mega-head { margin-top: 12px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+  .footer-wordmark { font-size: clamp(3.9rem, 17vw, 6rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage, .stage-frame::before, .has-menu.open .mega-link, .has-menu.open .mega-head { animation: none; }
+  .js .reveal { filter: none; }
+  .footer-wordmark { transform: translateY(12%); opacity: 0.16; }
+}
+@media (forced-colors: active) {
+  .footer-wordmark { background: none; color: CanvasText; opacity: 0.35; }
+  .mega { border: 1px solid CanvasText; }
+}
