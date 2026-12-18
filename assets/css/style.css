@@ -1008,3 +1008,21 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
   .menu-toggle span:nth-child(2) { top: 18px; }
   .menu-toggle span:nth-child(3) { top: 23px; }
 }
+
+/* v20: mega-menu text must wrap inside the panel.
+   Root cause: the v19 header rule `.site-nav a { white-space: nowrap }`
+   also matched mega-menu links, so their titles/descriptions could not
+   wrap; grid columns sized to max-content and the second column spilled
+   past the panel's right edge on every page. Scope nowrap to top-level
+   nav labels only and let menu text wrap within minmax(0,1fr) columns. */
+.site-nav .mega a, .site-nav .mega-link, .site-nav .mega-foot,
+.mega-link strong, .mega-link small { white-space: normal; }
+.mega-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mega-cols > div { min-width: 0; }
+.mega-link { min-width: 0; }
+.mega-link > span { min-width: 0; overflow-wrap: break-word; }
+.mega { max-width: calc(100vw - 24px); box-sizing: border-box; }
+@media (max-width: 900px) {
+  .mega { max-width: none; }
+  .mega-cols { grid-template-columns: minmax(0, 1fr); }
+}

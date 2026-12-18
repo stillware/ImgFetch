@@ -165,6 +165,11 @@
       timer = window.setTimeout(function () { setMenu(item, false); }, 180);
     });
     item.addEventListener('focusout', function (e) {
+      /* Desktop only: on mobile accordions, tapping the next menu button
+         first blurs this one; collapsing here shifts the tapped button
+         mid-tap, the click lands outside the header and the whole sheet
+         closes. Mobile menus close via their own button/outside tap. */
+      if (!fine.matches || window.innerWidth <= 900) { return; }
       if (!item.contains(e.relatedTarget)) { setMenu(item, false); }
     });
     item.querySelectorAll('a').forEach(function (a) {
