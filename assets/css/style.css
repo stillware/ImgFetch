@@ -196,11 +196,14 @@ html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .hero { position: relative; isolation: isolate; overflow: hidden; margin-top: calc(-1 * (var(--header-h) + 24px)); padding: calc(clamp(44px, 6vw, 84px) + var(--header-h) + 24px) 0 clamp(60px, 7vw, 100px); }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(52% 52% at 80% 26%, var(--glow), transparent 72%); }
 .hero::after {
+  /* Clean layered wash, no grid pattern: soft accent light top-right,
+     gentle neutral lift bottom-left, fading into the page. */
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 72px 72px; opacity: 0.32;
-  -webkit-mask-image: radial-gradient(68% 68% at 72% 30%, #000, transparent 76%);
-  mask-image: radial-gradient(68% 68% at 72% 30%, #000, transparent 76%);
+  background:
+    radial-gradient(58% 62% at 82% 18%, var(--glow), transparent 74%),
+    radial-gradient(46% 52% at 4% 96%, var(--accent-soft), transparent 72%),
+    linear-gradient(180deg, transparent 62%, var(--bg) 100%);
+  opacity: 0.85;
 }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(40px, 5vw, 88px); align-items: center; }
 .pill { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 24px; padding: 7px 16px 7px 13px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: 0.88rem; font-weight: 550; color: var(--text); box-shadow: var(--shadow); }
