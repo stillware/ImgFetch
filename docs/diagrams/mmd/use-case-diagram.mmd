@@ -1,10 +1,10 @@
-%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
 flowchart TB
     User((User))
     WebPage((Web page))
     Browser((Browser))
 
-    subgraph System["ImgFetch 1.4.0"]
+    subgraph System["ImgFetch 1.5.0"]
         direction TB
         subgraph DownloadGroup["Download images"]
             Smart(["Smart Download"])
@@ -24,11 +24,11 @@ flowchart TB
         end
     end
 
-    User --> Scan
+    User e_main@--> Scan
     User --> Download
     User --> Zip
     User --> Smart
-    User --> Capture
+    User e_shot@--> Capture
     User --> Edit
     User --> Save
     User --> Queue
@@ -38,3 +38,20 @@ flowchart TB
     Zip -.->|includes| Scan
     Scan --> WebPage
     Browser --> Smart
+
+    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
+    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
+    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
+    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
+    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
+    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
+    class Scan,Download,Zip,Smart entry
+    class Capture,Edit,Save shot
+    class Queue,History,Settings brain
+    class User,WebPage,Browser outside
+    click Scan "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
+    click Settings "https://github.com/stillware/ImgFetch/blob/main/options/options.js"
+    click History "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
+    click Queue "https://github.com/stillware/ImgFetch/blob/main/core/queue.js"
+    e_main@{ animation: fast }
+    e_shot@{ animation: fast }

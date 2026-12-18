@@ -2,7 +2,9 @@
   <style>
     .bg{fill:#0b1020}.box{rx:14;stroke-width:1.5}.t{font:600 17px Inter,Arial,sans-serif;fill:#14213d}.s{font:12px Inter,Arial,sans-serif;fill:#475569}
     .g{font:700 13px Inter,Arial,sans-serif;letter-spacing:.12em;fill:#94a3b8}
-    .flow{fill:none;stroke:#7c8cff;stroke-width:2.5;stroke-dasharray:7 7;animation:dash 1.1s linear infinite}
+    .flow{fill:none;stroke:#7c8cff;stroke-width:2.5;stroke-dasharray:7 7;animation:dash 1.4s linear infinite;transition:opacity .25s,stroke-width .25s}
+    svg:has(a:hover) .flow,svg:has(a:focus) .flow{opacity:.15}
+    svg:has(.n-scanner:hover) .f-scanner,svg:has(.n-worker:hover) .f-worker,svg:has(.n-queue:hover) .f-queue,svg:has(.n-picker:hover) .f-picker,svg:has(.n-editor:hover) .f-editor,svg:has(.n-scanner:focus) .f-scanner,svg:has(.n-worker:focus) .f-worker{opacity:1;stroke-width:5;animation-duration:.45s;filter:drop-shadow(0 0 6px currentColor)}
     .flow2{stroke:#34d399}.flow3{stroke:#f59e0b}
     @keyframes dash{to{stroke-dashoffset:-14}}
     a:hover .box{stroke-width:3}
@@ -13,19 +15,19 @@
   <text class="g" x="380" y="48">BACKGROUND WORKER</text>
   <text class="g" x="700" y="48">SCREENSHOTS</text>
 
-  <path class="flow" d="M300 130 H380"/><path class="flow flow3" d="M620 130 H700"/>
-  <path class="flow flow2" d="M500 210 V300"/><path class="flow" d="M300 380 H380"/><path class="flow flow2" d="M620 380 H700"/>
+  <path class="flow f-scanner f-worker" color="#3b5bdb" d="M300 130 H380"/><path class="flow flow3 f-worker f-editor" color="#f59e0b" d="M620 130 H700"/>
+  <path class="flow flow2 f-worker f-queue" color="#34d399" d="M500 210 V300"/><path class="flow f-picker f-queue" color="#3b5bdb" d="M300 380 H380"/><path class="flow flow2 f-queue f-editor" color="#34d399" d="M620 380 H700"/>
 
-  <a href="https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"><rect class="box" x="40" y="70" width="260" height="80" fill="#e8eefb" stroke="#3b5bdb"/><text class="t" x="60" y="105">Image scanner</text><text class="s" x="60" y="128">content/scanner.js</text></a>
+  <a class="n-scanner" href="https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"><rect class="box" x="40" y="70" width="260" height="80" fill="#e8eefb" stroke="#3b5bdb"/><text class="t" x="60" y="105">Image scanner</text><text class="s" x="60" y="128">content/scanner.js</text></a>
   <a href="https://github.com/stillware/ImgFetch/blob/main/popup/popup.js"><rect class="box" x="40" y="190" width="260" height="80" fill="#e8eefb" stroke="#3b5bdb"/><text class="t" x="60" y="225">Popup</text><text class="s" x="60" y="248">popup/popup.js</text></a>
-  <a href="https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"><rect class="box" x="40" y="340" width="260" height="80" fill="#e8eefb" stroke="#3b5bdb"/><text class="t" x="60" y="375">Area and element picker</text><text class="s" x="60" y="398">content/overlay.js</text></a>
+  <a class="n-picker" href="https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"><rect class="box" x="40" y="340" width="260" height="80" fill="#e8eefb" stroke="#3b5bdb"/><text class="t" x="60" y="375">Area and element picker</text><text class="s" x="60" y="398">content/overlay.js</text></a>
 
-  <a href="https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"><rect class="box" x="380" y="70" width="240" height="120" fill="#fff3d6" stroke="#d97706"/><text class="t" x="400" y="118">Service worker</text><text class="s" x="400" y="142">background/service-worker.js</text><text class="s" x="400" y="164">validates and routes all work</text></a>
-  <a href="https://github.com/stillware/ImgFetch/blob/main/core/queue.js"><rect class="box" x="380" y="300" width="240" height="80" fill="#fff3d6" stroke="#d97706"/><text class="t" x="400" y="335">Download queue</text><text class="s" x="400" y="358">core/queue.js</text></a>
+  <a class="n-worker" href="https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"><rect class="box" x="380" y="70" width="240" height="120" fill="#fff3d6" stroke="#d97706"/><text class="t" x="400" y="118">Service worker</text><text class="s" x="400" y="142">background/service-worker.js</text><text class="s" x="400" y="164">validates and routes all work</text></a>
+  <a class="n-queue" href="https://github.com/stillware/ImgFetch/blob/main/core/queue.js"><rect class="box" x="380" y="300" width="240" height="80" fill="#fff3d6" stroke="#d97706"/><text class="t" x="400" y="335">Download queue</text><text class="s" x="400" y="358">core/queue.js</text></a>
   <a href="https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"><rect class="box" x="380" y="430" width="240" height="80" fill="#f3e8fd" stroke="#7c3aed"/><text class="t" x="400" y="465">Convert and pack</text><text class="s" x="400" y="488">offscreen/offscreen.js</text></a>
 
   <a href="https://github.com/stillware/ImgFetch/blob/main/core/fullpage-capture.js"><rect class="box" x="700" y="70" width="220" height="80" fill="#e2f5e9" stroke="#1e9e62"/><text class="t" x="720" y="105">Full page planner</text><text class="s" x="720" y="128">core/fullpage-capture.js</text></a>
   <a href="https://github.com/stillware/ImgFetch/blob/main/background/idb.js"><rect class="box" x="700" y="190" width="220" height="80" fill="#e2f5e9" stroke="#1e9e62"/><text class="t" x="720" y="225">Capture store</text><text class="s" x="720" y="248">background/idb.js</text></a>
-  <a href="https://github.com/stillware/ImgFetch/blob/main/pages/annotate.js"><rect class="box" x="700" y="340" width="220" height="80" fill="#e2f5e9" stroke="#1e9e62"/><text class="t" x="720" y="375">Screenshot editor</text><text class="s" x="720" y="398">pages/annotate.js</text></a>
+  <a class="n-editor" href="https://github.com/stillware/ImgFetch/blob/main/pages/annotate.js"><rect class="box" x="700" y="340" width="220" height="80" fill="#e2f5e9" stroke="#1e9e62"/><text class="t" x="720" y="375">Screenshot editor</text><text class="s" x="720" y="398">pages/annotate.js</text></a>
   <a href="https://github.com/stillware/ImgFetch/blob/main/shared/copy-shot.js"><rect class="box" x="700" y="450" width="220" height="70" fill="#e2f5e9" stroke="#1e9e62"/><text class="t" x="720" y="482">Copy to clipboard</text><text class="s" x="720" y="503">shared/copy-shot.js</text></a>
 </svg>
