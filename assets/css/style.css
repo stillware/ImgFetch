@@ -938,3 +938,25 @@ html.is-chrome .cta-panel .buttons .cta-edge { background: transparent; color: v
   .shots .shot, .guide-shot .shot, .shots .shot img, .guide-shot .shot img, .shot-card figcaption { transition: none; transform: none; }
   .lb-frame, .lightbox::backdrop { animation: none; }
 }
+
+/* v17: frames match each screenshot's natural aspect — no empty side spacing.
+   Gallery pairs portrait + landscape in a row; card width is proportional to
+   aspect (--ar), so both frames in a row share the exact same height and the
+   captions start on one line. UI fills the frame edge to edge. */
+.shots { display: flex; flex-direction: column; gap: clamp(34px, 4vw, 46px); }
+.shot-row { display: flex; gap: 28px; align-items: flex-start; }
+.shot-row .shot-card { flex: var(--ar) 1 0; min-width: 0; }
+.shots .shot, .guide-shot .shot { aspect-ratio: var(--ar, 4 / 3); }
+.shots .shot img, .guide-shot .shot img { padding: 0; object-fit: cover; }
+.shot-card figcaption { min-height: 0; }
+@media (hover: hover) and (pointer: fine) {
+  /* No image zoom: the UI now fills the frame, zooming would cut its edges.
+     Lift + tilt carry the motion. */
+  .shots .shot:hover img, .guide-shot .shot:hover img { transform: none; }
+}
+.guide-shot--portrait { max-width: 430px; margin-inline: auto; width: 100%; }
+@media (max-width: 760px) {
+  .shot-row { flex-direction: column; gap: 34px; }
+  .shot-row .shot-card { flex: none; width: 100%; }
+  .shot-row .shot-card[style*="--ar:0."] { max-width: 430px; margin-inline: auto; }
+}
