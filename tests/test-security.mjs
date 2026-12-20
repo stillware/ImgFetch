@@ -1111,6 +1111,17 @@ console.log('8. message validation hostile table');
       assert.ok(!(type in SENDER_RULES), type);
     }
   });
+  // Regression: QUEUE_CAPTURE_AFTER_PERMISSION was in MESSAGE_TYPES but
+  // missing from SENDER_RULES, so the worker answered 'forbidden' and the
+  // queued first-capture intent was never stored; Allow alone did not
+  // start the capture and a second click was needed.
+  t('every inbound message type has a sender rule', () => {
+    const outboundOnly = new Set(['QUEUE_UPDATE', 'SCAN_DONE', 'NOTICE', 'NOTICE_TEXT', 'HISTORY_THUMB']);
+    for (const type of MESSAGE_TYPES) {
+      if (outboundOnly.has(type)) continue;
+      assert.ok(type in SENDER_RULES, `${type} has no SENDER_RULES entry`);
+    }
+  });
   console.log(`  (8) ${n} message cases`);
 }
 

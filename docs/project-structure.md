@@ -266,8 +266,8 @@ ImgFetch/
     ├── test-scan-summary.mjs # 12: scan summary card arithmetic checks
     ├── test-scanner.mjs # 18: relevance scoring checks
     ├── test-scanner-fixtures.mjs # 48: Task 2 fixture review: dashboard, news, gallery, product, lazy pages
-    ├── test-security-fuzz.mjs # 444489: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
-    ├── test-security.mjs # 593: security checks, hostile input tables, forbidden API scan, fuzz
+    ├── test-security-fuzz.mjs # 444735: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
+    ├── test-security.mjs # 594: security checks, hostile input tables, forbidden API scan, fuzz
     ├── test-svg.mjs # 12: SVG sanitizer checks with a stub DOM
     ├── test-svg-real-dom.mjs # 18: SVG sanitizer checks with a real DOM through jsdom
     ├── test-undo-redo.mjs # 13: undo and redo stack checks

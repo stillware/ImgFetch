@@ -427,7 +427,11 @@ export async function ensureCapturePermissionOrQueue(chromeApi, captureType, que
       && (await perms.contains({ origins: [...CAPTURE_PERMISSION_ORIGINS] })) === true;
   } catch { already = false; }
   if (already) return 'granted';
-  try { await queueFn(captureType); } catch { /* queue is best-effort */ }
+  try { await queueFn(captureType); } catch (err) {
+    // Not best-effort: if the intent is not stored, Allow cannot resume
+    // the capture (the prompt closes the popup). Surface it loudly.
+    console.error('ImgFetch: could not queue capture before permission prompt', err);
+  }
   let granted = false;
   try {
     granted = (await perms.request({ origins: [...CAPTURE_PERMISSION_ORIGINS] })) === true;

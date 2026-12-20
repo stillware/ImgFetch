@@ -1784,7 +1784,9 @@ async function resumePendingCapture() {
 if (chrome.permissions && chrome.permissions.onAdded) {
   chrome.permissions.onAdded.addListener((perms) => {
     const origins = (perms && perms.origins) || [];
-    if (origins.includes('<all_urls>')) resumePendingCapture();
+    // Chrome may report the granted all-sites origin normalized
+    // ('*://*/*') instead of the literal '<all_urls>' that was asked for.
+    if (origins.some((o) => o === '<all_urls>' || o === '*://*/*')) resumePendingCapture();
   });
 }
 

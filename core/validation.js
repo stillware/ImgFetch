@@ -250,6 +250,7 @@ export const SENDER_RULES = {
   CLEAR_QUEUE: ['extension'],
   GET_HISTORY: ['extension'],
   CLEAR_HISTORY: ['extension'],
+  QUEUE_CAPTURE_AFTER_PERMISSION: ['extension'],
   CAPTURE_VISIBLE: ['extension'],
   CAPTURE_AREA: ['extension'],
   CAPTURE_ELEMENT: ['extension'],
