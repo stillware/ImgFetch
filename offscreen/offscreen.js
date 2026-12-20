@@ -957,15 +957,35 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
    * receives the record id and the byte size.
    */
   function capturesDb() {
+    // Open WITHOUT a version: background/idb.js owns the schema and is
+    // at v2 (historyThumbs). Opening with a hard-coded 1 here threw
+    // VersionError ("requested version (1) is less than the existing
+    // version (2)") at STITCH_END_BLOB once the worker had created
+    // the v2 database, so every full-page capture failed at the last
+    // step with a generic error. No version = open whatever exists;
+    // only a brand-new database (or one missing the store) upgrades.
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open('imgfetch', 1);
+      const req = indexedDB.open('imgfetch');
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('captures')) {
           db.createObjectStore('captures', { keyPath: 'id' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        if (db.objectStoreNames.contains('captures')) { resolve(db); return; }
+        const next = db.version + 1;
+        db.close();
+        const up = indexedDB.open('imgfetch', next);
+        up.onupgradeneeded = () => {
+          if (!up.result.objectStoreNames.contains('captures')) {
+            up.result.createObjectStore('captures', { keyPath: 'id' });
+          }
+        };
+        up.onsuccess = () => resolve(up.result);
+        up.onerror = () => reject(up.error);
+      };
       req.onerror = () => reject(req.error);
     });
   }

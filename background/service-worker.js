@@ -2392,10 +2392,30 @@ async function captureFullPageInner(tab) {
   fullCaptureCancel = false;
   const startedAt = Date.now();
 
+  // Stage-tagged failure: the user sees the same honest message, the
+  // worker console names the exact stage that failed.
+  const fail = (stage, err) => {
+    console.error('[ImgFetch capture] failed at stage:', stage, err || '');
+    try { chrome.storage.local.set({ lastCaptureError: { stage, at: Date.now(), detail: String((err && err.message) || err || '').slice(0, 200) } }); } catch { /* diagnostics only */ }
+    return new Error(friendlyError('capture-failed'));
+  };
+  // Freeze motion BEFORE describing/scrolling: smooth-scroll pages
+  // otherwise animate every programmatic scroll and read back stale
+  // positions. Restored by restoreCaptureTarget on every path below.
+  await runInPageFunc(tabId, () => window.__imgfetch.setCaptureStyleLock(true)).catch(() => {});
+  const unlockPage = async () => {
+    await runInPageFunc(tabId, () => window.__imgfetch.restoreCaptureTarget()).catch(() => {});
+  };
   // FIX 4.1: describe the page's scrollable regions and pick the capture
   // target (document, inner container, or same-origin iframe).
-  const ctx = await runInPageFunc(tabId, () => window.__imgfetch.describeScrollContext());
-  if (!ctx || !ctx.doc) throw new Error(friendlyError('capture-failed'));
+  let ctx;
+  try {
+    ctx = await runInPageFunc(tabId, () => window.__imgfetch.describeScrollContext());
+  } catch (err) {
+    await unlockPage();
+    throw fail('describe', err);
+  }
+  if (!ctx || !ctx.doc) { await unlockPage(); throw fail('describe-empty'); }
   const picked = pickScrollTarget(ctx);
   const target = picked.target;
   const notices = picked.notices || {};
@@ -2409,16 +2429,12 @@ async function captureFullPageInner(tab) {
   } else {
     const list = target.kind === 'frame' ? (ctx.frames || []) : (ctx.containers || []);
     const rep = list.find((c) => c.token === target.token);
-    if (!rep) throw new Error(friendlyError('capture-failed'));
+    if (!rep) { await unlockPage(); throw fail('target-report'); }
     fullW = rep.scrollW; fullH = rep.scrollH;
     boxW = rep.clientW; boxH = rep.clientH;
   }
   let currentFullW = fullW;
   let currentFullH = fullH;
-
-  // Round 4: freeze CSS animations/transitions for the whole capture
-  // (restored by restoreCaptureTarget in the finally below).
-  await runInPageFunc(tabId, () => window.__imgfetch.setCaptureStyleLock(true)).catch(() => {});
 
   // H2: never capture the wrong tab. This only READS tab state; our own
   // capture work opens no tab and takes no focus until the very end, so
@@ -2436,13 +2452,14 @@ async function captureFullPageInner(tab) {
   const origWinScroll = await runInPageFunc(tabId, () => ({ x: window.scrollX || 0, y: window.scrollY || 0 }));
   let box = null; // CSS px crop box for container/frame targets
   if (target.kind !== 'document') {
-    box = await runInPageFunc(tabId, (t) => window.__imgfetch.ensureTargetVisible(t), [target]);
-    if (!box) throw new Error(friendlyError('capture-failed'));
+    box = await runInPageFunc(tabId, (t) => window.__imgfetch.ensureTargetVisible(t), [target])
+      .catch(async (err) => { await unlockPage(); throw fail('ensure-visible', err); });
+    if (!box) { await unlockPage(); throw fail('ensure-visible-empty'); }
     // The tile shows the box/window intersection; plan the tile grid on
     // what is actually visible so tiles and crops agree exactly.
     const visW = Math.min(box.x + box.w, ctx.viewportW) - Math.max(box.x, 0);
     const visH = Math.min(box.y + box.h, ctx.viewportH) - Math.max(box.y, 0);
-    if (!(visW >= 50 && visH >= 50)) throw new Error(friendlyError('capture-failed'));
+    if (!(visW >= 50 && visH >= 50)) { await unlockPage(); throw fail('target-box'); }
     boxW = visW;
     boxH = visH;
   }
@@ -2481,7 +2498,7 @@ async function captureFullPageInner(tab) {
           fullW, fullH, viewportW: boxW, viewportH: boxH, dpr, maxArea: areaBudget,
         });
       }
-      if (!ok) throw new Error(friendlyError('capture-failed'));
+      if (!ok) throw fail('alloc-probe');
     }
   }
 
@@ -2660,12 +2677,27 @@ async function captureFullPageInner(tab) {
             // Scroll the target; read back the ACTUAL position and derive
             // exact integer device-px offsets from it, so even a browser
             // that snaps fractional scrolls stitches without gaps.
-            const actual = await runInPageFunc(
+            let actual = await runInPageFunc(
               tabId,
               (t, x, y) => window.__imgfetch.scrollCaptureTarget(t, x, y),
               [target, tile.sx, tile.sy],
             );
-            if (!actual) throw new Error(friendlyError('capture-failed'));
+            if (!actual) throw fail('scroll-target');
+            // A target that does not move when asked (wrong scroller,
+            // virtual list still rendering) would stitch the same tile
+            // repeatedly. Retry once after a settle wait; if it is
+            // still stuck well before the bottom, fail honestly with
+            // the stage named instead of delivering a repeated image.
+            if (tile.sy > 4 && (actual.y || 0) < tile.sy - boxH / 2 && tile.sy < currentFullH - boxH - 4) {
+              await new Promise((r) => setTimeout(r, 400));
+              const retry = await runInPageFunc(
+                tabId,
+                (t, x, y) => window.__imgfetch.scrollCaptureTarget(t, x, y),
+                [target, tile.sx, tile.sy],
+              ).catch(() => null);
+              if (retry) actual = retry;
+              if ((actual.y || 0) < tile.sy - boxH / 2) throw fail('scroll-stuck', { want: tile.sy, got: actual.y });
+            }
             const ax = Math.round((actual.x || 0) * dpr);
             const ay = Math.round((actual.y || 0) * dpr);
             // After the first tile, hide fixed AND sticky headers/banners
@@ -2695,7 +2727,7 @@ async function captureFullPageInner(tab) {
             if (!(await tabStillActive())) { stopped = { reason: 'tab', total: plan.parts.length }; break; }
             const shot = await captureTile(windowId);
             lastCaptureAt = Date.now();
-            if (!shot) throw new Error(friendlyError('capture-failed'));
+            if (!shot) throw fail('tile-capture');
             if (fullCaptureCancel) { stopped = { reason: 'cancel', total: plan.parts.length }; break; }
             if (!(await tabStillActive())) { stopped = { reason: 'tab', total: plan.parts.length }; break; }
             tileNo += 1;
@@ -2713,7 +2745,7 @@ async function captureFullPageInner(tab) {
                 phase: 'capturing',
               });
             }
-            if (!(await flushStitch())) throw new Error(friendlyError('capture-failed'));
+            if (!(await flushStitch())) throw fail('stitch-flush');
             const tileMsg = {
               type: 'STITCH_TILE',
               dataUrl: shot,
@@ -2755,7 +2787,7 @@ async function captureFullPageInner(tab) {
             const nd = Math.round(sz.scrollH * dpr);
             const ndw = Math.round(sz.scrollW * dpr);
             if (ndw === plan.devW && nd >= plan.devH + plan.tileH && singleColumn()) {
-              if (!(await flushStitch())) throw new Error(friendlyError('capture-failed'));
+              if (!(await flushStitch())) throw fail('stitch-flush-grow');
               const beforeTiles = part.tiles.length;
               await extendCurrentPart(part, nd);
               if (part.tiles.length > beforeTiles) continue;
@@ -2766,7 +2798,7 @@ async function captureFullPageInner(tab) {
           settleWaits += 1;
           await new Promise((r) => setTimeout(r, 350));
         }
-        if (!(await flushStitch())) throw new Error(friendlyError('capture-failed'));
+        if (!(await flushStitch())) throw fail('stitch-flush-end');
       } catch (err) {
         await offscreenCall({ type: 'STITCH_ABORT' }).catch(() => null);
         throw err;
@@ -2808,8 +2840,8 @@ async function captureFullPageInner(tab) {
           id: makeCaptureId(), partIndex: part.index, partTotal: plan.parts.length,
           groupId, groupOpen: true, at: Date.now(),
         },
-      }).catch(() => null);
-      if (!end || !end.ok) throw new Error(friendlyError('capture-failed'));
+      }).catch((err) => ({ ok: false, error: String((err && err.message) || err) }));
+      if (!end || !end.ok) throw fail('stitch-end', end && end.error);
       await registerStoredCapture(end.id, {
         width: end.width, height: end.height, partIndex: part.index,
         partTotal: plan.parts.length, groupId, at: Date.now(), bytes: end.bytes,
@@ -2853,7 +2885,7 @@ async function captureFullPageInner(tab) {
   }
   if (!partIds.length) {
     if (stopped && stopped.reason === 'cancel') throw new Error(friendlyError('cancelled'));
-    throw new Error(friendlyError('capture-failed'));
+    throw fail('no-parts');
   }
   if (stopped) {
     if (stopped.reason === 'cap') {

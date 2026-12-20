@@ -324,5 +324,18 @@ for (const dpr of [1, 1.25, 1.5, 2, 3]) {
   });
   check('app-shell: inner container wins over non-scrolling document', r.target.kind === 'container' && r.target.token === 'c0');
 }
+{
+  // Regression: offscreen stitcher must not open the capture DB at a
+  // hard-coded older version than background/idb.js (VersionError at
+  // STITCH_END_BLOB failed every full-page capture at the last step),
+  // and the scanner version guard must move with scanner changes so a
+  // stale injected copy in an old tab cannot block the update.
+  const fs = await import('node:fs');
+  const off = fs.readFileSync(new URL('../offscreen/offscreen.js', import.meta.url), 'utf8');
+  check('offscreen opens capture DB without a hard-coded version', !/indexedDB\.open\('imgfetch',\s*\d+\)/.test(off.replace(/indexedDB\.open\('imgfetch', next\)/, '')));
+  const scan = fs.readFileSync(new URL('../content/scanner.js', import.meta.url), 'utf8');
+  check('scanner version guard is current', /__v === 2/.test(scan) && /__v: 2/.test(scan));
+  check('scanner does not probe-scroll candidates', !/probeCanScroll/.test(scan));
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

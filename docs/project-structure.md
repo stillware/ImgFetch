@@ -243,7 +243,7 @@ ImgFetch/
     ├── test-crop-rect.mjs # 87: Crop geometry and crop undo history checks
     ├── test-data-url.mjs # 13: chunked data URL decoder checks
     ├── test-deep-security.mjs # 25: deep-security audit regression checks (SVG, candidates, redirects, senders, CSP)
-    ├── test-fullpage-parts.mjs # 97: part split, limit, and no truncation checks
+    ├── test-fullpage-parts.mjs # 100: part split, limit, and no truncation checks
     ├── test-fuzz-url-guard.mjs # 3000: seeded URL guard fuzz cases
     ├── test-html-modules.mjs # 31: page script module loading checks
     ├── test-i18n-core.mjs # 126: localization core checks for fallback and plurals

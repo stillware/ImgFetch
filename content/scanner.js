@@ -29,7 +29,7 @@
  */
 (() => {
   'use strict';
-  if (window.__imgfetch && window.__imgfetch.__v === 1) return;
+  if (window.__imgfetch && window.__imgfetch.__v === 2) return; // bump on scanner changes: a stale injected copy in an old tab must never block the updated scanner
 
   // L12: scanner discovery cap for data: URLs (2 MB). Scan results travel
   // through extension messaging, keep them small. The download path allows
@@ -1293,16 +1293,29 @@
    * Returns plain JSON: { dpr, viewportW, viewportH, doc, containers,
    * frames, crossOriginClipped }.
    */
-  function probeCanScroll(getPos, setPos, maxPos) {
-    try {
-      const orig = getPos();
-      const target = orig + 10 <= maxPos ? orig + 10 : Math.max(0, orig - 10);
-      if (target === orig) return false;
-      setPos(target);
-      const moved = Math.abs(getPos() - orig) > 1;
-      setPos(orig);
-      return moved;
-    } catch { return false; }
+  // Token -> element registry for capture candidates. A dataset mark
+  // alone is not enough: candidates inside shadow roots are invisible
+  // to document.querySelector, and app frameworks can wipe unknown
+  // attributes or re-render the marked node between describe and use.
+  const captureRegistry = new Map();
+
+  /** Every element in the document and in open shadow roots (capped). */
+  function collectElements(cap) {
+    const out = [];
+    const queue = [document];
+    while (queue.length && out.length < cap) {
+      const root = queue.shift();
+      let els;
+      try { els = root.querySelectorAll('*'); } catch { continue; }
+      for (let i = 0; i < els.length && out.length < cap; i++) {
+        const el = els[i];
+        out.push(el);
+        try {
+          if (el.shadowRoot) queue.push(el.shadowRoot);
+        } catch { /* closed shadow root: unreachable, skip */ }
+      }
+    }
+    return out;
   }
 
   function describeScrollContext() {
@@ -1320,12 +1333,16 @@
       crossOriginClipped: false,
     };
     // One pass over the DOM: every large, visible, scrollable element.
+    captureRegistry.clear();
     const scrollables = [];
-    const els = document.querySelectorAll('*');
-    const cap = Math.min(els.length, 60000);
-    for (let i = 0; i < cap; i++) {
+    const els = collectElements(60000);
+    for (let i = 0; i < els.length; i++) {
       const el = els[i];
-      if (el === de || el === body) continue;
+      if (el === de) continue;
+      // body is a candidate only when IT is the scroller (fixed height,
+      // explicit overflow); on normal pages its clientHeight is the
+      // whole content height and isScrollableEl already rejects it.
+      if (el === body && el.clientHeight > vh + 4) continue;
       if (el.hasAttribute && el.hasAttribute('data-imgfetch-toast')) continue;
       if (!isScrollableEl(el)) continue;
       let r;
@@ -1337,13 +1354,16 @@
       if (!isVisibleBox(r, vw, vh)) continue;
       if (el.clientWidth < 200 || el.clientHeight < 200) continue; // "large" containers only
       // App-shell pages (e.g. Google AI Mode) have wrappers whose
-      // scrollHeight is huge but which never actually scroll; only a
-      // real scroller (overflow auto/scroll and a probe scroll that
-      // moves) may become the capture target.
+      // scrollHeight is huge but which never actually scroll; only an
+      // explicit scroller (computed overflow auto/scroll/overlay with
+      // content taller than its box) may become the capture target.
+      // Do NOT probe-scroll to verify: with scroll-behavior:smooth the
+      // probe position has not moved yet when read back, which wrongly
+      // rejected the real scroller, and probing every candidate also
+      // disturbs virtual lists and lazy loaders.
       let oy = '';
       try { oy = getComputedStyle(el).overflowY || ''; } catch { /* ignore */ }
       if (!/auto|scroll|overlay/.test(oy)) continue;
-      if (!probeCanScroll(() => el.scrollTop, (v) => { el.scrollTop = v; }, el.scrollHeight - el.clientHeight)) continue;
       scrollables.push(el);
     }
     // A candidate "contains a nested scroller with hidden content" when a
@@ -1368,14 +1388,29 @@
       clientW: de.clientWidth || vw,
       clientH: de.clientHeight || vh,
       nestedHidden: nestedHiddenIn(de, vw, vh),
-      canScroll: probeCanScroll(() => window.scrollY, (v) => window.scrollTo(window.scrollX, v), Math.max(de.scrollHeight, body ? body.scrollHeight : 0) - vh),
+      // The window scrolls when content exceeds the viewport and
+      // neither html nor body clips it (body overflow propagates to
+      // the viewport when html's is visible). No probe scroll: smooth
+      // scrolling made the probe read back unmoved and misreport a
+      // scrolling document as stuck.
+      canScroll: (() => {
+        const tall = Math.max(de.scrollHeight || 0, body ? body.scrollHeight || 0 : 0) > vh + 4;
+        if (!tall) return false;
+        let oyDe = ''; let oyBody = '';
+        try { oyDe = getComputedStyle(de).overflowY || ''; } catch { /* ignore */ }
+        try { oyBody = body ? getComputedStyle(body).overflowY || '' : ''; } catch { /* ignore */ }
+        if (/hidden|clip/.test(oyDe)) return false;
+        if ((oyDe === 'visible' || oyDe === '') && /hidden|clip/.test(oyBody)) return false;
+        return true;
+      })(),
     };
     scrollables.forEach((el, i) => {
       const token = `c${i}`;
+      captureRegistry.set(token, el);
       try {
         el.dataset.imgfetchScrollCandidate = token;
       } catch {
-        /* marking is best-effort; the worker falls back honestly */
+        /* marking is best-effort; the registry is the primary lookup */
       }
       out.containers.push({
         token,
@@ -1397,6 +1432,7 @@
       }
       if (r.width < 50 || r.height < 50) continue;
       const token = `f${i}`;
+      captureRegistry.set(token, f);
       try {
         f.dataset.imgfetchScrollCandidate = token;
       } catch {
@@ -1446,6 +1482,8 @@
   /** Find a marked capture candidate by its token. */
   function findCandidate(token) {
     if (!token) return null;
+    const hit = captureRegistry.get(String(token));
+    if (hit && hit.isConnected) return hit;
     try {
       return document.querySelector(`[data-imgfetch-scroll-candidate="${CSS.escape(String(token))}"]`);
     } catch {
@@ -1464,16 +1502,16 @@
       const f = findCandidate(t.token);
       const w = f && f.contentWindow;
       if (!w) throw new Error('no-frame-target');
-      w.scrollTo(x, y);
+      try { w.scrollTo({ left: x, top: y, behavior: 'instant' }); } catch { w.scrollTo(x, y); }
       return { x: w.scrollX || 0, y: w.scrollY || 0 };
     }
     if (t.kind === 'container') {
       const el = findCandidate(t.token);
       if (!el) throw new Error('no-container-target');
-      el.scrollTo(x, y);
+      try { el.scrollTo({ left: x, top: y, behavior: 'instant' }); } catch { el.scrollTo(x, y); }
       return { x: el.scrollLeft || 0, y: el.scrollTop || 0 };
     }
-    window.scrollTo(x, y);
+    try { window.scrollTo({ left: x, top: y, behavior: 'instant' }); } catch { window.scrollTo(x, y); }
     return { x: window.scrollX || 0, y: window.scrollY || 0 };
   }
 
@@ -1660,6 +1698,7 @@
       }
     }
     savedAncestorScroll = [];
+    captureRegistry.clear();
     try {
       document.querySelectorAll('[data-imgfetch-scroll-candidate]').forEach((el) => {
         try {
@@ -1753,7 +1792,7 @@
   }
 
   window.__imgfetch = {
-    __v: 1,
+    __v: 2,
     scanPage,
     findBestSource,
     findRankedSources,
