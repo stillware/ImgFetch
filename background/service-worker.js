@@ -2079,37 +2079,26 @@ async function finishCapture(dataUrl, width, height, opts = {}) {
   await rememberCapture(id, record);
   const st = await getSettings();
   const page = st.annotateAfterCapture ? 'pages/annotate.html' : 'pages/capture.html';
-  // Single captures reuse one result tab; a caller that must not reuse
-  // (none today) can say so explicitly.
-  await openResultTab(page, id, { reuse: opts.reuse !== false });
+  await openResultTab(page, id);
   return { id };
 }
 
 /**
- * Result tabs for screenshots. Single captures reuse one result tab (each
- * new capture replaces the previous one instead of spawning a tab per
- * screenshot); the parts of a split capture each get their own tab.
- * Returns the tab id.
+ * Result tab for a screenshot. Every capture opens its OWN tab.
+ *
+ * The old code reused one result tab by updating only the URL hash
+ * (annotate.html#<new-id>) and immediately reloading it. That is a
+ * race: the reload can win over the hash commit, so the tab comes
+ * back showing the PREVIOUS capture even though the new capture was
+ * stored fine (reproduced in Chromium: CAPTURE_VISIBLE returned a
+ * new id while the editor tab still showed the old hash and image;
+ * the same happened for CAPTURE_FULL). Reuse also destroyed any
+ * annotations in the previous editor. A fresh tab per capture has
+ * neither problem. Returns the tab id.
  */
-let resultTabId = 0;
-
-async function openResultTab(page, id, opts = {}) {
+async function openResultTab(page, id) {
   const url = chrome.runtime.getURL(`${page}#${id}`);
-  const reuse = opts.reuse !== false;
-  if (reuse && resultTabId) {
-    try {
-      await chrome.tabs.get(resultTabId);
-      await chrome.tabs.update(resultTabId, { url, active: true });
-      // Hash-only updates don't reload the page, force it so the new
-      // capture id is picked up.
-      await chrome.tabs.reload(resultTabId);
-      return resultTabId;
-    } catch {
-      resultTabId = 0; // tab was closed, fall through and create
-    }
-  }
   const tab = await chrome.tabs.create({ url });
-  if (reuse) resultTabId = tab.id;
   return tab.id;
 }
 
@@ -2172,7 +2161,7 @@ async function captureRegion(tab, mode, pick) {
   const id = makeCaptureId();
   const st = await getSettings();
   const page = st.annotateAfterCapture ? 'pages/annotate.html' : 'pages/capture.html';
-  const tabId = await openResultTab(page, id, { reuse: true });
+  const tabId = await openResultTab(page, id);
   try {
     // FIX 4.6: the overlay reports device-pixel rects; the crop cuts 1:1
     // with no resampling. Cropping in the worker (createImageBitmap plus
@@ -2897,14 +2886,14 @@ async function captureFullPageInner(tab) {
         text: t('parts_stopped', { count: partIds.length, total: Math.max(stopped.total || 0, partIds.length) }),
       });
     }
-    await openResultTab('pages/parts.html', groupId, { reuse: false });
+    await openResultTab('pages/parts.html', groupId);
     endCaptureProgress('stopped');
     return { id: partIds[0], partIds, groupId, stopped: true };
   }
   if (partIds.length === 1) {
     const st = await getSettings();
     const page = st.annotateAfterCapture ? 'pages/annotate.html' : 'pages/capture.html';
-    await openResultTab(page, partIds[0], { reuse: true });
+    await openResultTab(page, partIds[0]);
     if (tileNo > 1) {
       broadcast({
         type: 'NOTICE_TEXT',
@@ -2914,7 +2903,7 @@ async function captureFullPageInner(tab) {
     endCaptureProgress('done');
     return { id: partIds[0], partIds, groupId };
   }
-  await openResultTab('pages/parts.html', groupId, { reuse: false });
+  await openResultTab('pages/parts.html', groupId);
   endCaptureProgress('done');
   return { id: partIds[0], partIds, groupId };
 }
