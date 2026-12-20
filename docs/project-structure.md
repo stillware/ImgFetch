@@ -253,7 +253,7 @@ ImgFetch/
     ├── test-make-firefox-manifest.mjs # 27: Firefox manifest derivation checks
     ├── test-motion.mjs # 797: Phase 5 Part G motion audit: token scale, forbidden properties, reduced motion, pairing rules, shared-layer use
     ├── test-no-lossy-pipeline.mjs # 3: static scan that the capture pipeline stays lossless
-    ├── test-offscreen-bridge.mjs # 69: offscreen bridge route, sender, and host permission checks
+    ├── test-offscreen-bridge.mjs # 72: offscreen bridge route, sender, and host permission checks
     ├── test-overlay.mjs # 9: element picker checks
     ├── test-parts-overview.mjs # 49: Parts overview and platform helper checks
     ├── test-perf-budget.mjs # 12: performance budget checks over recorded results
@@ -266,7 +266,7 @@ ImgFetch/
     ├── test-scan-summary.mjs # 12: scan summary card arithmetic checks
     ├── test-scanner.mjs # 18: relevance scoring checks
     ├── test-scanner-fixtures.mjs # 48: Task 2 fixture review: dashboard, news, gallery, product, lazy pages
-    ├── test-security-fuzz.mjs # 444663: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
+    ├── test-security-fuzz.mjs # 444489: Phase 6 second-pass hostile-input fuzz, 36000 cases over 6 targets, fixed seed
     ├── test-security.mjs # 593: security checks, hostile input tables, forbidden API scan, fuzz
     ├── test-svg.mjs # 12: SVG sanitizer checks with a stub DOM
     ├── test-svg-real-dom.mjs # 18: SVG sanitizer checks with a real DOM through jsdom

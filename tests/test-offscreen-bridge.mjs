@@ -425,5 +425,21 @@ check('openPopup: sync throw reports false',
   check('capture permission: decline returns false', await ensureCapturePermission({ permissions: { request: async () => false } }) === false);
   check('capture permission: missing API returns false', await ensureCapturePermission({}) === false);
 }
+{
+  const { ensureCapturePermissionOrQueue } = await import('../shared/offscreen-bridge.js');
+  const queued = [];
+  const queueFn = async (t) => { queued.push(t); };
+  const grantedApi = { permissions: { contains: async () => true, request: async () => { throw new Error('must not prompt'); } } };
+  check('capture queue: already granted sends itself, no queue',
+    await ensureCapturePermissionOrQueue(grantedApi, 'CAPTURE_FULL', queueFn) === 'granted' && queued.length === 0);
+  const firstApi = { permissions: { contains: async () => false, request: async () => true } };
+  check('capture queue: first grant queues intent before prompt, worker resumes',
+    await ensureCapturePermissionOrQueue(firstApi, 'CAPTURE_VISIBLE', queueFn) === 'queued'
+    && JSON.stringify(queued) === JSON.stringify(['CAPTURE_VISIBLE']));
+  const declineApi = { permissions: { contains: async () => false, request: async () => false } };
+  check('capture queue: decline clears queued intent',
+    await ensureCapturePermissionOrQueue(declineApi, 'CAPTURE_AREA', queueFn) === 'granted'
+    && JSON.stringify(queued) === JSON.stringify(['CAPTURE_VISIBLE', 'CAPTURE_AREA', '']));
+}
 console.log(`${pass} passed, ${fail} failed${skipped ? `, ${skipped} skipped` : ''}`);
 if (fail > 0) process.exit(1);

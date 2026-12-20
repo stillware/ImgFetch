@@ -37,7 +37,7 @@ import { summarizeScan } from '../core/scan-state.js';
 import { initI18n, t, applyI18n, onLanguageChange } from '../shared/i18n.js';
 import { normalizeUrl, isPrivateNetworkFetchBlocked } from '../core/urls.js';
 import { isTrustedBroadcastSender } from '../core/validation.js';
-import { ensureCapturePermission } from '../shared/offscreen-bridge.js';
+import { ensureCapturePermissionOrQueue } from '../shared/offscreen-bridge.js';
 
 const UI = window.ImgFetchUI;
 
@@ -707,11 +707,15 @@ function onCaptureProgressMessage(msg) {
 /* ------------------------------------------------------------------ */
 
 function wireHome() {
+  // First-time permission prompt closes the popup; queue the intent
+  // with the worker first so Allow alone starts the capture.
+  const shotPermission = (type) => ensureCapturePermissionOrQueue(
+    chrome, type, (t) => UI.send('QUEUE_CAPTURE_AFTER_PERMISSION', { captureType: t }));
   $('btnScan').addEventListener('click', doScan);
   $('btnRescan').addEventListener('click', doScan);
   $('btnShotVisible').addEventListener('click', async () => {
     try {
-      await ensureCapturePermission(chrome);
+      if (await shotPermission('CAPTURE_VISIBLE') === 'queued') { window.close(); return; }
       await UI.send('CAPTURE_VISIBLE');
       window.close();
     } catch (err) {
@@ -721,12 +725,12 @@ function wireHome() {
   $('btnShotArea').addEventListener('click', async () => {
     // Permission first (needs this click's gesture), then fire-and-forget:
     // the popup must close so it doesn't swallow the first page click.
-    await ensureCapturePermission(chrome);
+    if (await shotPermission('CAPTURE_AREA') === 'queued') { window.close(); return; }
     UI.send('CAPTURE_AREA').catch(() => {});
     window.close();
   });
   $('btnShotElement').addEventListener('click', async () => {
-    await ensureCapturePermission(chrome);
+    if (await shotPermission('CAPTURE_ELEMENT') === 'queued') { window.close(); return; }
     UI.send('CAPTURE_ELEMENT').catch(() => {});
     window.close();
   });
@@ -738,7 +742,7 @@ function wireHome() {
     setShotButtonsLocked(true);
     armCaptureWatchdog();
     try {
-      await ensureCapturePermission(chrome);
+      if (await shotPermission('CAPTURE_FULL') === 'queued') { window.close(); return; }
       await UI.send('CAPTURE_FULL');
       window.close();
     } catch (err) {

@@ -1731,6 +1731,63 @@ chrome.downloads.onChanged.addListener((delta) => {
 /* ------------------------------------------------------------------ */
 
 const SCAN_STATE_KEY = 'imgfetch.scanState';
+
+/* Pending capture after first-time permission grant: showing the
+ * optional-permission prompt closes the popup, destroying the click
+ * handler that would have started the capture. The popup queues its
+ * intent here before requesting; permissions.onAdded then starts the
+ * capture itself, so Allow alone is enough, no second click. */
+const PENDING_CAPTURE_KEY = 'imgfetch.pendingCapture';
+const PENDING_CAPTURE_TYPES = new Set(['CAPTURE_VISIBLE', 'CAPTURE_AREA', 'CAPTURE_ELEMENT', 'CAPTURE_FULL']);
+
+async function queuePendingCapture(captureType) {
+  if (!PENDING_CAPTURE_TYPES.has(captureType)) {
+    await chrome.storage.session.remove(PENDING_CAPTURE_KEY).catch(() => {});
+    return { queued: false };
+  }
+  const tab = await activeTab().catch(() => null);
+  await chrome.storage.session.set({
+    [PENDING_CAPTURE_KEY]: {
+      type: captureType,
+      tabId: tab && Number.isInteger(tab.id) ? tab.id : null,
+      windowId: tab && Number.isInteger(tab.windowId) ? tab.windowId : null,
+      at: Date.now(),
+    },
+  }).catch(() => {});
+  return { queued: true };
+}
+
+async function resumePendingCapture() {
+  let pending = null;
+  try {
+    pending = (await chrome.storage.session.get(PENDING_CAPTURE_KEY))[PENDING_CAPTURE_KEY];
+  } catch { return; }
+  if (!pending || !PENDING_CAPTURE_TYPES.has(pending.type)) return;
+  await chrome.storage.session.remove(PENDING_CAPTURE_KEY).catch(() => {});
+  if (Date.now() - (Number(pending.at) || 0) > 2 * 60 * 1000) return; // stale intent
+  // Bring the page the user was on back to the front: captureVisibleTab
+  // and the pickers act on the active tab of the focused window.
+  try {
+    if (Number.isInteger(pending.windowId)) await chrome.windows.update(pending.windowId, { focused: true });
+    if (Number.isInteger(pending.tabId)) await chrome.tabs.update(pending.tabId, { active: true });
+  } catch { /* tab may be gone; capture falls back to the active tab */ }
+  try {
+    if (pending.type === 'CAPTURE_VISIBLE') await captureVisible();
+    else if (pending.type === 'CAPTURE_AREA') await captureArea();
+    else if (pending.type === 'CAPTURE_ELEMENT') await captureElement();
+    else await captureFullPage();
+  } catch (err) {
+    shotError(err);
+  }
+}
+
+if (chrome.permissions && chrome.permissions.onAdded) {
+  chrome.permissions.onAdded.addListener((perms) => {
+    const origins = (perms && perms.origins) || [];
+    if (origins.includes('<all_urls>')) resumePendingCapture();
+  });
+}
+
 const scanInflight = new Map(); // tabId -> Promise (debounce/lock)
 
 async function setScanState(patch) {
@@ -4186,6 +4243,8 @@ async function routeMessage(msg, kind, sender) {
     // so the history row opens the file from the popup/options page
     // itself (shared/history-ui.js openDownloadFile).
 
+    case 'QUEUE_CAPTURE_AFTER_PERMISSION':
+      return queuePendingCapture(String(msg.captureType || ''));
     case 'CAPTURE_VISIBLE':
       return captureVisible();
     case 'CAPTURE_AREA':

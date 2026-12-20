@@ -406,3 +406,37 @@ export async function ensureCapturePermission(chromeApi) {
     return false;
   }
 }
+
+/**
+ * First-time capture flow: showing the permission prompt closes the
+ * popup, so the click handler that awaited request() is destroyed and
+ * the capture never starts (the user had to click again). When the
+ * permission is not yet granted, queue the capture intent with the
+ * service worker BEFORE requesting; the worker's permissions.onAdded
+ * listener then starts the capture itself the moment Allow is tapped,
+ * whether or not this page survived. Returns 'granted' when the caller
+ * should send the capture itself, 'queued' when the worker will.
+ */
+export async function ensureCapturePermissionOrQueue(chromeApi, captureType, queueFn) {
+  const api = resolveChromeApi(chromeApi);
+  const perms = api ? api.permissions : null;
+  if (!perms || typeof perms.request !== 'function') return 'granted';
+  let already = false;
+  try {
+    already = typeof perms.contains === 'function'
+      && (await perms.contains({ origins: [...CAPTURE_PERMISSION_ORIGINS] })) === true;
+  } catch { already = false; }
+  if (already) return 'granted';
+  try { await queueFn(captureType); } catch { /* queue is best-effort */ }
+  let granted = false;
+  try {
+    granted = (await perms.request({ origins: [...CAPTURE_PERMISSION_ORIGINS] })) === true;
+  } catch { granted = false; }
+  if (!granted) {
+    // Declined and this page survived: drop the queued intent so a
+    // later unrelated grant does not fire a stale capture.
+    try { await queueFn(''); } catch { /* ignore */ }
+    return 'granted';
+  }
+  return 'queued';
+}

@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Full-page screenshots now work on app-shell pages such as Google AI Mode, where the window does not scroll and the real scroller is an inner container. ImgFetch now finds the real scroll container, including inside shadow DOM and on smooth-scrolling pages, instead of picking the largest area.
 - Taking a new screenshot while a previous screenshot editor tab is open no longer returns to that old tab showing the previous capture. The result tab was reused by changing only its URL hash and reloading, which raced and could redisplay the old capture; every capture now opens its own result tab, so the previous editor and its annotations are left untouched.
 
+- The first screenshot no longer needs a second click. Showing the one-time permission prompt closes the popup, which destroyed the click that would have started the capture; ImgFetch now queues the capture before asking, and it starts by itself the moment permission is allowed.
+
 ## [1.5.0] - 2026-12-18
 
 ### Changed
