@@ -417,5 +417,13 @@ check('openPopup: sync throw reports false',
     !avifMessage.includes('Chrome') && !avifMessage.includes('Edge') && !avifMessage.includes('130'));
 }
 
+{
+  const { ensureCapturePermission, CAPTURE_PERMISSION_ORIGINS } = await import('../shared/offscreen-bridge.js');
+  let asked = null;
+  const api = { permissions: { request: async (req) => { asked = req; return true; } } };
+  check('capture permission: requests <all_urls> origins', await ensureCapturePermission(api) === true && JSON.stringify(asked) === JSON.stringify({ origins: ['<all_urls>'] }) && CAPTURE_PERMISSION_ORIGINS[0] === '<all_urls>');
+  check('capture permission: decline returns false', await ensureCapturePermission({ permissions: { request: async () => false } }) === false);
+  check('capture permission: missing API returns false', await ensureCapturePermission({}) === false);
+}
 console.log(`${pass} passed, ${fail} failed${skipped ? `, ${skipped} skipped` : ''}`);
 if (fail > 0) process.exit(1);

@@ -37,6 +37,7 @@ import { summarizeScan } from '../core/scan-state.js';
 import { initI18n, t, applyI18n, onLanguageChange } from '../shared/i18n.js';
 import { normalizeUrl, isPrivateNetworkFetchBlocked } from '../core/urls.js';
 import { isTrustedBroadcastSender } from '../core/validation.js';
+import { ensureCapturePermission } from '../shared/offscreen-bridge.js';
 
 const UI = window.ImgFetchUI;
 
@@ -710,19 +711,22 @@ function wireHome() {
   $('btnRescan').addEventListener('click', doScan);
   $('btnShotVisible').addEventListener('click', async () => {
     try {
+      await ensureCapturePermission(chrome);
       await UI.send('CAPTURE_VISIBLE');
       window.close();
     } catch (err) {
       UI.toast(err.message);
     }
   });
-  $('btnShotArea').addEventListener('click', () => {
-    // Fire-and-forget: the popup must close now so it doesn't swallow the
-    // first click on the page. Errors surface as a notification.
+  $('btnShotArea').addEventListener('click', async () => {
+    // Permission first (needs this click's gesture), then fire-and-forget:
+    // the popup must close so it doesn't swallow the first page click.
+    await ensureCapturePermission(chrome);
     UI.send('CAPTURE_AREA').catch(() => {});
     window.close();
   });
-  $('btnShotElement').addEventListener('click', () => {
+  $('btnShotElement').addEventListener('click', async () => {
+    await ensureCapturePermission(chrome);
     UI.send('CAPTURE_ELEMENT').catch(() => {});
     window.close();
   });
@@ -734,6 +738,7 @@ function wireHome() {
     setShotButtonsLocked(true);
     armCaptureWatchdog();
     try {
+      await ensureCapturePermission(chrome);
       await UI.send('CAPTURE_FULL');
       window.close();
     } catch (err) {

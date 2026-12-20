@@ -382,3 +382,27 @@ export async function requestHostPermission(chromeApi, origins) {
     return false;
   }
 }
+
+/**
+ * captureVisibleTab needs the "<all_urls>" host permission or a live
+ * activeTab grant. The manifest http/https hosts do NOT satisfy it,
+ * and the activeTab grant is missing when capture starts from the
+ * options page (or after it lapses), which made every full-page
+ * capture fail with a generic error. "<all_urls>" is therefore an
+ * OPTIONAL host permission, requested from the capture click itself
+ * (the user gesture permissions.request requires). Already-granted
+ * returns true with no prompt. Declining is not fatal: the activeTab
+ * grant from the toolbar/menu may still cover this one capture.
+ */
+export const CAPTURE_PERMISSION_ORIGINS = ['<all_urls>'];
+
+export async function ensureCapturePermission(chromeApi) {
+  const api = resolveChromeApi(chromeApi);
+  const perms = api ? api.permissions : null;
+  if (!perms || typeof perms.request !== 'function') return false;
+  try {
+    return (await perms.request({ origins: [...CAPTURE_PERMISSION_ORIGINS] })) === true;
+  } catch {
+    return false;
+  }
+}

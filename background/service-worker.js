@@ -2317,6 +2317,11 @@ async function captureTile(windowId) {
       errText = String((err && err.message) || err);
     }
     if (shot) return shot;
+    if (/all_urls|activeTab/i.test(errText)) {
+      // Missing capture permission: retrying cannot help, and the
+      // generic "could not capture" hid the real cause. Refuse clearly.
+      throw new Error(t('cap_captureRefused'));
+    }
     if (/MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND/i.test(errText) && quotaWaits < 4) {
       quotaWaits += 1;
       await new Promise((res) => setTimeout(res, 350 * quotaWaits));

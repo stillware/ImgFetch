@@ -127,6 +127,7 @@
     });
     $('btnRetakeVisible').addEventListener('click', async () => {
       try {
+        await chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
         await UI.send('CAPTURE_VISIBLE');
         window.close();
       } catch (err) {
@@ -135,6 +136,7 @@
     });
     $('btnRetakeArea').addEventListener('click', async () => {
       try {
+        await chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
         await UI.send('CAPTURE_AREA');
         window.close();
       } catch (err) {

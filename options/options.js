@@ -24,7 +24,7 @@ import { stripUnknownSettings, normalizeSettings, summarizeSettingsImport } from
 import { isTrustedBroadcastSender } from '../core/validation.js';
 import { initI18n, t, applyI18n, onLanguageChange, setLanguage, LOCALES, LOCALE_INFO } from '../shared/i18n.js';
 import { normalizeHost } from '../core/urls.js';
-import { hasHostPermission, requestHostPermission, HOST_PERMISSION_ORIGINS } from '../shared/offscreen-bridge.js';
+import { hasHostPermission, requestHostPermission, HOST_PERMISSION_ORIGINS, ensureCapturePermission } from '../shared/offscreen-bridge.js';
 import { groupByDay } from '../core/history.js';
 import { buildHistoryRow, historyCountLabel, wireClearHistory, updateHistoryRowThumb } from '../shared/history-ui.js';
 
@@ -676,6 +676,10 @@ function wireBackup() {
 function wireScreenshots() {
   const run = async (type, label) => {
     try {
+      // No activeTab grant exists from the options page, so the
+      // optional <all_urls> capture permission is requested here,
+      // inside this click's user gesture.
+      await ensureCapturePermission(chrome);
       const res = await UI.send(type);
       if (res && res.cancelled) return;
       UI.toast(t('sh_captured', { label }));
