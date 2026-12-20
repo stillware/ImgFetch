@@ -2,13 +2,13 @@
 
 Every permission ImgFetch requests, why it is needed, and what happens without it.
 
-Applies to: ImgFetch 1.5.0
+Applies to: ImgFetch 1.5.1
 Last verified: 2026-12-16
 
 ## Introduction
 
 ImgFetch requests its required permissions at install time.
-It declares one optional permission, `downloads.open`, which is requested only when you click Open on a history row, never at install and never in the background.
+It declares one optional permission, `downloads.open`, requested only when you click Open on a history row, and one optional host permission, `<all_urls>`, requested only when you start a screenshot capture. Neither is requested at install or in the background. The browser's screenshot call requires `<all_urls>` or a live `activeTab` grant; the http/https host permissions alone do not satisfy it, so without this optional grant captures started from Settings (where no `activeTab` grant exists) failed on every site.
 Every entry below matches `manifest.json` exactly: eight required permissions, one optional permission, and two host permissions.
 The security reasoning behind this list is in [the security model](security-model.md).
 

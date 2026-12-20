@@ -2,7 +2,7 @@
 
 An annotated map of every file in the repository, grouped by responsibility, plus the naming conventions.
 
-Applies to: ImgFetch 1.5.0
+Applies to: ImgFetch 1.5.1
 Last verified: 2026-12-16
 
 ## Reading this document
@@ -253,7 +253,7 @@ ImgFetch/
     ├── test-make-firefox-manifest.mjs # 27: Firefox manifest derivation checks
     ├── test-motion.mjs # 797: Phase 5 Part G motion audit: token scale, forbidden properties, reduced motion, pairing rules, shared-layer use
     ├── test-no-lossy-pipeline.mjs # 3: static scan that the capture pipeline stays lossless
-    ├── test-offscreen-bridge.mjs # 66: offscreen bridge route, sender, and host permission checks
+    ├── test-offscreen-bridge.mjs # 69: offscreen bridge route, sender, and host permission checks
     ├── test-overlay.mjs # 9: element picker checks
     ├── test-parts-overview.mjs # 49: Parts overview and platform helper checks
     ├── test-perf-budget.mjs # 12: performance budget checks over recorded results

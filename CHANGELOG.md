@@ -2,10 +2,16 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.5.0
+Applies to: ImgFetch 1.5.1
 Last verified: 2026-12-18
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.5.1] - 2026-12-20
+
+### Fixed
+
+- Screenshots now work on every site. The browser screenshot function needs either an all-sites permission or a fresh toolbar grant, and the extension had neither when capture started from Settings or after the grant expired, so capture failed with a generic error. ImgFetch now requests the all-sites permission as an optional permission when you click a screenshot button; it is never requested at install, and once allowed the prompt does not appear again. If permission is declined, the refusal message says so clearly.
 
 ## [1.5.0] - 2026-12-18
 
@@ -313,6 +319,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 
 Copyright (C) 2026 Stillware. ImgFetch is distributed under the GNU General Public License v3 or later; see [LICENSE](LICENSE).
 
+[1.5.1]: https://github.com/stillware/ImgFetch/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/stillware/ImgFetch/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/stillware/ImgFetch/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/stillware/ImgFetch/compare/v1.2.1...v1.3.0

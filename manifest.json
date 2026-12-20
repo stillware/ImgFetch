@@ -20,6 +20,12 @@
         "default": "Ctrl+Shift+X"
       }
     },
+    "imgfetch-capture-element": {
+      "description": "__MSG_kb_captureElement__",
+      "suggested_key": {
+        "default": "Ctrl+Shift+E"
+      }
+    },
     "imgfetch-scan-page": {
       "description": "__MSG_kb_scanPage__",
       "suggested_key": {
@@ -34,19 +40,13 @@
       "suggested_key": {
         "default": "Alt+Shift+E"
       }
-    },
-    "imgfetch-capture-element": {
-      "description": "__MSG_kb_captureElement__",
-      "suggested_key": {
-        "default": "Ctrl+Shift+E"
-      }
     }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'; frame-src 'none'; connect-src 'self' http: https: data: blob:; img-src 'self' http: https: data: blob:"
   },
-  "description": "__MSG_appDescription__",
   "default_locale": "en",
+  "description": "__MSG_appDescription__",
   "host_permissions": [
     "https://*/*",
     "http://*/*"
@@ -60,6 +60,9 @@
   "manifest_version": 3,
   "minimum_chrome_version": "116",
   "name": "__MSG_appName__",
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "optional_permissions": [
     "downloads.open"
   ],
@@ -75,5 +78,5 @@
     "clipboardWrite"
   ],
   "short_name": "ImgFetch",
-  "version": "1.5.0"
+  "version": "1.5.1"
 }

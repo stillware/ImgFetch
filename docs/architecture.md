@@ -2,7 +2,7 @@
 
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
-Applies to: ImgFetch 1.5.0
+Applies to: ImgFetch 1.5.1
 Last verified: 2026-12-16
 
 ## Purpose and scope
@@ -98,135 +98,20 @@ Core modules in detail:
 
 The simplified classroom version of these diagrams, with talk tracks and pre-rendered slide images, lives in [presentation-diagrams.md](presentation-diagrams.md).
 
-All diagrams use fixed colors, so they read the same in light mode and in dark mode. The classroom Mermaid blocks below share one init directive with the same palette; the architecture overview keeps its own colour groups. All seven classroom diagrams are included below: the use case, component, class, sequence, state machine, and activity diagrams, with sources in `docs/diagrams/mmd/` and images in `docs/diagrams/svg/` and `docs/diagrams/png/`. The classroom blocks match their Mermaid sources byte for byte; the detailed component flowchart, the two detailed sequence diagrams, and the editor flowchart here are written for this document only.
-
-### Architecture overview
-
-The whole extension at a glance: finding and choosing images, the background worker, the screenshot pipeline, and the pure logic modules. Each labelled node links to its source file on GitHub, and the main flows are animated where the renderer supports Mermaid edge animation. Source: [mmd](diagrams/mmd/architecture-overview.mmd). An animated SVG version for the website lives at `assets/img/architecture-animated.svg`.
-
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
-%% ImgFetch architecture overview
-%% Hand maintained. Keep in step with docs/architecture.md.
-flowchart TD
-
-    subgraph discovery["Find and choose"]
-        direction TB
-        scanner["Image scanner<br/>content/scanner.js"]
-        picker["Area and element picker<br/>content/overlay.js"]
-        popup["Popup<br/>popup/popup.js"]
-    end
-
-    subgraph worker["Background worker"]
-        direction TB
-        service["Service worker<br/>background/service-worker.js"]
-        queue["Download queue<br/>core/queue.js"]
-        history["History records<br/>core/history.js"]
-        settings["Settings<br/>core/settings.js"]
-    end
-
-    subgraph shots["Screenshots"]
-        direction TB
-        planner["Full page planner<br/>core/fullpage-capture.js"]
-        store_rules["Capture storage rules<br/>core/capture-storage.js"]
-        database[("Capture store<br/>background/idb.js")]
-        parts["Parts overview<br/>pages/parts.js"]
-        editor["Screenshot editor<br/>pages/annotate.js"]
-        capture_page["Capture preview<br/>pages/capture.js"]
-        capture_access["Capture reader<br/>shared/capture-io.js"]
-        copy_shot["Copy to clipboard<br/>shared/copy-shot.js"]
-    end
-
-    subgraph logic["Pure logic and heavy work"]
-        direction TB
-        guard["Message guard<br/>core/validation.js"]
-        url_rules["URL rules<br/>core/urls.js"]
-        naming["File naming<br/>core/filenames.js"]
-        offscreen["Convert and pack<br/>offscreen/offscreen.js"]
-        zipper["ZIP builder<br/>core/zip.js"]
-    end
-
-    person(("You"))
-    webpage["Web page"]
-    downloads["Browser downloads"]
-
-    person e_scan@-->|"scan a page"| webpage
-    webpage -->|"image candidates"| scanner
-    scanner -->|"ranked results"| popup
-    person -->|"pick an area"| picker
-    person -->|"choose and save"| popup
-    popup e_msg@-.->|"checked messages"| service
-    service -->|"verify sender and payload"| guard
-    service -->|"apply URL rules"| url_rules
-    service -->|"build safe names"| naming
-    service -->|"queue the work"| queue
-    service -->|"read preferences"| settings
-    service -->|"record finished saves"| history
-    service e_save@-->|"save files"| downloads
-    service -.->|"convert formats"| offscreen
-    offscreen -.->|"pack a ZIP"| zipper
-    person e_shot@-->|"take a screenshot"| service
-    service -->|"plan the capture"| planner
-    planner -.->|"size and prune"| store_rules
-    service -.->|"keep captures on device"| database
-    database -->|"capture records"| parts
-    parts -->|"read a part"| capture_access
-    parts -->|"edit a part"| editor
-    capture_page -->|"read the capture"| capture_access
-    editor -->|"read the capture"| capture_access
-    editor -->|"copy the result"| copy_shot
-    copy_shot -.->|"image on clipboard"| person
-
-    click scanner "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
-    click picker "https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"
-    click popup "https://github.com/stillware/ImgFetch/blob/main/popup/popup.js"
-    click service "https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"
-    click queue "https://github.com/stillware/ImgFetch/blob/main/core/queue.js"
-    click history "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
-    click settings "https://github.com/stillware/ImgFetch/blob/main/core/settings.js"
-    click planner "https://github.com/stillware/ImgFetch/blob/main/core/fullpage-capture.js"
-    click store_rules "https://github.com/stillware/ImgFetch/blob/main/core/capture-storage.js"
-    click database "https://github.com/stillware/ImgFetch/blob/main/background/idb.js"
-    click parts "https://github.com/stillware/ImgFetch/blob/main/pages/parts.js"
-    click editor "https://github.com/stillware/ImgFetch/blob/main/pages/annotate.js"
-    click capture_page "https://github.com/stillware/ImgFetch/blob/main/pages/capture.js"
-    click capture_access "https://github.com/stillware/ImgFetch/blob/main/shared/capture-io.js"
-    click copy_shot "https://github.com/stillware/ImgFetch/blob/main/shared/copy-shot.js"
-    click guard "https://github.com/stillware/ImgFetch/blob/main/core/validation.js"
-    click url_rules "https://github.com/stillware/ImgFetch/blob/main/core/urls.js"
-    click naming "https://github.com/stillware/ImgFetch/blob/main/core/filenames.js"
-    click offscreen "https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"
-    click zipper "https://github.com/stillware/ImgFetch/blob/main/core/zip.js"
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    class scanner,picker,popup entry
-    class service,queue,history,settings brain
-    class planner,store_rules,database,parts,editor,capture_page,capture_access,copy_shot shot
-    class guard,url_rules,naming,offscreen,zipper pure
-    class person,webpage,downloads outside
-
-    e_scan@{ animation: fast }
-    e_msg@{ animation: fast }
-    e_save@{ animation: fast }
-    e_shot@{ animation: fast }
-```
+All diagrams use fixed colors, so they read the same in light mode and in dark mode. Every Mermaid block below shares one init directive with the same palette. All seven classroom diagrams are included below: the use case, component, class, sequence, state machine, and activity diagrams, with sources in `docs/diagrams/mmd/` and images in `docs/diagrams/svg/` and `docs/diagrams/png/`. The classroom blocks match their Mermaid sources byte for byte; the detailed component flowchart, the two detailed sequence diagrams, and the editor flowchart here are written for this document only.
 
 ### Use case diagram
 
 The classroom use case diagram, also in [presentation-diagrams.md](presentation-diagrams.md).
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart TB
     User((User))
     WebPage((Web page))
     Browser((Browser))
 
-    subgraph System["ImgFetch 1.5.0"]
+    subgraph System["ImgFetch 1.4.0"]
         direction TB
         subgraph DownloadGroup["Download images"]
             Smart(["Smart Download"])
@@ -246,11 +131,11 @@ flowchart TB
         end
     end
 
-    User e_main@--> Scan
+    User --> Scan
     User --> Download
     User --> Zip
     User --> Smart
-    User e_shot@--> Capture
+    User --> Capture
     User --> Edit
     User --> Save
     User --> Queue
@@ -260,23 +145,6 @@ flowchart TB
     Zip -.->|includes| Scan
     Scan --> WebPage
     Browser --> Smart
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    class Scan,Download,Zip,Smart entry
-    class Capture,Edit,Save shot
-    class Queue,History,Settings brain
-    class User,WebPage,Browser outside
-    click Scan "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
-    click Settings "https://github.com/stillware/ImgFetch/blob/main/options/options.js"
-    click History "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
-    click Queue "https://github.com/stillware/ImgFetch/blob/main/core/queue.js"
-    e_main@{ animation: fast }
-    e_shot@{ animation: fast }
 ```
 
 Image for slides: [PNG](diagrams/png/use-case-diagram.png), [SVG](diagrams/svg/use-case-diagram.svg), source: [mmd](diagrams/mmd/use-case-diagram.mmd)
@@ -305,7 +173,7 @@ Extension pages never call the offscreen document directly. They reach it only t
 The simplified classroom version of the component diagram; the detailed contributor version is in the previous section.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart TB
     User((User))
 
@@ -333,7 +201,7 @@ flowchart TB
     User --> Popup
     User --> Options
     User --> Pages
-    Popup e_main@--> Worker
+    Popup --> Worker
     Options --> Worker
     Pages --> Worker
     Pages --> IDB
@@ -341,30 +209,9 @@ flowchart TB
     Worker --> Core
     Worker <--> Offscreen
     Worker <--> Scanner
-    Worker e_save@--> Downloads
+    Worker --> Downloads
     Worker --> Storage
     Worker --> IDB
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    class Popup,Options,Pages entry
-    class Worker brain
-    class Overlay,Scanner shot
-    class Core,Offscreen pure
-    class User,Downloads,Storage,IDB outside
-    click Popup "https://github.com/stillware/ImgFetch/blob/main/popup/popup.js"
-    click Options "https://github.com/stillware/ImgFetch/blob/main/options/options.js"
-    click Worker "https://github.com/stillware/ImgFetch/blob/main/background/service-worker.js"
-    click Overlay "https://github.com/stillware/ImgFetch/blob/main/content/overlay.js"
-    click Scanner "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
-    click Offscreen "https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"
-    click IDB "https://github.com/stillware/ImgFetch/blob/main/background/idb.js"
-    e_main@{ animation: fast }
-    e_save@{ animation: fast }
 ```
 
 Image for slides: [PNG](diagrams/png/component-diagram.png), [SVG](diagrams/svg/component-diagram.svg), source: [mmd](diagrams/mmd/component-diagram.mmd)
@@ -431,7 +278,7 @@ sequenceDiagram
 The simplified classroom version of the scan and download sequence; the two detailed contributor versions are in the previous sections.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","sequenceNumberColor":"#ffffff","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 sequenceDiagram
     autonumber
     participant User
@@ -489,7 +336,7 @@ flowchart TD
 The scan lifecycle and the download queue item lifecycle, with the exact state names from `core/scan-state.js` and `core/queue.js`. A scan that stays in `scanning` for more than 120000 ms is stale and returns to `idle`. A queue item retries automatically while it still has attempts left, and only becomes `failed` when its attempts are used up.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
     direction LR
     [*] --> idle
@@ -499,20 +346,10 @@ stateDiagram-v2
     scanning --> idle : Stale after 120000 ms
     results --> scanning : SCAN_PAGE again
     error --> scanning : SCAN_PAGE again
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    class idle outside
-    class scanning,results entry
-    class error decide
 ```
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 stateDiagram-v2
     direction LR
     [*] --> pending
@@ -524,16 +361,6 @@ stateDiagram-v2
     failed --> pending : Retry
     done --> pending : Download again
     cancelled --> pending : Download again
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    class pending,active brain
-    class done shot
-    class failed,cancelled decide
 ```
 
 ### Class diagram (conceptual)
@@ -541,7 +368,7 @@ stateDiagram-v2
 ImgFetch is mostly modules and functions, not classes, so this is a conceptual diagram of the real data and logic types, not a picture of Java classes. The classroom version with a talk track lives in [presentation-diagrams.md](presentation-diagrams.md).
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 classDiagram
     direction LR
     namespace Download {
@@ -647,22 +474,6 @@ classDiagram
     Settings "1" --> "1" DownloadQueue : sets concurrency
 
     note for ScanState "Standalone status record in session storage"
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    cssClass "DownloadQueue" brain
-    cssClass "QueueItem" brain
-    cssClass "HistoryRecord" brain
-    cssClass "DownloadPayload" pure
-    cssClass "CandidateSource" pure
-    cssClass "ScannedImage" shot
-    cssClass "CaptureRecord" shot
-    cssClass "Settings" entry
-    cssClass "ScanState" entry
 ```
 
 ### Activity diagram
@@ -670,7 +481,7 @@ classDiagram
 The classroom activity diagram for Smart Download. The block below is the Mermaid source; the slide image is the hand-drawn original, because Mermaid cannot lay out the three row snake.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8eefb","primaryBorderColor":"#3b5bdb","primaryTextColor":"#14213d","secondaryColor":"#e2f5e9","tertiaryColor":"#f8fafc","tertiaryTextColor":"#14213d","lineColor":"#64748b","textColor":"#14213d","fontFamily":"Inter, Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#e8eefb","actorBorder":"#3b5bdb","actorTextColor":"#14213d","actorLineColor":"#94a3b8","signalColor":"#3b5bdb","signalTextColor":"#14213d","noteBkgColor":"#fff3d6","noteTextColor":"#4a2c00","noteBorderColor":"#d97706","activationBkgColor":"#fff3d6","activationBorderColor":"#d97706","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#3b5bdb","labelTextColor":"#14213d","loopTextColor":"#64748b","sequenceNumberColor":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","classText":"#14213d"},"flowchart":{"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":14,"htmlLabels":true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 300}, "htmlLabels": false, "theme": "base", "themeVariables": {"primaryColor":"#eef4fb","primaryBorderColor":"#2f5d8a","primaryTextColor":"#14213d","secondaryColor":"#f2f6fb","tertiaryColor":"#ffffff","tertiaryTextColor":"#14213d","lineColor":"#2f5d8a","textColor":"#14213d","fontFamily":"Arial, Helvetica, sans-serif","edgeLabelBackground":"#ffffff","actorBkg":"#dce8f5","actorBorder":"#2f5d8a","actorTextColor":"#14213d","actorLineColor":"#7e7e7e","signalColor":"#2f5d8a","signalTextColor":"#7e7e7e","noteBkgColor":"#fff5ad","noteTextColor":"#14213d","noteBorderColor":"#2f5d8a","activationBkgColor":"#e8eef5","activationBorderColor":"#2f5d8a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#2f5d8a","labelTextColor":"#14213d","loopTextColor":"#7e7e7e","clusterBkg":"#f2f6fb","clusterBorder":"#8fb0d0","classText":"#14213d"}}}%%
 flowchart TB
     Start([Start: right-click])
     Find["Find ranked sources"]
@@ -686,7 +497,7 @@ flowchart TB
     NoSrc["Show no source found"]
     End2([End: nothing saved])
 
-    Start e_main@--> Find
+    Start --> Find
     Find --> Any
     Any -->|Yes| Try
     Any -->|No| NoSrc
@@ -696,27 +507,10 @@ flowchart TB
     Format -->|Yes| Convert
     Format -->|No| Name
     Convert --> Name
-    Name e_save@--> Save
+    Name --> Save
     Save --> Hist
     Hist --> End
     NoSrc --> End2
-
-    classDef entry fill:#e8eefb,stroke:#3b5bdb,stroke-width:1.5px,color:#14213d
-    classDef brain fill:#fff3d6,stroke:#d97706,stroke-width:1.5px,color:#4a2c00
-    classDef shot fill:#e2f5e9,stroke:#1e9e62,stroke-width:1.5px,color:#0d3b24
-    classDef pure fill:#f3e8fd,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
-    classDef outside fill:#eef2f7,stroke:#64748b,stroke-width:1.5px,color:#14213d
-    classDef decide fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#4c0519
-    class Start,Find,Try entry
-    class Any,Loads,Format decide
-    class Convert pure
-    class Name,Save,Hist brain
-    class End,NoSrc,End2 outside
-    click Find "https://github.com/stillware/ImgFetch/blob/main/content/scanner.js"
-    click Convert "https://github.com/stillware/ImgFetch/blob/main/offscreen/offscreen.js"
-    click Hist "https://github.com/stillware/ImgFetch/blob/main/core/history.js"
-    e_main@{ animation: fast }
-    e_save@{ animation: fast }
 ```
 
 Image for slides: [PNG](diagrams/png/activity-diagram.png), [SVG](diagrams/svg/activity-diagram.svg), source: [mmd](diagrams/mmd/activity-diagram.mmd)
