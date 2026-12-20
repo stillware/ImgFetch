@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Fixed
 
 - Screenshots now work on every site. The browser screenshot function needs either an all-sites permission or a fresh toolbar grant, and the extension had neither when capture started from Settings or after the grant expired, so capture failed with a generic error. ImgFetch now requests the all-sites permission as an optional permission when you click a screenshot button; it is never requested at install, and once allowed the prompt does not appear again. If permission is declined, the refusal message says so clearly.
+- Full-page screenshots now work on app-shell pages such as Google AI Mode, where the window does not scroll and the real scroller is an inner container. ImgFetch now probes which region actually scrolls instead of picking the largest area, so it captures the real container instead of failing or returning a partial page.
 
 ## [1.5.0] - 2026-12-18
 

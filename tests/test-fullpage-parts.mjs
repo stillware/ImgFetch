@@ -314,5 +314,15 @@ for (const dpr of [1, 1.25, 1.5, 2, 3]) {
   check('crossOriginClipped notice passes through', r2.notices.crossOriginClipped === true);
 }
 
+{
+  // App-shell page (Google AI Mode): document scrollHeight is huge but
+  // the window cannot scroll; the inner container is the real scroller.
+  const r = pickScrollTarget({
+    doc: { scrollW: 1600, scrollH: 20000, clientW: 1600, clientH: 900, canScroll: false },
+    containers: [{ token: 'c0', scrollW: 1200, scrollH: 8000, clientW: 1200, clientH: 800 }],
+    frames: [],
+  });
+  check('app-shell: inner container wins over non-scrolling document', r.target.kind === 'container' && r.target.token === 'c0');
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

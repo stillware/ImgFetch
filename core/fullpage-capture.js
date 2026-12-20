@@ -322,7 +322,9 @@ export function pickScrollTarget(desc) {
     kind: 'document',
     token: null,
     area: (d.scrollW || 0) * (d.scrollH || 0),
-    scrolls: scrollable({ scrollW: d.scrollW || 0, scrollH: d.scrollH || 0, clientW: d.clientW || 0, clientH: d.clientH || 0 }),
+    // A document that cannot actually scroll (app-shell page: body
+    // overflow hidden, inner container scrolls) must not win on area.
+    scrolls: d.canScroll === false ? false : scrollable({ scrollW: d.scrollW || 0, scrollH: d.scrollH || 0, clientW: d.clientW || 0, clientH: d.clientH || 0 }),
     nestedHidden: !!d.nestedHidden,
   });
   for (const c of (desc && desc.containers) || []) {

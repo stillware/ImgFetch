@@ -1233,7 +1233,7 @@
     if (hide) {
       fixedHidden = [];
       const els = document.querySelectorAll('*');
-      const cap = Math.min(els.length, 20000);
+      const cap = Math.min(els.length, 60000);
       for (let i = 0; i < cap; i++) {
         const el = els[i];
         let pos = '';
@@ -1293,6 +1293,18 @@
    * Returns plain JSON: { dpr, viewportW, viewportH, doc, containers,
    * frames, crossOriginClipped }.
    */
+  function probeCanScroll(getPos, setPos, maxPos) {
+    try {
+      const orig = getPos();
+      const target = orig + 10 <= maxPos ? orig + 10 : Math.max(0, orig - 10);
+      if (target === orig) return false;
+      setPos(target);
+      const moved = Math.abs(getPos() - orig) > 1;
+      setPos(orig);
+      return moved;
+    } catch { return false; }
+  }
+
   function describeScrollContext() {
     const de = document.documentElement;
     const body = document.body;
@@ -1310,7 +1322,7 @@
     // One pass over the DOM: every large, visible, scrollable element.
     const scrollables = [];
     const els = document.querySelectorAll('*');
-    const cap = Math.min(els.length, 20000);
+    const cap = Math.min(els.length, 60000);
     for (let i = 0; i < cap; i++) {
       const el = els[i];
       if (el === de || el === body) continue;
@@ -1324,6 +1336,14 @@
       }
       if (!isVisibleBox(r, vw, vh)) continue;
       if (el.clientWidth < 200 || el.clientHeight < 200) continue; // "large" containers only
+      // App-shell pages (e.g. Google AI Mode) have wrappers whose
+      // scrollHeight is huge but which never actually scroll; only a
+      // real scroller (overflow auto/scroll and a probe scroll that
+      // moves) may become the capture target.
+      let oy = '';
+      try { oy = getComputedStyle(el).overflowY || ''; } catch { /* ignore */ }
+      if (!/auto|scroll|overlay/.test(oy)) continue;
+      if (!probeCanScroll(() => el.scrollTop, (v) => { el.scrollTop = v; }, el.scrollHeight - el.clientHeight)) continue;
       scrollables.push(el);
     }
     // A candidate "contains a nested scroller with hidden content" when a
@@ -1348,6 +1368,7 @@
       clientW: de.clientWidth || vw,
       clientH: de.clientHeight || vh,
       nestedHidden: nestedHiddenIn(de, vw, vh),
+      canScroll: probeCanScroll(() => window.scrollY, (v) => window.scrollTo(window.scrollX, v), Math.max(de.scrollHeight, body ? body.scrollHeight : 0) - vh),
     };
     scrollables.forEach((el, i) => {
       const token = `c${i}`;
