@@ -1,6 +1,6 @@
 # Limitations
 
-Known limits of ImgFetch 1.4.0, grouped by area, with the reason for each limit and the workaround where one exists.
+Known limits of ImgFetch 1.5.1, grouped by area, with the reason for each limit and the workaround where one exists.
 
 Applies to: ImgFetch 1.5.1
 Last verified: 2026-12-16
@@ -61,7 +61,7 @@ If you cancel a capture or switch away from the source tab, capture stops, finis
 
 | Limit | Reason | Workaround |
 | --- | --- | --- |
-| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no released Firefox version; a Firefox port is built in-tree ([the Firefox document](firefox.md)) but not published. There is no Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.4.0. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
+| ImgFetch runs in Google Chrome and Microsoft Edge only, with Chrome 116 or later. There is no released Firefox version; a Firefox port is built in-tree ([the Firefox document](firefox.md)) but not published. There is no Safari version. | The Manifest V3 offscreen document and capture APIs used here differ outside Chromium. | Use Chrome or Edge. The Edge Add-ons listing is published and serves 1.5.1. The Chrome Web Store listing is coming soon. Until it is live, install in Chrome from the release zip as the [User guide](user-guide.md) describes. |
 | Image decoding and encoding support follows the browser build. | Codecs ship with the browser, not with the extension. | Keep the browser up to date. |
 
 ## Platform

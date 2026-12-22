@@ -8,7 +8,7 @@ Last verified: 2026-12-16
 ## Reading this document
 
 The tree below lists one file or folder per line, in repository order.
-Counts in comments on unit test lines are the passing check counts verified for version 1.4.0.
+Counts in comments on unit test lines are the passing check counts verified for version 1.5.1.
 Generated end to end result files under `tests/test-e2e/` follow the `results-*.json` pattern and are named in prose only, after the tree.
 The `.github/` folder is listed as a single directory line, and its template files are named in prose after the tree.
 
