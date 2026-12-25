@@ -3,7 +3,7 @@
 How to report an ImgFetch security vulnerability, which versions are supported, and what to expect after a report.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-12-22
+Last verified: 2026-12-25
 
 ## Supported versions
 

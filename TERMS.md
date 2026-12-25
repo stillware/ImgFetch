@@ -3,7 +3,7 @@
 The terms that apply when you use, modify, or redistribute ImgFetch.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-11-29
+Last verified: 2026-12-25
 Effective date: 2026-10-13
 
 ## Free software

@@ -3,7 +3,7 @@
 How ImgFetch is structured, how its parts communicate, and where each responsibility lives.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-12-16
+Last verified: 2026-12-25
 
 ## Purpose and scope
 

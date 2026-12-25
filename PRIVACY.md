@@ -3,7 +3,7 @@
 What ImgFetch stores on your device, what it sends, and what it never does.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-12-16
+Last verified: 2026-12-25
 Effective date: 2026-10-13
 
 ## Short version

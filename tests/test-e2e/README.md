@@ -3,7 +3,7 @@
 How to run the 16 Playwright Chromium suites that exercise the real extension, what each suite proves, and the run rules that keep results trustworthy.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-11-29
+Last verified: 2026-12-25
 
 ## Suites
 

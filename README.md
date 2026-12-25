@@ -31,9 +31,9 @@
 </p>
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-12-18
+Last verified: 2026-12-25
 
-**Version 1.5.2** (2026-12-25) is the current release, live on [Microsoft Edge Add-ons][Edge Add-ons] and [GitHub Releases][Releases]. Earlier versions are under [Release history](#release-history).
+**Version 1.5.2**, released on 2026-12-25, is the current release. It is live on [Microsoft Edge Add-ons][Edge Add-ons] and [GitHub Releases][Releases]. Earlier versions are under [Release history](#release-history).
 
 ![The ImgFetch scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.5.2)
 
@@ -380,7 +380,7 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.5.2, 2026-12-25:** current release, live on Microsoft Edge Add-ons and GitHub Releases. Full-page screenshots no longer show white cut bands at tile seams, and stopping a capture early delivers a clean screenshot cropped to the rows really captured.
+- **1.5.2, 2026-12-25:** This is the current release, live on Microsoft Edge Add-ons and GitHub Releases. Full-page screenshots no longer show white cut bands at tile seams, and stopping a capture early delivers a clean screenshot cropped to the rows really captured.
 - **1.5.1, 2026-12-20:** Screenshots now work on every site: the all-sites permission screenshot capture needs is requested as an optional permission when you click a screenshot button, never at install, and a declined permission now gets a clear refusal message.
 - **1.5.0, 2026-12-18:** A premium clean polish across the whole extension (popup home and results, Settings, editor, capture, parts, view, welcome, info and rename pages, and the on-page overlay) with consistent buttons, icons, radii, shadows and theme colours, no purple glow, and calm surface stat cards in the scan results; layouts and behaviour unchanged. Reopening the popup restores the view you last chose, and History Open and Show in folder now report clearly when a downloaded file was moved or deleted.
 - **1.4.0, 2026-12-16:** Redesigned scan results popup with a sticky toolbar and filters, a sticky action bar, more room for the results grid and a visible download count; history thumbnails fixed; clearer shortcut messages on restricted pages; more reliable Open Original; better filtering of small and interface images; a polished scan animation; a Website section in Settings; and a Sponsor entry marked Coming soon.

@@ -3,7 +3,7 @@
 Known limits of ImgFetch 1.5.2, grouped by area, with the reason for each limit and the workaround where one exists.
 
 Applies to: ImgFetch 1.5.2
-Last verified: 2026-12-16
+Last verified: 2026-12-25
 
 ## Capture
 
