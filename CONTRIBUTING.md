@@ -2,7 +2,7 @@
 
 How to set up a development copy, run the checks, and submit a change.
 
-Applies to: ImgFetch 1.5.1
+Applies to: ImgFetch 1.5.2
 Last verified: 2026-12-16
 
 ## Before you start

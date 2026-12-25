@@ -2,7 +2,7 @@
 
 Short definitions of the terms used in the ImgFetch code, tests and docs.
 
-Applies to: ImgFetch 1.5.1
+Applies to: ImgFetch 1.5.2
 Last verified: 2026-12-16
 
 | Term | Meaning |

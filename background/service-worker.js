@@ -58,6 +58,7 @@ import {
   pickScrollTarget,
   tilesCoveringRegion,
   shiftPlanParts,
+  repairOffsets,
   PART_MAX_AREA,
   PART_MAX_SIDE,
   PART_PROVEN_AREA,
@@ -2671,7 +2672,14 @@ async function captureFullPageInner(tab) {
         x = Math.max(x, b);
       }
       if (!covered || x < part.w) break;
-      end = Math.max(end, Math.min(dy + plan.tileH, part.h));
+      // 1.5.2: a stopped part crops to the rows really painted. A
+      // tile that came back short (or with a white unpainted strip)
+      // records its effective height; cropping to the full planned
+      // tile height delivered that strip as a white band at the
+      // bottom of the stopped screenshot.
+      const rowTiles = part.tiles.filter((t, i) => t.dy === dy && doneTiles.has(i));
+      const effH = Math.min(...rowTiles.map((t) => t.effectiveH || plan.tileH));
+      end = Math.max(end, Math.min(dy + effH, part.h));
     }
     return end;
   };
@@ -2709,7 +2717,30 @@ async function captureFullPageInner(tab) {
         const r = await pendingStitch;
         pendingStitch = null;
         if (!r || !r.ok) return false;
-        if (pendingTileIndex >= 0) doneTiles.add(pendingTileIndex);
+        if (pendingTileIndex >= 0) {
+          doneTiles.add(pendingTileIndex);
+          const doneTile = part.tiles[pendingTileIndex];
+          if (doneTile && !crop && r.bitmapH > 0) {
+            // Effective painted height of this tile. A white strip
+            // of 16px+ at the bottom is the cut band: first retry
+            // the same tile once after a longer paint wait; if it
+            // persists (or the bitmap itself is short), re-plan the
+            // remaining rows from the covered end so the next tile
+            // starts exactly where the painted content ended.
+            const white = Math.max(0, Math.min(r.whiteStrip || 0, r.bitmapH));
+            const effH = Math.max(1, Math.min(plan.tileH, r.bitmapH - (white >= 16 ? white : 0)));
+            doneTile.effectiveH = effH;
+            const coveredEnd = doneTile.dy + effH;
+            if (white >= 16 && !doneTile.retriedWhite && coveredEnd < part.h) {
+              doneTile.retriedWhite = true;
+              part.tiles.splice(pendingTileIndex + 1, 0, { ...doneTile, effectiveH: undefined, retriedWhite: true });
+            } else if (effH < plan.tileH - 4 && coveredEnd < part.h && part.w <= plan.tileW) {
+              const rest = repairOffsets(coveredEnd, part.h, effH)
+                .map((dy) => ({ sx: doneTile.sx, sy: (part.y0 + dy) / dpr, dx: doneTile.dx, dy }));
+              part.tiles = [...part.tiles.slice(0, pendingTileIndex + 1), ...rest];
+            }
+          }
+        }
         pendingTileIndex = -1;
         return true;
       };
@@ -2721,7 +2752,13 @@ async function captureFullPageInner(tab) {
             if (fullCaptureCancel) { stopped = { reason: 'cancel', total: plan.parts.length }; break; }
             if (Date.now() - startedAt > CAPTURE_MAX_DURATION_MS) { stopped = { reason: 'cap', total: plan.parts.length }; break; }
             if (!(await tabStillActive())) { stopped = { reason: 'tab', total: plan.parts.length }; break; }
+            // Flush the previous tile BEFORE scrolling: its measured
+            // effective height may re-plan the remaining rows (white
+            // cut band repair), and that must happen before the next
+            // scroll position is chosen.
+            if (!(await flushStitch())) throw fail('stitch-flush');
             const tile = part.tiles[ti];
+            if (!tile) break;
             // Scroll the target; read back the ACTUAL position and derive
             // exact integer device-px offsets from it, so even a browser
             // that snaps fractional scrolls stitches without gaps.
@@ -2760,6 +2797,7 @@ async function captureFullPageInner(tab) {
               (b, ms) => window.__imgfetch.waitForViewportStable(b, ms),
               [stableBox, 2500],
             ).catch(() => null);
+            if (tile.retriedWhite) await new Promise((r) => setTimeout(r, 600));
             const sinceLast = Date.now() - lastCaptureAt;
             if (sinceLast < TILE_GAP_MS) {
               await new Promise((r) => setTimeout(r, TILE_GAP_MS - sinceLast));

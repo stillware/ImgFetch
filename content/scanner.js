@@ -1738,7 +1738,7 @@
       // call time and the next one were both produced after the
       // scroll. A ~250 ms safety timeout keeps throttled or
       // background frames from ever hanging the capture, and a
-      // ~120 ms floor measured from t0 guarantees a minimum wait
+      // ~320 ms floor measured from t0 guarantees a minimum wait
       // before the first screenshot. Later tiles do not slow down:
       // the worker's 520 ms rate-limit gap runs after this wait and
       // absorbs it.
@@ -1747,7 +1747,7 @@
         const finish = () => {
           if (settled) return;
           settled = true;
-          const rest = 120 - (Date.now() - t0);
+          const rest = 320 - (Date.now() - t0);
           if (rest > 0) setTimeout(() => done(stable), rest);
           else done(stable);
         };
@@ -1759,7 +1759,7 @@
             else requestAnimationFrame(onFrame);
           };
           requestAnimationFrame(onFrame);
-          setTimeout(finish, 250);
+          setTimeout(finish, 450);
         } catch {
           finish();
         }

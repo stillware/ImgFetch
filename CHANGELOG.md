@@ -2,10 +2,17 @@
 
 All notable changes to ImgFetch are recorded in this file.
 
-Applies to: ImgFetch 1.5.1
-Last verified: 2026-12-18
+Applies to: ImgFetch 1.5.2
+Last verified: 2026-12-25
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.5.2] - 2026-12-25
+
+### Fixed
+
+- Full-page screenshots no longer show white cut bands at tile seams. A captured tile can come back with its bottom strip shorter than planned or still unpainted, which stitched as a white band (observed on a GitHub profile page: 47px bands at every seam). ImgFetch now measures each tile's painted height, retries a tile whose bottom strip is white after a longer paint wait, and re-plans the remaining rows from where the painted content actually ended, so no band can appear.
+- Stopping a full-page capture early now delivers a clean screenshot cropped to the rows really captured, with no white band at the bottom.
 
 ## [1.5.1] - 2026-12-20
 
@@ -324,6 +331,7 @@ No accounts, no analytics, no telemetry; everything stays on your device.
 
 Copyright (C) 2026 Stillware. ImgFetch is distributed under the GNU General Public License v3 or later; see [LICENSE](LICENSE).
 
+[1.5.2]: https://github.com/stillware/ImgFetch/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/stillware/ImgFetch/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/stillware/ImgFetch/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/stillware/ImgFetch/compare/v1.3.0...v1.4.0

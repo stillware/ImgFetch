@@ -2,7 +2,7 @@
 
 How localization works, how keys, placeholders, and plurals are handled, and how to add or fix a locale.
 
-Applies to: ImgFetch 1.5.1
+Applies to: ImgFetch 1.5.2
 Last verified: 2026-12-16
 
 All user visible strings live in `_locales/<code>/messages.json`, one folder

@@ -26,6 +26,7 @@ import {
   planFullPageCapture,
   isStitchSizeAccepted,
   tileOffsets,
+  repairOffsets,
   tilesCoveringRegion,
   shiftPlanParts,
   pickScrollTarget,
@@ -337,5 +338,20 @@ for (const dpr of [1, 1.25, 1.5, 2, 3]) {
   check('scanner version guard is current', /__v === 2/.test(scan) && /__v: 2/.test(scan));
   check('scanner does not probe-scroll candidates', !/probeCanScroll/.test(scan));
 }
+// --- 1.5.2: white cut bands (GitHub profile, 2026-12-25) ---
+// Observed: 960px planned tile, only 913px of painted content per
+// tile, a 47px white band at every seam. Remaining rows re-plan from
+// the covered end stepping by the effective height: no band.
+{
+  const offs = [0, ...repairOffsets(913, 5000, 913)];
+  check('repair: next tile starts where content ended', offs[1] === 913 && offs[2] === 1826, `offs=${offs.slice(0,3)}`);
+  const covered = new Set();
+  for (const dy of offs) for (let y = dy; y < Math.min(dy + 913, 5000); y += 1) covered.add(y);
+  let gap = -1;
+  for (let y = 0; y < 5000; y += 1) if (!covered.has(y)) { gap = y; break; }
+  check('repair: 913px tiles leave no white band', gap === -1, `gap at ${gap}`);
+  check('repair: nothing past the end', repairOffsets(5000, 5000, 913).length === 0);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
 
 Measured capture timings, the budgets that guard them, and the design choices that keep capture and scanning responsive.
 
-Applies to: ImgFetch 1.5.1
+Applies to: ImgFetch 1.5.2
 Last verified: 2026-12-16
 
 ## How the numbers were measured

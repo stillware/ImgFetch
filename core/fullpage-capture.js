@@ -127,14 +127,34 @@ export function shiftPlanParts(parts, dyDev, dpr) {
  * Tiles are spaced `tile` apart; the last tile starts exactly at
  * total - tile so the tail is covered by overlap, never by a gap.
  */
-export function tileOffsets(total, tile) {
+export function tileOffsets(total, tile, step = tile) {
   const t = Math.max(1, Math.round(total));
   const s = Math.max(1, Math.round(tile));
+  const st = Math.max(1, Math.min(s, Math.round(step) || s));
   if (t <= s) return [0];
   const offs = [];
-  for (let o = 0; o + s < t; o += s) offs.push(o);
+  for (let o = 0; o + s < t; o += st) offs.push(o);
   const last = t - s;
   if (offs.length === 0 || offs[offs.length - 1] !== last) offs.push(last);
+  return offs;
+}
+
+/**
+ * 1.5.2 white cut bands: captureVisibleTab can hand back a tile whose
+ * painted content is shorter than the planned tile (observed on a
+ * GitHub profile page: 913px of content per 960px tile, a 47px white
+ * band at every seam). When the worker measures a short effective
+ * tile height, the remaining rows are re-planned from the covered
+ * end, stepping by the effective height, so the next tile starts
+ * exactly where the painted content ended and no band can appear.
+ * Returns device-px offsets in [coveredEnd, total).
+ */
+export function repairOffsets(coveredEnd, total, effectiveTile) {
+  const end = Math.max(0, Math.round(coveredEnd));
+  const t = Math.max(0, Math.round(total));
+  const step = Math.max(1, Math.round(effectiveTile));
+  const offs = [];
+  for (let o = end; o < t; o += step) offs.push(o);
   return offs;
 }
 

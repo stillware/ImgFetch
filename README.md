@@ -30,12 +30,12 @@
 <a href="https://github.com/stillware/ImgFetch/issues">Issues</a>
 </p>
 
-Applies to: ImgFetch 1.5.1
-Last verified: 2026-12-25
+Applies to: ImgFetch 1.5.2
+Last verified: 2026-12-18
 
-**Version 1.5.1** (2026-12-20) is the current release, live on [Microsoft Edge Add-ons][Edge Add-ons] and [GitHub Releases][Releases]. Earlier versions are under [Release history](#release-history).
+**Version 1.5.2** (2026-12-25) is the current release, live on [Microsoft Edge Add-ons][Edge Add-ons] and [GitHub Releases][Releases]. Earlier versions are under [Release history](#release-history).
 
-![The ImgFetch scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.5.1)
+![The ImgFetch scan results popup over a web page, ready to save images in the best available quality](assets/readme/hero-scan-and-save.png?v=1.5.2)
 
 ## Contents
 
@@ -48,7 +48,6 @@ Last verified: 2026-12-25
 - [Supported browsers and languages](#supported-browsers-and-languages)
 - [Architecture](#architecture)
 - [Documentation](#documentation)
-- [Support](#support)
 - [Contributing](#contributing)
 - [Security](#security)
 - [Translations](#translations)
@@ -60,10 +59,10 @@ Last verified: 2026-12-25
 
 | Browser                                                                                            | Install from                                                                 | Status                                                                                                                                |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.5.1 is live.                                                                                                     |
+| ![Microsoft Edge](https://github.com/user-attachments/assets/3a7569f8-688b-4eb1-a643-8d0fe173aefe) | [Edge Add-ons][Edge Add-ons]                                                 | Published. Version 1.5.2 is live.                                                                                                     |
 | ![Google Chrome](https://github.com/user-attachments/assets/5463ef88-873b-4516-8514-5277664cfde7)  | [Latest release on GitHub](https://github.com/stillware/ImgFetch/releases/latest) | Chrome Web Store listing coming soon. For now, download the ZIP from the latest GitHub release and install it unpacked (steps below). |
 | ![Firefox](https://github.com/user-attachments/assets/b0136512-56a5-4856-8c50-4971c957a24f)        | Firefox Add-ons                                                              | Coming soon (Firefox port built in-tree, not released, no store listing)                                                                                                   |
-| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.5.1, ZIP download for Chrome                                                                                                |
+| ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)                  | [GitHub Releases][Releases]                                                  | Latest: 1.5.2, ZIP download for Chrome                                                                                                |
 
 ### Install in Chrome
 
@@ -123,7 +122,7 @@ It never upscales an image and never claims quality it has not verified.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/readme/scan-select-download.png?v=1.5.1" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="400">Download selected images, one by one or as a ZIP.</td>
+<td width="50%"><img src="assets/readme/scan-select-download.png?v=1.5.2" alt="Scan results in the redesigned popup with 16 images selected, sticky filters above the grid and the Download 16 images action bar below it" width="400">Download selected images, one by one or as a ZIP.</td>
 <td width="50%"><img src="assets/readme/quality-and-formats.png" alt="Quality, format and file name options in Settings" width="400">Choose the format and quality for every save.</td>
 </tr>
 <tr>
@@ -136,7 +135,7 @@ It never upscales an image and never claims quality it has not verified.
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/languages-and-settings.png" alt="Settings page with the language picker showing the available locales" width="400">21 locales covering 19 languages.</td>
-<td width="50%"><img src="assets/readme/rtl-arabic.png?v=1.5.1" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
+<td width="50%"><img src="assets/readme/rtl-arabic.png?v=1.5.2" alt="ImgFetch interface in Arabic with a right-to-left layout" width="400">Arabic uses a full right-to-left layout.</td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/readme/privacy-no-tracking.png" alt="Privacy section in Settings: No accounts. No analytics. No tracking, with what ImgFetch stores and what it never does" width="400">No accounts. No tracking. No remote code.</td>
@@ -365,14 +364,6 @@ For the full component list, message protocol and sequence diagrams, see [docs/a
 The code is split by role: `background/` holds the service worker, `content/` the page scanner and overlay, `core/` pure logic modules, `offscreen/` the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` the user interface. Shared interface code lives in `shared/`, tests in `tests/`.
 The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) sits at the repository root because Pages serves the root. It is not part of the extension and is excluded from the store zips. The page is plain static HTML, CSS and JavaScript with no build step and no remote fonts or scripts (Inter is embedded in the stylesheet), a light and dark theme that follows the system setting until the visitor chooses one, and motion that rests under `prefers-reduced-motion`.
 
-## Support
-
-Found a bug or a page where ImgFetch does not work as expected? Open an [issue](https://github.com/stillware/ImgFetch/issues) and include your browser, the ImgFetch version, and the kind of page you were on. Please do not include private images, screenshots, or personal information in a public issue.
-
-For a security problem, do not open a public issue: follow [SECURITY.md](SECURITY.md) and use GitHub private vulnerability reporting.
-
-If ImgFetch saves you time, starring this repository helps other people find it.
-
 ## Contributing
 
 Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md) and open an issue before large changes so the approach can be agreed first.
@@ -389,7 +380,8 @@ Translations live in `_locales/`, one folder per locale. See [docs/translating.m
 
 ## Release history
 
-- **1.5.1, 2026-12-20:** current release, live on Microsoft Edge Add-ons and GitHub Releases. Screenshots now work on every site: the all-sites permission screenshot capture needs is requested as an optional permission when you click a screenshot button, never at install, and a declined permission now gets a clear refusal message.
+- **1.5.2, 2026-12-25:** current release, live on Microsoft Edge Add-ons and GitHub Releases. Full-page screenshots no longer show white cut bands at tile seams, and stopping a capture early delivers a clean screenshot cropped to the rows really captured.
+- **1.5.1, 2026-12-20:** Screenshots now work on every site: the all-sites permission screenshot capture needs is requested as an optional permission when you click a screenshot button, never at install, and a declined permission now gets a clear refusal message.
 - **1.5.0, 2026-12-18:** A premium clean polish across the whole extension (popup home and results, Settings, editor, capture, parts, view, welcome, info and rename pages, and the on-page overlay) with consistent buttons, icons, radii, shadows and theme colours, no purple glow, and calm surface stat cards in the scan results; layouts and behaviour unchanged. Reopening the popup restores the view you last chose, and History Open and Show in folder now report clearly when a downloaded file was moved or deleted.
 - **1.4.0, 2026-12-16:** Redesigned scan results popup with a sticky toolbar and filters, a sticky action bar, more room for the results grid and a visible download count; history thumbnails fixed; clearer shortcut messages on restricted pages; more reliable Open Original; better filtering of small and interface images; a polished scan animation; a Website section in Settings; and a Sponsor entry marked Coming soon.
 - **1.3.0, 2026-12-13:** one flat right-click menu with Save Image As as the only submenu, a new Original format entry, clearer menu labels, and site preferences moved into Settings.
@@ -414,7 +406,7 @@ The only network requests are the ones needed to fetch images you chose to save.
 
 **3. Why is the Chrome Web Store listing coming soon?**
 
-The Chrome Web Store listing is not live yet; until it is, install 1.5.1 from GitHub Releases as described under [Install](#install).
+The Chrome Web Store listing is not live yet; until it is, install 1.5.2 from GitHub Releases as described under [Install](#install).
 
 **4. Why is AVIF sometimes unavailable?**
 

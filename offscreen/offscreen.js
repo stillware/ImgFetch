@@ -1115,10 +1115,36 @@ import { isStitchSizeAccepted } from '../core/fullpage-capture.js';
         s.ctx.drawImage(bitmap, dx, dy);
       }
       s.tiles += 1;
+      // 1.5.2: report the bitmap's real size and any all-white strip
+      // at its bottom. A tile can come back shorter than planned, or
+      // with its bottom strip still unpainted (white), which used to
+      // stitch as a white cut band at every seam. The worker uses
+      // this to re-plan the remaining rows from the covered end.
+      let whiteStrip = 0;
+      try {
+        const probeH = Math.min(160, bitmap.height);
+        const pc = document.createElement('canvas');
+        pc.width = Math.min(256, bitmap.width);
+        pc.height = probeH;
+        const pctx = pc.getContext('2d', { willReadFrequently: true });
+        pctx.drawImage(bitmap, 0, bitmap.height - probeH, bitmap.width, probeH, 0, 0, pc.width, probeH);
+        const data = pctx.getImageData(0, 0, pc.width, probeH).data;
+        for (let y = probeH - 1; y >= 0; y -= 1) {
+          let allWhite = true;
+          for (let x = 0; x < pc.width; x += 1) {
+            const o = (y * pc.width + x) * 4;
+            if (data[o] < 250 || data[o + 1] < 250 || data[o + 2] < 250) { allWhite = false; break; }
+          }
+          if (!allWhite) break;
+          whiteStrip += 1;
+        }
+        pc.width = 0; pc.height = 0;
+        if (whiteStrip >= probeH) whiteStrip = 0; // whole strip white: a light page, not a cut band
+      } catch { whiteStrip = 0; }
+      return { ok: true, tiles: s.tiles, bitmapW: bitmap.width, bitmapH: bitmap.height, whiteStrip };
     } finally {
       bitmap.close();
     }
-    return { ok: true, tiles: s.tiles };
   }
 
   function stitchEnd(msg) {

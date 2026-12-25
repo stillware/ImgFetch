@@ -2,13 +2,13 @@
 
 An annotated map of every file in the repository, grouped by responsibility, plus the naming conventions.
 
-Applies to: ImgFetch 1.5.1
+Applies to: ImgFetch 1.5.2
 Last verified: 2026-12-16
 
 ## Reading this document
 
 The tree below lists one file or folder per line, in repository order.
-Counts in comments on unit test lines are the passing check counts verified for version 1.5.1.
+Counts in comments on unit test lines are the passing check counts verified for version 1.5.2.
 Generated end to end result files under `tests/test-e2e/` follow the `results-*.json` pattern and are named in prose only, after the tree.
 The `.github/` folder is listed as a single directory line, and its template files are named in prose after the tree.
 
@@ -243,7 +243,7 @@ ImgFetch/
     ├── test-crop-rect.mjs # 87: Crop geometry and crop undo history checks
     ├── test-data-url.mjs # 13: chunked data URL decoder checks
     ├── test-deep-security.mjs # 25: deep-security audit regression checks (SVG, candidates, redirects, senders, CSP)
-    ├── test-fullpage-parts.mjs # 100: part split, limit, and no truncation checks
+    ├── test-fullpage-parts.mjs # 103: part split, limit, and no truncation checks
     ├── test-fuzz-url-guard.mjs # 3000: seeded URL guard fuzz cases
     ├── test-html-modules.mjs # 31: page script module loading checks
     ├── test-i18n-core.mjs # 126: localization core checks for fallback and plurals
