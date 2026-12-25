@@ -31,7 +31,7 @@
 </p>
 
 Applies to: ImgFetch 1.5.1
-Last verified: 2026-12-18
+Last verified: 2026-12-25
 
 **Version 1.5.1** (2026-12-20) is the current release, live on [Microsoft Edge Add-ons][Edge Add-ons] and [GitHub Releases][Releases]. Earlier versions are under [Release history](#release-history).
 
@@ -48,6 +48,7 @@ Last verified: 2026-12-18
 - [Supported browsers and languages](#supported-browsers-and-languages)
 - [Architecture](#architecture)
 - [Documentation](#documentation)
+- [Support](#support)
 - [Contributing](#contributing)
 - [Security](#security)
 - [Translations](#translations)
@@ -363,6 +364,14 @@ For the full component list, message protocol and sequence diagrams, see [docs/a
 
 The code is split by role: `background/` holds the service worker, `content/` the page scanner and overlay, `core/` pure logic modules, `offscreen/` the hidden document used for conversion and stitching, and `popup/`, `options/` and `pages/` the user interface. Shared interface code lives in `shared/`, tests in `tests/`.
 The GitHub Pages landing page (`index.html`, `404.html`, `assets/css/style.css`, `assets/js/main.js` and the images under `assets/img/`) sits at the repository root because Pages serves the root. It is not part of the extension and is excluded from the store zips. The page is plain static HTML, CSS and JavaScript with no build step and no remote fonts or scripts (Inter is embedded in the stylesheet), a light and dark theme that follows the system setting until the visitor chooses one, and motion that rests under `prefers-reduced-motion`.
+
+## Support
+
+Found a bug or a page where ImgFetch does not work as expected? Open an [issue](https://github.com/stillware/ImgFetch/issues) and include your browser, the ImgFetch version, and the kind of page you were on. Please do not include private images, screenshots, or personal information in a public issue.
+
+For a security problem, do not open a public issue: follow [SECURITY.md](SECURITY.md) and use GitHub private vulnerability reporting.
+
+If ImgFetch saves you time, starring this repository helps other people find it.
 
 ## Contributing
 
